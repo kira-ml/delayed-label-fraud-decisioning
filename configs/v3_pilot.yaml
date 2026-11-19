@@ -1,0 +1,182 @@
+# V3 pilot configuration.
+# See docs/v3/PILOT_SPEC.md for the pre-registered protocol.
+
+seed: 20261120
+
+data:
+  path: data/processed/scored_test.parquet
+  label_col: fraud_bool
+  amount_col: amount_proxy
+  month_col: month
+  outcome_features:
+    - p_fraud
+    - p_fraud_rf
+    - p_fraud_lgbm
+    - customer_age
+    - credit_risk_score
+    - velocity_6h
+    - velocity_24h
+    - velocity_4w
+    - bank_months_count
+    - zip_count_4w
+    - session_length_in_minutes
+
+costs:
+  path: configs/costs.yaml
+
+observation:
+  audit_rate: 0.01
+  review_label_rate: 0.95
+  block_label_rate: 0.90
+  approve_servicing_rate: 0.01
+  delay_median_days: 30.0
+  delay_sigma: 0.6
+  cutoff_day: 90.0
+
+outcome_model:
+  C: 0.5
+  max_iter: 300
+  n_splits: 5
+
+# Each scenario is a self-contained DGP + policy set.
+# `logging` determines the observation mechanism.
+# `candidates` are evaluated. The incumbent is included as a candidate so its
+# own labels are used in the self-evaluation case.
+scenarios:
+  - id: main
+    reps: 200
+    audit_rate: 0.01
+    delay_median_days: 30.0
+    false_positive_cost: 0.10
+    logging: {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+    candidates:
+      - {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+      - {name: better_model, score_col: p_fraud_lgbm, review_capacity: 0.02}
+      - {name: aggressive_approve, score_col: p_fraud_lgbm, review_capacity: 0.005}
+      - {name: strict_review, score_col: p_fraud_lgbm, review_capacity: 0.10}
+
+  - id: audit_0
+    reps: 100
+    audit_rate: 0.0
+    delay_median_days: 30.0
+    false_positive_cost: 0.10
+    logging: {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+    candidates:
+      - {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+      - {name: better_model, score_col: p_fraud_lgbm, review_capacity: 0.02}
+      - {name: aggressive_approve, score_col: p_fraud_lgbm, review_capacity: 0.005}
+      - {name: strict_review, score_col: p_fraud_lgbm, review_capacity: 0.10}
+
+  - id: audit_05
+    reps: 100
+    audit_rate: 0.005
+    delay_median_days: 30.0
+    false_positive_cost: 0.10
+    logging: {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+    candidates:
+      - {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+      - {name: better_model, score_col: p_fraud_lgbm, review_capacity: 0.02}
+      - {name: aggressive_approve, score_col: p_fraud_lgbm, review_capacity: 0.005}
+      - {name: strict_review, score_col: p_fraud_lgbm, review_capacity: 0.10}
+
+  - id: audit_2
+    reps: 100
+    audit_rate: 0.02
+    delay_median_days: 30.0
+    false_positive_cost: 0.10
+    logging: {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+    candidates:
+      - {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+      - {name: better_model, score_col: p_fraud_lgbm, review_capacity: 0.02}
+      - {name: aggressive_approve, score_col: p_fraud_lgbm, review_capacity: 0.005}
+      - {name: strict_review, score_col: p_fraud_lgbm, review_capacity: 0.10}
+
+  - id: capacity_1
+    reps: 100
+    audit_rate: 0.01
+    delay_median_days: 30.0
+    false_positive_cost: 0.10
+    logging: {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+    candidates:
+      - {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+      - {name: better_model_1pct, score_col: p_fraud_lgbm, review_capacity: 0.01}
+
+  - id: capacity_5
+    reps: 100
+    audit_rate: 0.01
+    delay_median_days: 30.0
+    false_positive_cost: 0.10
+    logging: {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+    candidates:
+      - {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+      - {name: better_model_5pct, score_col: p_fraud_lgbm, review_capacity: 0.05}
+
+  - id: capacity_10
+    reps: 100
+    audit_rate: 0.01
+    delay_median_days: 30.0
+    false_positive_cost: 0.10
+    logging: {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+    candidates:
+      - {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+      - {name: better_model_10pct, score_col: p_fraud_lgbm, review_capacity: 0.10}
+
+  - id: delay_0
+    reps: 100
+    audit_rate: 0.01
+    delay_median_days: 0.5
+    false_positive_cost: 0.10
+    logging: {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+    candidates:
+      - {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+      - {name: better_model, score_col: p_fraud_lgbm, review_capacity: 0.02}
+      - {name: aggressive_approve, score_col: p_fraud_lgbm, review_capacity: 0.005}
+      - {name: strict_review, score_col: p_fraud_lgbm, review_capacity: 0.10}
+
+  - id: delay_2
+    reps: 100
+    audit_rate: 0.01
+    delay_median_days: 60.0
+    false_positive_cost: 0.10
+    logging: {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+    candidates:
+      - {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+      - {name: better_model, score_col: p_fraud_lgbm, review_capacity: 0.02}
+      - {name: aggressive_approve, score_col: p_fraud_lgbm, review_capacity: 0.005}
+      - {name: strict_review, score_col: p_fraud_lgbm, review_capacity: 0.10}
+
+  - id: delay_3
+    reps: 100
+    audit_rate: 0.01
+    delay_median_days: 90.0
+    false_positive_cost: 0.10
+    logging: {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+    candidates:
+      - {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+      - {name: better_model, score_col: p_fraud_lgbm, review_capacity: 0.02}
+      - {name: aggressive_approve, score_col: p_fraud_lgbm, review_capacity: 0.005}
+      - {name: strict_review, score_col: p_fraud_lgbm, review_capacity: 0.10}
+
+  - id: fpc_001
+    reps: 100
+    audit_rate: 0.01
+    delay_median_days: 30.0
+    false_positive_cost: 0.01
+    logging: {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+    candidates:
+      - {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+      - {name: better_model, score_col: p_fraud_lgbm, review_capacity: 0.02}
+      - {name: aggressive_approve, score_col: p_fraud_lgbm, review_capacity: 0.005}
+      - {name: strict_review, score_col: p_fraud_lgbm, review_capacity: 0.10}
+
+  - id: fpc_100
+    reps: 100
+    audit_rate: 0.01
+    delay_median_days: 30.0
+    false_positive_cost: 1.00
+    logging: {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+    candidates:
+      - {name: incumbent, score_col: p_fraud, review_capacity: 0.02}
+      - {name: better_model, score_col: p_fraud_lgbm, review_capacity: 0.02}
+      - {name: aggressive_approve, score_col: p_fraud_lgbm, review_capacity: 0.005}
+      - {name: strict_review, score_col: p_fraud_lgbm, review_capacity: 0.10}
