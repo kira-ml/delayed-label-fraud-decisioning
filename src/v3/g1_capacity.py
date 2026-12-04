@@ -82,6 +82,35 @@ def _ci(samples: np.ndarray) -> list[float]:
     return [float(lo), float(hi)]
 
 
+def apply_baseline_capacity(
+    actions: np.ndarray,
+    probs: np.ndarray,
+    K: int,
+) -> np.ndarray:
+    """Capacity cap for the two-threshold baseline.
+
+    The highest-p K review rows stay in review; the rest of the review
+    band is approved. Rows outside the band keep their threshold action.
+    """
+    if K < 0:
+        raise ValueError("K must be >= 0")
+
+    actions = np.asarray(actions, dtype=object).copy()
+    review_idx = np.where(actions == "review")[0]
+    if len(review_idx) == 0 or K >= len(review_idx):
+        return actions
+
+    if K == 0:
+        overflow = review_idx
+    else:
+        probs = np.asarray(probs, dtype=float)
+        order = review_idx[np.argsort(-probs[review_idx], kind="stable")]
+        overflow = order[K:]
+
+    actions[overflow] = "approve"
+    return actions
+
+
 def capacity_aware_two_threshold(
     probs: np.ndarray,
     y: np.ndarray,
@@ -94,13 +123,12 @@ def capacity_aware_two_threshold(
     """Tune the two-threshold baseline on validation under capacity K.
 
     The baseline family is approve below t_lo, review in [t_lo, t_hi), and
-    block at or above t_hi. For a candidate pair, the review band is
-    truncated to the top-K rows by savings, exactly as the policy is. The
-    pair with the lowest realized validation cost wins.
+    block at or above t_hi. Under capacity, the highest-p K rows in the
+    review band are reviewed; the rest of the band is approved. The pair
+    with the lowest realized validation cost wins.
 
-    This is an exact evaluation of the fixed quantile grid. It uses
-    prefix sums for the approve/block regions and the band's min-cost
-    baseline, and a partition for the top-K savings in the band.
+    This is an exact evaluation of the fixed quantile grid. It uses prefix
+    sums, so each candidate pair is O(1).
     """
     probs = np.asarray(probs, dtype=float)
     y = np.asarray(y)
@@ -119,11 +147,8 @@ def capacity_aware_two_threshold(
     blk = c_blk[order]
 
     pref_app = np.concatenate([[0.0], np.cumsum(app)])
+    pref_rev = np.concatenate([[0.0], np.cumsum(rev)])
     pref_blk = np.concatenate([[0.0], np.cumsum(blk)])
-    m = np.minimum(app, blk)
-    s = m - rev
-    pref_m = np.concatenate([[0.0], np.cumsum(m)])
-    pref_s = np.concatenate([[0.0], np.cumsum(s)])
 
     cut_points = _candidate_indices(n, n_grid)
     best = (float("inf"), n + 1, -1, -1)  # (cost, band, i_lo, i_hi)
@@ -135,22 +160,16 @@ def capacity_aware_two_threshold(
                 continue
             n_pairs += 1
             band = int(i_hi - i_lo)
-            band_m = float(pref_m[i_hi] - pref_m[i_lo])
 
-            if K <= 0:
-                top_savings = 0.0
-            elif band <= K:
-                top_savings = float(pref_s[i_hi] - pref_s[i_lo])
+            if band <= K:
+                approve_cost = float(pref_app[i_lo])
+                review_cost = float(pref_rev[i_hi] - pref_rev[i_lo])
             else:
-                band_s = s[i_lo:i_hi]
-                kth = band - K
-                top_savings = float(np.partition(band_s, kth)[kth:].sum())
+                review_start = int(i_hi - K)
+                approve_cost = float(pref_app[review_start])
+                review_cost = float(pref_rev[i_hi] - pref_rev[review_start])
 
-            total = (
-                float(pref_app[i_lo])
-                + (band_m - top_savings)
-                + float(pref_blk[n] - pref_blk[i_hi])
-            )
+            total = approve_cost + review_cost + float(pref_blk[n] - pref_blk[i_hi])
             cost = total / n
             key = (cost, band, int(i_lo), int(i_hi))
             best = min(best, key)
@@ -172,6 +191,7 @@ def capacity_aware_two_threshold(
         "i_lo": int(i_lo),
         "i_hi": int(i_hi),
         "review_band_size": int(band),
+        "reviewed_size": int(min(band, K)),
         "K_val": int(K),
         "n_val": int(n),
         "n_grid": int(n_grid),
@@ -189,9 +209,16 @@ def evaluate_capacity(
     costs: dict,
     amounts: np.ndarray,
     K: int,
+    probs: np.ndarray | None = None,
+    baseline: bool = False,
 ) -> dict:
     """Apply capacity to an action vector and compute realized cost."""
-    capped = apply_capacity_to_actions(actions, c_app, c_rev, c_blk, K)
+    if baseline:
+        if probs is None:
+            raise ValueError("baseline=True requires probs")
+        capped = apply_baseline_capacity(actions, probs, K)
+    else:
+        capped = apply_capacity_to_actions(actions, c_app, c_rev, c_blk, K)
     per_row = realized_cost(capped, y, costs, amounts=amounts)
     n_review = int((capped == "review").sum())
     return {
@@ -352,10 +379,32 @@ def run_g1a(costs: dict, df: pd.DataFrame) -> dict:
         a_actions = actions_two_threshold(
             p, tuned_a[frac]["t_lo"], tuned_a[frac]["t_hi"]
         )
-        a_eval = evaluate_capacity(a_actions, c_app, c_rev, c_blk, y, costs, amounts, K)
+        a_eval = evaluate_capacity(
+            a_actions,
+            c_app,
+            c_rev,
+            c_blk,
+            y,
+            costs,
+            amounts,
+            K,
+            probs=p,
+            baseline=True,
+        )
 
         b_actions = actions_two_threshold(p, FAIR_T_LO, FAIR_T_HI)
-        b_eval = evaluate_capacity(b_actions, c_app, c_rev, c_blk, y, costs, amounts, K)
+        b_eval = evaluate_capacity(
+            b_actions,
+            c_app,
+            c_rev,
+            c_blk,
+            y,
+            costs,
+            amounts,
+            K,
+            probs=p,
+            baseline=True,
+        )
 
         row = {
             "K": int(K),
@@ -374,6 +423,7 @@ def run_g1a(costs: dict, df: pd.DataFrame) -> dict:
                 "t_hi": float(tuned_a[frac]["t_hi"]),
                 "validation_cost": float(tuned_a[frac]["validation_cost"]),
                 "validation_band_size": int(tuned_a[frac]["review_band_size"]),
+                "validation_reviewed_size": int(tuned_a[frac]["reviewed_size"]),
                 "K_val": int(tuned_a[frac]["K_val"]),
             },
             "comparator_b": {
@@ -460,6 +510,8 @@ def run_g1a(costs: dict, df: pd.DataFrame) -> dict:
         costs,
         amounts,
         K_primary,
+        probs=p,
+        baseline=True,
     )
     concentration = _concentration(pol_primary["per_row"], a_primary["per_row"])
 
@@ -515,7 +567,7 @@ def write_report(result: dict, checks: dict) -> None:
     lines: list[str] = []
     lines.append("# G1 — Fair-Baseline Stress Test")
     lines.append("")
-    lines.append("> **Status:** Executed pre-registered re-analysis")
+    lines.append("> **Status:** Executed pre-registered re-analysis (Amendment A1)")
     lines.append("> **Date:** 2026-12-04")
     lines.append(
         "> **Pre-registration:** "
@@ -580,6 +632,28 @@ def write_report(result: dict, checks: dict) -> None:
     lines.append("")
     lines.append("---")
     lines.append("")
+    lines.append("## Design amendment A1")
+    lines.append("")
+    lines.append(
+        "The first design check applied the policy's savings rule to the "
+        "threshold baseline. It selected a band covering **272,998 of "
+        "278,627** validation rows and a validation cost equal to "
+        "`K × review_cost`, and its test cost equaled the policy's at 1%, "
+        "2%, and 5% capacity. That comparator was not a threshold rule; "
+        "the overflow rule let it mimic the policy."
+    )
+    lines.append("")
+    lines.append(
+        "Amendment A1 changes the baseline capacity rule to **highest-p K "
+        "in the review band, overflow approved**. The policy's H1 savings "
+        "rule is unchanged, so the 44.25% reproduction check still applies. "
+        "The design-check artifacts are preserved under `reports/v3/` and "
+        "are **not** a result. The amendment is a construct-validity "
+        "correction, recorded before this final run."
+    )
+    lines.append("")
+    lines.append("---")
+    lines.append("")
     lines.append("## Capacity curve")
     lines.append("")
     lines.append(
@@ -612,15 +686,16 @@ def write_report(result: dict, checks: dict) -> None:
     lines.append("## Capacity-aware baseline tuning")
     lines.append("")
     lines.append(
-        "| K frac | K_val | t_lo | t_hi | Validation cost | Validation review band |"
+        "| K frac | K_val | t_lo | t_hi | Validation cost | "
+        "Validation review band | Reviewed |"
     )
-    lines.append("|---:|---:|---:|---:|---:|---:|")
+    lines.append("|---:|---:|---:|---:|---:|---:|---:|")
     for frac in CAPACITY_FRACTIONS:
         t = result["tuned_comparator_a"][str(frac)]
         lines.append(
             f"| {frac:.0%} | {t['K_val']:,} | {t['t_lo']:.6f} | "
             f"{t['t_hi']:.6f} | {t['validation_cost']:.6f} | "
-            f"{t['review_band_size']:,} |"
+            f"{t['review_band_size']:,} | {t['reviewed_size']:,} |"
         )
     lines.append("")
     lines.append(
@@ -708,6 +783,11 @@ def write_report(result: dict, checks: dict) -> None:
     lines.append(
         "6. **G1b is a separate conditional run.** The 2-month delay test "
         "is not part of G1a."
+    )
+    lines.append(
+        "7. **Comparator amendment.** The original common-savings capacity "
+        "rule was discarded after a design check; see Amendment A1 in the "
+        "pre-registration."
     )
     lines.append("")
     lines.append("---")

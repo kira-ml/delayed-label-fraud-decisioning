@@ -10,10 +10,14 @@ import numpy as np
 from src.evaluation.backtest import realized_cost
 from src.evaluation.baselines import (
     _candidate_indices,
-    realized_cost_components,
+    actions_two_threshold,
 )
 from src.policy.decide_capacity import apply_capacity, apply_capacity_to_actions
-from src.v3.g1_capacity import capacity_aware_two_threshold, ceil_capacity
+from src.v3.g1_capacity import (
+    apply_baseline_capacity,
+    capacity_aware_two_threshold,
+    ceil_capacity,
+)
 
 
 def _costs() -> dict:
@@ -93,22 +97,46 @@ def test_capacity_aware_tuning_is_reproducible():
     assert first["review_band_size"] == first["i_hi"] - first["i_lo"]
 
 
+def test_baseline_capacity_keeps_highest_p():
+    actions = np.array(["review"] * 4, dtype=object)
+    probs = np.array([0.1, 0.4, 0.3, 0.2])
+    capped = apply_baseline_capacity(actions, probs, K=2)
+    assert list(capped) == ["approve", "review", "review", "approve"]
+
+
+def test_baseline_capacity_zero_approves_all():
+    actions = np.array(["review"] * 3, dtype=object)
+    probs = np.array([0.1, 0.2, 0.3])
+    capped = apply_baseline_capacity(actions, probs, K=0)
+    assert list(capped) == ["approve", "approve", "approve"]
+
+
+def test_baseline_capacity_above_band_preserves_actions():
+    actions = np.array(["review", "review", "block"], dtype=object)
+    probs = np.array([0.1, 0.2, 0.9])
+    capped = apply_baseline_capacity(actions, probs, K=100)
+    assert list(capped) == list(actions)
+
+
 def test_thresholds_reproduce_selected_band():
     p, y, amounts = _synthetic(seed=3)
     res = capacity_aware_two_threshold(p, y, _costs(), amounts, K=15, n_grid=12)
     order = np.argsort(p, kind="stable")
-    expected = np.full(len(p), "approve", dtype=object)
-    expected[order[res["i_lo"] : res["i_hi"]]] = "review"
-    expected[order[res["i_hi"] :]] = "block"
+    base = np.full(len(p), "approve", dtype=object)
+    base[order[res["i_lo"] : res["i_hi"]]] = "review"
+    base[order[res["i_hi"] :]] = "block"
+    expected = apply_baseline_capacity(base, p, K=15)
 
-    from src.evaluation.baselines import actions_two_threshold
-
-    actual = actions_two_threshold(p, res["t_lo"], res["t_hi"])
+    actual = apply_baseline_capacity(
+        actions_two_threshold(p, res["t_lo"], res["t_hi"]),
+        p,
+        K=15,
+    )
     assert np.array_equal(actual, expected)
 
 
 def test_optimized_tuning_matches_bruteforce():
-    """The prefix-sum/partition tuner must match a naive full evaluation."""
+    """The prefix-sum tuner must match a naive full evaluation."""
     p, y, amounts = _synthetic(n=40, seed=11)
     costs = _costs()
     K = 5
@@ -116,7 +144,6 @@ def test_optimized_tuning_matches_bruteforce():
 
     result = capacity_aware_two_threshold(p, y, costs, amounts, K=K, n_grid=n_grid)
 
-    c_app, c_rev, c_blk = realized_cost_components(y, costs, amounts)
     order = np.argsort(p, kind="stable")
     cuts = _candidate_indices(len(p), n_grid)
     brute_best = None
@@ -127,7 +154,7 @@ def test_optimized_tuning_matches_bruteforce():
             actions = np.full(len(p), "approve", dtype=object)
             actions[order[i_lo:i_hi]] = "review"
             actions[order[i_hi:]] = "block"
-            capped = apply_capacity_to_actions(actions, c_app, c_rev, c_blk, K)
+            capped = apply_baseline_capacity(actions, p, K)
             cost = float(realized_cost(capped, y, costs, amounts=amounts).mean())
             if brute_best is None or cost < brute_best:
                 brute_best = cost
@@ -141,4 +168,5 @@ def test_tuning_respects_capacity_zero():
     result = capacity_aware_two_threshold(p, y, _costs(), amounts, K=0, n_grid=6)
     assert result["K_val"] == 0
     assert result["i_lo"] < result["i_hi"]
+    assert result["reviewed_size"] == 0
     assert np.isfinite(result["validation_cost"])

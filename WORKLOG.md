@@ -61,3 +61,24 @@ split, cost matrix, or report changed.
 - G1b is conditional on G1a surviving.
 - Public-surface labels (course record vs. specialization).
 - G2 (temporal dependence) starts after G1.
+
+---
+
+## 2026-12-04 — G1 design amendment A1
+
+**Found.** The first G1 design-check run applied the policy's savings rule to the
+threshold baseline. It selected a review band covering 272,998 of 278,627
+validation rows and a validation cost equal to `K × review_cost`; on test its
+cost equaled the policy's at 1%, 2%, and 5% capacity. The comparator was
+mimicking the policy, not acting as a threshold rule. The design-check output is
+preserved under `reports/v3/` and is not a result.
+
+**Change.** Amendment A1: the baseline capacity rule is highest-`p` K in the
+review band, overflow approved. The policy keeps the H1 savings rule. The
+pre-registration records A1 before the final run. `DECISIONS.md` D5 records the
+amendment. 17 G1/policy unit tests pass, including a brute-force tuner
+cross-check.
+
+**Next.** Re-run the pre-run checks and the final G1a; write the report only
+after the amended comparator passes the sanity checks (band not near-all-rows;
+validation cost not `K × review_cost`).

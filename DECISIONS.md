@@ -146,3 +146,36 @@ does not replace or subsume the flagship.
 **Reversal.** If the owner later decides the flagship should be a different
 repository, this decision is superseded by a new entry; the research artifacts
 remain valid.
+
+---
+
+## D5 — Amend G1's comparator capacity rule (A1) and discard the first design check
+
+**Date:** 2026-12-04  
+**Status:** Accepted
+
+**Context.** The first G1 design-check run applied the policy's argmin-savings
+rule to the two-threshold baseline. The tuner selected a band covering
+**272,998 of 278,627** validation rows and produced a validation cost equal to
+`K × review_cost`; on the test window its cost equaled the policy's at 1%, 2%,
+and 5% capacity. The baseline was no longer a threshold rule: the overflow rule
+could block high-risk rows while review slots went to low-risk rows.
+
+**Decision.** Amend G1 with **A1**: the baseline capacity rule is
+**highest-`p` K rows in the review band, overflow approved**. The policy keeps
+the H1 savings rule unchanged. Discard the first design-check output; preserve
+it under `reports/v3/` for audit, but do not use its numbers as a result.
+
+**Consequences.**
+- The pre-registration records A1 before the final confirmatory run.
+- The 44.25% H1 reproduction check still applies because the policy rule is
+  unchanged.
+- The final report must show the amendment and the discarded design check.
+- No claim is made from the first run; it was a construct-validity failure, not
+  a finding.
+
+**Review.** 2026-12-31 (final G1a report).
+
+**Reversal.** If the amended comparator is still degenerate (e.g., selects a
+near-all-row band or a no-review rule), report G1 as inconclusive and redesign
+the comparator rather than forcing a verdict.

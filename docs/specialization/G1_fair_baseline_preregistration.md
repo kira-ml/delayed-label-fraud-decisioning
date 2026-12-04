@@ -168,24 +168,39 @@ K = ceil(fraction × n_window)
 Only **2%** is confirmatory. The other levels are descriptive and are reported
 in full. A failure at 2% is not rescued by a pass at 5%.
 
-### 3.4 Capacity allocation rule (applied identically to policy and baseline)
+### 3.4 Capacity allocation rule (structure-preserving)
 
-For a set of candidate review rows and their expected costs:
+Capacity `K` is the maximum number of reviews in one window. The policy and
+the baseline use different allocation rules because they are different decision
+rules. Applying the policy's argmin-savings rule to a threshold baseline
+destroys the baseline's threshold structure; see §9 Amendment A1.
+
+**Policy.** The review band is the set of rows whose unconstrained argmin is
+`review`. Rank by:
 
 ```text
 savings = min(c_approve, c_block) - c_review
 ```
 
-1. Rank review candidates by `savings` descending.
-2. Break ties by `transaction_id` ascending.
-3. Keep the top K in `review`.
-4. Route overflow rows by `approve` if `c_approve <= c_block`, else `block`.
-5. Rows outside the review band keep their unconstrained action.
+Keep the top K by savings descending; break ties by `transaction_id`
+ascending. Overflow rows are routed by `approve` if
+`c_approve <= c_block`, else `block`. Rows outside the band keep their
+unconstrained action. This is the H1 rule, unchanged.
 
-For the **policy**, the review band is the set of rows whose unconstrained
-argmin is `review`. For the **baseline**, the review band is the set of rows
-with `t_lo <= p < t_hi`. The ranking formula, tie-break, and overflow rule are
-identical. This is the fairness condition of G1.
+**Two-threshold baseline.** The review band is the set of rows with
+`t_lo <= p < t_hi`. Rank by `p` descending (highest risk first); break ties
+by `transaction_id` ascending. Keep the top K in review. Overflow rows are
+**approved**, not routed by the argmin. Rows below `t_lo` are approved; rows
+at or above `t_hi` are blocked. This preserves the threshold semantics: a row
+below the block threshold is approved when review capacity is unavailable.
+
+**Why not the same rule.** The first design check applied the policy's savings
+rule to the baseline. The tuner selected a band covering **272,998 of 278,627**
+validation rows and a validation cost equal to `K × review_cost`, because the
+overflow rule could block high-risk rows while the review slots went to
+low-risk rows. That is not a threshold policy; it is an argmin policy in
+disguise. The amendment is a construct-validity correction, not a response to
+the policy's test advantage. See §9 Amendment A1.
 
 ### 3.5 Comparator A — capacity-aware two-threshold baseline (primary)
 
@@ -211,9 +226,11 @@ quantile-spaced positions from 0 to `n_val - 1`, plus the endpoint `n_val`
 evaluated. This is approximately 5,050 pairs. The grid is fixed before
 execution.
 
-**Cost of a pair.** Apply the baseline actions, apply the capacity rule with
-`K_val`, compute realized cost on the validation window, and divide by
-`n_val`. The pair with the lowest validation cost wins.
+**Cost of a pair.** Apply the baseline rule with `K_val`: approve below
+`t_lo`; review the highest-`p` `K_val` rows in `[t_lo, t_hi)`; approve the
+remaining rows in the band; block at or above `t_hi`. Compute realized cost on
+the validation window and divide by `n_val`. The pair with the lowest
+validation cost wins.
 
 **Tie-break.** In order: (1) lower validation cost; (2) smaller review band
 `i_hi - i_lo`; (3) lower `i_lo`; (4) lower `i_hi`. Ties are deterministic.
@@ -238,9 +255,10 @@ t_lo = 0.023925018032375067
 t_hi = 0.2757056296036475
 ```
 
-Apply the baseline actions on the test window, then the capacity rule with
-`K_test`. Do **not** re-tune. This isolates the capacity effect on the published
-fair comparison.
+Apply the baseline actions on the test window, then the **baseline** capacity
+rule (highest-`p` K in the review band; overflow approved) with `K_test`. Do
+**not** re-tune. This isolates the capacity effect on the published fair
+comparison.
 
 ### 3.7 Comparator C — LGBM + 0.5 (reproduction only)
 
@@ -317,9 +335,11 @@ validation-resampling check is out of scope for G1 and is a candidate for G2.
    0.01 percentage points.
 4. Unit tests for the capacity-aware baseline:
    - empty review band → capacity has no effect;
-   - `K >= band size` → baseline actions unchanged;
-   - `K = 0` → all review-band rows overflow to approve/block;
-   - ties in savings broken by `transaction_id` ascending;
+   - `K >= band size` → all band rows reviewed;
+   - `K = 0` → all band rows approved;
+   - highest-`p` K rows are reviewed; overflow rows are approved;
+   - ties in `p` broken by `transaction_id` ascending;
+   - the optimized tuner matches a brute-force evaluation on synthetic data;
    - threshold selection deterministic across two runs.
 5. Confirm no classifier retraining and no test-score recomputation for G1a.
 6. Confirm the test window is not used in threshold tuning. Only validation is
@@ -456,7 +476,22 @@ used to frame it.
 
 | Date | Amendment | Reason | Results seen? |
 |---|---|---|---|
-| — | None at freeze | — | No |
+| A1 | 2026-12-04 | Threshold-consistent baseline capacity: baseline ranks by `p` descending and approves overflow; the policy keeps the H1 savings rule | The first design check produced a degenerate baseline: band 272,998 / 278,627 rows; validation cost = `K × review_cost`; test cost equal to the policy at 1%, 2%, and 5% capacity | Design-check output only; no confirmatory result was used |
+
+**A1 — construct-validity correction.** The original §3.4 applied the policy's
+argmin-savings rule to both rules. For a threshold baseline, that let the
+baseline use a near-all-row review band, send high-risk overflow rows to
+`block`, and fill review slots with low-risk rows. The result was not a
+threshold policy. The amendment preserves the baseline's threshold structure:
+review the highest-risk rows in the band, approve the rest, block above
+`t_hi`. The policy's H1 rule is unchanged, so the 44.25% reproduction check
+still applies.
+
+The design-check run is preserved at
+`reports/v3/intermediate/discarded_g1a_capacity_design_check_1.json` and
+`reports/v3/discarded_g1_fair_baseline_stress_design_check_1.md`. Its numbers
+are **not** a G1 result. The amendment was made before the final confirmatory
+run and does not change the hypothesis, endpoint, grid, or verdict threshold.
 
 Any amendment must be dated, justified, and committed **before** the affected
 analysis runs. If test results were seen before an amendment, the affected
@@ -476,11 +511,17 @@ savings(i)   = min(c_approve(i), c_block(i)) - c_review(i)
 policy review band  = { i : argmin(c_approve, c_review, c_block) = review }
 baseline review band = { i : t_lo <= p_i < t_hi }
 
-capacity action(i) =
-    review  if i is in the top K of its band by savings
+policy capacity action(i) =
+    review  if i is in the top K of the policy review band by savings
     approve if i overflows and c_approve(i) <= c_block(i)
     block   if i overflows and c_approve(i) > c_block(i)
-    unchanged if i is outside the band
+    unchanged if i is outside the policy band
+
+baseline capacity action(i) =
+    approve if p_i < t_lo
+    review  if t_lo <= p_i < t_hi and i is in the highest-p K of that band
+    approve if t_lo <= p_i < t_hi and i overflows the band
+    block   if p_i >= t_hi
 
 realized cost(i) =
     amount_i * fraud_loss_rate   if y_i = 1 and action = approve
@@ -502,7 +543,9 @@ relative advantage = (C_baseline - C_policy) / C_baseline
 - [ ] V1 unconstrained policy cost 0.007491 reproduced.
 - [ ] V2.1 unconstrained fair baseline 0.009640 and 22.29% reproduced.
 - [ ] H1 44.25% at K = 2% vs LGBM + 0.5 reproduced within 0.01pp.
-- [ ] Capacity-aware baseline unit tests pass.
+- [ ] Capacity-aware baseline unit tests pass (highest-`p` review, overflow
+      approved).
+- [ ] The optimized tuner matches the brute-force evaluation on synthetic data.
 - [ ] No test-window tuning; thresholds selected on validation only.
 - [ ] The result JSON records the pre-registration commit and code commit.
 - [ ] The report is written before the README or charter is updated.
