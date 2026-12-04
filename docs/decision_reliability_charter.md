@@ -513,6 +513,9 @@ work is the joint allocation rule and the re-run.
 
 ### G2 — Is the uncertainty honest under temporal dependence? (Priority 1)
 
+**Status:** Pre-registered 2026-12-04. See
+[`specialization/G2_temporal_dependence_preregistration.md`](specialization/G2_temporal_dependence_preregistration.md).
+
 **Question.** Does the paired row bootstrap understate the uncertainty of the
 advantage?
 
