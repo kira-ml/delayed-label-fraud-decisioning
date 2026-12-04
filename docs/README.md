@@ -19,15 +19,16 @@ Reviewer/Instructor and Paper Team orders are the preserved course record.
 3. [`specialization/G1_fair_baseline_preregistration.md`](specialization/G1_fair_baseline_preregistration.md) — the frozen G1 design and Amendment A1
 4. [`specialization/G2_temporal_dependence_preregistration.md`](specialization/G2_temporal_dependence_preregistration.md) — the frozen G2 dependence audit
 5. [`specialization/G3_cost_frontier_preregistration.md`](specialization/G3_cost_frontier_preregistration.md) — the frozen G3 cost frontier
-6. [`../reports/v3/g1_fair_baseline_stress.md`](../reports/v3/g1_fair_baseline_stress.md) — G1a capacity result
-7. [`../reports/v3/g1b_delay.md`](../reports/v3/g1b_delay.md) — G1b 2-month delay result
-8. [`../reports/v3/g2_temporal_dependence.md`](../reports/v3/g2_temporal_dependence.md) — G2 dependence audit
-9. [`../reports/v3/g3_cost_frontier.md`](../reports/v3/g3_cost_frontier.md) — G3 cost frontier
-10. [`../ARCHIVE.md`](../ARCHIVE.md) — the account-opening construct correction
-11. [`../reports/ablation.md`](../reports/ablation.md) — the fair-baseline correction
-12. [`../reports/v2_falsification.md`](../reports/v2_falsification.md) — the stress-test audit trail
-13. [`../COURSE_RECORD.md`](../COURSE_RECORD.md) - the submitted course record, preserved
-14. [`../paper/paper_imrad.md`](../paper/paper_imrad.md) - the flagship research paper
+6. [`specialization/G4_selective_labels_preregistration.md`](specialization/G4_selective_labels_preregistration.md) — the frozen G4 selective-label scoping
+7. [`../reports/v3/g1_fair_baseline_stress.md`](../reports/v3/g1_fair_baseline_stress.md) — G1a capacity result
+8. [`../reports/v3/g1b_delay.md`](../reports/v3/g1b_delay.md) — G1b 2-month delay result
+9. [`../reports/v3/g2_temporal_dependence.md`](../reports/v3/g2_temporal_dependence.md) — G2 dependence audit
+10. [`../reports/v3/g3_cost_frontier.md`](../reports/v3/g3_cost_frontier.md) — G3 cost frontier
+11. [`../ARCHIVE.md`](../ARCHIVE.md) — the account-opening construct correction
+12. [`../reports/ablation.md`](../reports/ablation.md) — the fair-baseline correction
+13. [`../reports/v2_falsification.md`](../reports/v2_falsification.md) — the stress-test audit trail
+14. [`../COURSE_RECORD.md`](../COURSE_RECORD.md) — the submitted course record, preserved
+15. [`../paper/paper_imrad.md`](../paper/paper_imrad.md) — the flagship research paper
 
 ---
 

@@ -603,6 +603,9 @@ range, the policy is a conditional recommendation, not a general one.
 
 ### G4 — How much does selective labeling bias the estimate? (Priority 2, scoping)
 
+**Status:** Pre-registered 2026-12-05. See
+[`specialization/G4_selective_labels_preregistration.md`](specialization/G4_selective_labels_preregistration.md).
+
 **Question.** If labels are observed only for reviewed or investigated cases,
 how biased is the measured policy advantage?
 
