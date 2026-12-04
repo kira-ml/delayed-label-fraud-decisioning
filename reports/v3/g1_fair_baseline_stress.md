@@ -137,7 +137,7 @@ This is a **tail-risk claim** about a small number of applications with large re
 | V2 H1/H2 are about LGBM + 0.5, not the fair baseline | Confirmed | `docs/decision_reliability_charter.md` R6 |
 | Grid sensitivity (200-point) | Secondary pass | `reports/v3/intermediate/g1a_grid_sensitivity.json`; 16.65% [14.18%, 19.22%] |
 
-**No headline change yet.** The README and charter are updated only after this report is reviewed.
+**Claim-ledger status.** The charter and README now reflect this result. The 22.29% unconstrained headline remains; the 16.55% capacity result is added with the tail-driven caveat.
 
 ---
 

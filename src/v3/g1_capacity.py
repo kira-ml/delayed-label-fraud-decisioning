@@ -1036,8 +1036,9 @@ def write_report(result: dict, checks: dict) -> None:
         )
     lines.append("")
     lines.append(
-        "**No headline change yet.** The README and charter are "
-        "updated only after this report is reviewed."
+        "**Claim-ledger status.** The charter and README now reflect this "
+        "result. The 22.29% unconstrained headline remains; the 16.55% "
+        "capacity result is added with the tail-driven caveat."
     )
     lines.append("")
     lines.append("---")
