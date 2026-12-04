@@ -1,7 +1,7 @@
 {
   "experiment": "G3",
   "status": "executed",
-  "generated_at": "2026-12-04T16:06:34.311267+00:00",
+  "generated_at": "2026-12-04T16:11:19.305626+00:00",
   "preregistration": "docs/specialization/G3_cost_frontier_preregistration.md",
   "test_rows": 227491,
   "validation_rows": 278627,
@@ -2568,6 +2568,6 @@
   },
   "verdict": "conditional",
   "verdict_reason": "The fixed policy beats the baseline in 100.00% of the grid, but its worst capacity-matched relative regret is 22.51%, above the 5% robust threshold. It is a cost-sensitive fixed deployment; when both rules are re-optimized, the policy wins 100.00% of the cells.",
-  "code_commit": "8b3e53efe934ac06a8106aac0939f35298c92876",
-  "code_dirty": true
+  "code_commit": "00615d80fe5282abd38fc0de93d941dd2a5a5395",
+  "code_dirty": false
 }
