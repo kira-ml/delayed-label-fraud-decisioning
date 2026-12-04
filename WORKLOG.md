@@ -149,3 +149,33 @@ counter-metrics, reproduction, and the protocol-compliance table for G1a/G1b.
 
 **Do not claim.** A like-for-like delay comparison, independent confirmation,
 broad-based improvement, production readiness, or external validity.
+
+---
+
+## 2026-12-04 — G2 temporal dependence audit
+
+**Result.** G1a point estimate and row CI reproduce exactly (16.55%;
+[14.09%, 19.10%]). Circular block bootstrap across
+`L ∈ {250, 500, 1,000, 2,275, 5,000}`: widest CI [14.13%, 19.03%] at
+`L = 5,000`; design effect 0.91–1.01. Permutation null does not reject random
+within-month order (minimum p = 0.1908). Autocorrelation near zero at lags
+1–1,000. Month advantages: 17.31% (month 5), 15.83% (month 6).
+**Verdict: row adequate for within-month dependence.** Between-month
+dependence is **not identified** from two months; the month-cluster range is
+diagnostic only.
+
+**Checks.** G1a point/CI exact; 7 G2 unit tests; 95 tests pass; ruff clean.
+
+**Files.**
+- `reports/v3/g2_temporal_dependence.md`
+- `reports/v3/intermediate/g2_temporal.json`
+- `docs/specialization/G2_temporal_dependence_preregistration.md`
+- `docs/research_ledger.md` (G2 row and compliance table)
+
+**Next.**
+1. G3: cost-misspecification frontier.
+2. G1b temporal dependence remains unverified (per-row artifacts not saved).
+3. Public-surface cleanup.
+
+**Do not claim.** Between-month dependence control, a nominal 95% dependence
+interval, or external validity.

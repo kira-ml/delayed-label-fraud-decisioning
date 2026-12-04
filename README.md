@@ -14,13 +14,17 @@ advantage over a capacity-aware fair baseline is **16.55%** (95% CI
 [14.09%, 19.10%]); on a **2-month delay** split it is **17.67%** (95% CI
 [15.10%, 20.14%]). Both results are **tail-driven** (top 1% of rows = 99.0% /
 97.2% of the positive difference) and both are **exploratory re-analyses**,
-because the test windows were already used. They are concentrated net-cost
-reductions, not broad-based improvements.
+because the test windows were already used. **G2** finds the G1a interval
+adequate for **within-month** dependence; between-month dependence is not
+identified from two months. They are concentrated net-cost reductions, not
+broad-based improvements.
 
 **Current status (2026-12-04).**
 - The R1–R7 audit protocol and the research ledger are adopted.
 - **G1a and G1b executed:** both survived at 2% capacity, both tail-driven,
-  both exploratory re-analyses. **G2** (temporal dependence) is next.
+  both exploratory re-analyses.
+- **G2 completed:** row adequate within month; between-month not identified.
+  **G3** (cost frontier) is next.
 - The current 22.29% claim is **partially reliable**: R3–R5 pass with caveats;
   R1 is corrected in `ARCHIVE.md`; R2, R6, and R7 are partial.
 
@@ -28,11 +32,13 @@ reductions, not broad-based improvements.
 1. [`docs/decision_reliability_charter.md`](docs/decision_reliability_charter.md) — definition, R1–R7, evidence map, agenda.
 2. [`docs/research_ledger.md`](docs/research_ledger.md) — protocol audit trail for every study.
 3. [`docs/specialization/G1_fair_baseline_preregistration.md`](docs/specialization/G1_fair_baseline_preregistration.md) — the frozen G1 design and Amendment A1.
-4. [`reports/v3/g1_fair_baseline_stress.md`](reports/v3/g1_fair_baseline_stress.md) — G1a: 16.55% at 2% capacity, tail-driven.
-5. [`reports/v3/g1b_delay.md`](reports/v3/g1b_delay.md) — G1b: 17.67% at 2-month delay, tail-driven.
-6. [`reports/ablation.md`](reports/ablation.md) — the fair-baseline correction.
-7. [`reports/v2_falsification.md`](reports/v2_falsification.md) — the stress-test audit trail.
-8. [`ARCHIVE.md`](ARCHIVE.md) — the account-opening construct correction.
+4. [`docs/specialization/G2_temporal_dependence_preregistration.md`](docs/specialization/G2_temporal_dependence_preregistration.md) — the frozen G2 dependence audit.
+5. [`reports/v3/g1_fair_baseline_stress.md`](reports/v3/g1_fair_baseline_stress.md) — G1a: 16.55% at 2% capacity, tail-driven.
+6. [`reports/v3/g1b_delay.md`](reports/v3/g1b_delay.md) — G1b: 17.67% at 2-month delay, tail-driven.
+7. [`reports/v3/g2_temporal_dependence.md`](reports/v3/g2_temporal_dependence.md) — G2: row adequate within month.
+8. [`reports/ablation.md`](reports/ablation.md) — the fair-baseline correction.
+9. [`reports/v2_falsification.md`](reports/v2_falsification.md) — the stress-test audit trail.
+10. [`ARCHIVE.md`](ARCHIVE.md) — the account-opening construct correction.
 
 **What this is not.** Not a production fraud system, not a claim about GCash or
 any bank's data, and not a validated benchmark. BAF is a public synthetic

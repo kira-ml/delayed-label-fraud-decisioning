@@ -2,9 +2,9 @@
 
 > **Repository:** `delayed-label-fraud-decisioning`  
 > **Document:** Flagship project charter  
-> **Status:** Adopted v0.5 — flagship project; R1–R7 approved; G1a and G1b
-> survived (tail-driven, exploratory re-analyses); G2 next. Not a validated
-> standard.  
+> **Status:** Adopted v0.6 — flagship project; R1–R7 approved; G1a and G1b
+> survived (tail-driven, exploratory re-analyses); G2 completed (row adequate
+> within month); G3 next. Not a validated standard.  
 > **Date:** 2026-12-04  
 > **Owner:** Ken Ira Lacson Talingting  
 > **Scope:** Flagship research project. The applied product is a separate
@@ -20,8 +20,9 @@
 >
 > Both are **tail-driven** (top 1% = 99.0% / 97.2% of the positive difference)
 > and both are **exploratory re-analyses**, because the test windows were
-> already used. The 22.29% claim remains **partially reliable**, not fully
-> reliable.
+> already used. **G2** finds the G1a row interval adequate for **within-month**
+> dependence; between-month dependence is not identified. The 22.29% claim
+> remains **partially reliable**, not fully reliable.
 
 ---
 
@@ -360,6 +361,10 @@ G1b repeated the test on the H2 2-month split: **17.67%** [15.10%, 20.14%],
 survived, tail-driven (97.2%). It is a re-development check, not a like-for-like
 delay comparison.
 
+G2 audits the G1a interval: the row CI stands for **within-month** dependence
+(permutation p = 0.19; widest block CI [14.13%, 19.03%]). Between-month
+dependence is **not identified** from two months.
+
 ---
 
 ## 5. Case study: what the audit found here
@@ -433,6 +438,14 @@ re-development check, not a like-for-like delay comparison. The H2 reproduction
 checks pass exactly. Full report:
 [`reports/v3/g1b_delay.md`](../reports/v3/g1b_delay.md).
 
+**G2 (temporal dependence).** The G1a row interval stands for **within-month**
+dependence: the permutation null does not reject random order (minimum
+p = 0.19), the widest block interval is [14.13%, 19.03%], and the design effect
+is 0.91–1.01. Autocorrelation is near zero at lags 1–1,000. **Between-month**
+dependence is **not identified** from two months; the month-cluster range is
+diagnostic only. Full report:
+[`reports/v3/g2_temporal_dependence.md`](../reports/v3/g2_temporal_dependence.md).
+
 ---
 
 ## 6. Evidence map and claim ledger
@@ -449,6 +462,7 @@ Status vocabulary: **Measured**, **Pre-registered**, **Post-hoc**,
 | Advantage at 2% capacity vs the capacity-aware fair baseline | Measured; pre-registered re-analysis; **tail-driven** | `reports/v3/g1_fair_baseline_stress.md`; 16.55% [14.09%, 19.10%]; 200-point sensitivity 16.65% [14.18%, 19.22%]; top 1% = 99.0% of positive difference | A different capacity, baseline grid, or fresh test window |
 | Advantage at 2% capacity vs the frozen V2.1 baseline | Supporting; tail-driven | 23.37% [20.89%, 25.93%] | Weaker than the capacity-aware comparator at 2%; do not lead with it |
 | Advantage at 2-month delay vs the capacity-aware fair baseline | **Exploratory, survived; tail-driven** | `reports/v3/g1b_delay.md`; 17.67% [15.10%, 20.14%]; top 1% = 97.2%; different split | A like-for-like delay test or a fresh test window |
+| G1a interval under within-month dependence | **Row adequate; between-month not identified** | `reports/v3/g2_temporal_dependence.md`; p_min 0.19; widest block CI [14.13%, 19.03%] | A day-level or multi-month dependence test |
 | Advantage vs LGBM + 0.5 survives two-month delay | Pre-registered, different split | `h2_delay_2m.json`; 58.08% vs LGBM + 0.5 | A like-for-like delay test; fair-baseline comparison |
 | Drift exists but is concentrated in low-importance features | Pre-registered | `h4_drift.json`; max PSI 3.94, 9/28 features | Drift in a top-importance feature that changes decisions |
 | Block-rate disparity is a non-finding; review-rate disparity is larger | Pre-registered + post-hoc note | `h5_fairness.json`; 2.26pp | A different fairness metric, threshold, or decision rule |
@@ -463,9 +477,11 @@ where applicable, and a stated reversal condition.
 add survived capacity results — **16.55%** [14.09%, 19.10%] at 2% capacity and
 **17.67%** [15.10%, 20.14%] at 2-month delay — but both are **tail-driven**
 (top 1% = 99.0% / 97.2% of the positive difference) and both are **exploratory
-re-analyses** on used test windows. R3–R5 pass with caveats; R1 is corrected in
-the archive but the submitted wording remains; R2, R6, and R7 are partial. The
-result is reportable with those caveats, not as a general or production result.
+re-analyses** on used test windows. G2 finds the G1a interval adequate for
+within-month dependence, but between-month dependence is not identified.
+R3–R5 pass with caveats; R1 is corrected in the archive but the submitted
+wording remains; R2, R6, and R7 are partial. The result is reportable with
+those caveats, not as a general or production result.
 
 ---
 
@@ -513,8 +529,10 @@ work is the joint allocation rule and the re-run.
 
 ### G2 — Is the uncertainty honest under temporal dependence? (Priority 1)
 
-**Status:** Pre-registered 2026-12-04. See
-[`specialization/G2_temporal_dependence_preregistration.md`](specialization/G2_temporal_dependence_preregistration.md).
+**Status:** Executed 2026-12-04: **row adequate for within-month dependence**;
+between-month dependence **not identified**. See
+[`specialization/G2_temporal_dependence_preregistration.md`](specialization/G2_temporal_dependence_preregistration.md)
+and [`../reports/v3/g2_temporal_dependence.md`](../reports/v3/g2_temporal_dependence.md).
 
 **Question.** Does the paired row bootstrap understate the uncertainty of the
 advantage?
@@ -614,7 +632,7 @@ framing without domain expertise, it is a prompt, not a method.
 |---|---|---|---|
 | **Dec 4–10** | Charter, G1 pre-registration, public-surface alignment | This charter; G1 pre-registration; README/ARCHIVE labels that distinguish the course record from the specialization track | Owner approval of R1–R7 and G1 |
 | **Dec 11-31** | G1: fair-baseline stress test | G1a + G1b reports: both survived, **16.55% / 17.67%**, tail-driven, exploratory | Both kill criteria not triggered; G1 complete |
-| **Jan 1–20** | G2: uncertainty under dependence | Block/cluster bootstrap comparison; updated intervals | The widest defensible interval is reported |
+| **Jan 1-20** | G2: uncertainty under dependence | G2 report: **row adequate within month**; widest block CI [14.13%, 19.03%]; between-month not identified | Row CI stands within month; between-month not identified |
 | **Jan 21–31** | G3 scoping, G4 decision | Cost-frontier design; selective-label scoping note; go/no-go for G4 | A written scope, not an implementation |
 | **Feb 1–15** | Consolidation | A 6–8 page specialization research note; one external reader | The reader can state the thesis, the correction, and the main limitation |
 | **Feb 16–28** | Optional G5 | Second-case design or a written decision to defer | Only if G1–G3 are complete |
@@ -641,7 +659,7 @@ framing without domain expertise, it is a prompt, not a method.
 | Second dataset shows no advantage | External validity is a limitation, not a result |
 | A new cost matrix or split is proposed | It is a new experiment with its own pre-registration; the old result is not overwritten |
 
-**Review dates:** 2026-12-10 (public surface), 2027-01-20 (G2),
+**Review dates:** 2026-12-10 (public surface), 2027-01-31 (G3),
 2027-02-15 (note).
 
 ---
@@ -666,6 +684,8 @@ framing without domain expertise, it is a prompt, not a method.
   time window.
 - Not a like-for-like delay comparison; G1b uses a different split and a
   retrained classifier.
+- Not a between-month dependence claim; G2 identifies only within-month
+  dependence from two months.
 
 **The cost matrix is an assumption.** Every cost number is a modeling choice,
 not a measured operational cost. The sensitivity sweep bounds the dependence; it
@@ -815,3 +835,4 @@ version of the charter.
 | 0.3 | 2026-12-04 | Flagship project positioning; title and status updated | Owner designated this repository as the specialization flagship |
 | 0.4 | 2026-12-04 | G1a result added; claim ledger updated; tail-driven caveat; A1 amendment | G1a executed: survived 16.55% at 2% capacity, tail-driven |
 | 0.5 | 2026-12-04 | G1b result added; exploratory labels; research ledger and protocol reference | G1 complete; both G1 results survived and are tail-driven |
+| 0.6 | 2026-12-04 | G2 result added; within-month vs between-month caveat | G2 complete: row adequate within month |

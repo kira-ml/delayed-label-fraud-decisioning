@@ -1,0 +1,235 @@
+{
+  "experiment": "G2",
+  "status": "executed",
+  "generated_at": "2026-12-04T07:17:03.778487+00:00",
+  "preregistration": "docs/specialization/G2_temporal_dependence_preregistration.md",
+  "test_rows": 227491,
+  "months": [
+    5,
+    6
+  ],
+  "K": 4550,
+  "thresholds": {
+    "t_lo": 0.0583973939871622,
+    "t_hi": 0.08530472389387586
+  },
+  "point_estimate": 0.16550517043327648,
+  "row_ci_95": [
+    0.14085939461364008,
+    0.19100812959031507
+  ],
+  "row_cost_difference_ci_95": [
+    0.0016382832422134246,
+    0.002322545882272923
+  ],
+  "block_lengths": [
+    250,
+    500,
+    1000,
+    2275,
+    5000
+  ],
+  "block_results": [
+    {
+      "L": 250,
+      "ci_95": [
+        0.1425978531232713,
+        0.1905437978535669
+      ],
+      "width": 0.04794594473029559,
+      "design_effect": 0.9151286060095652,
+      "permutation": {
+        "observed_variance": 2.8803218804511794e-08,
+        "null_mean": 2.954698530315018e-08,
+        "null_q95": 3.2008113223471165e-08,
+        "p_value": 0.6953046953046953
+      }
+    },
+    {
+      "L": 500,
+      "ci_95": [
+        0.14115075780752454,
+        0.18837388679157838
+      ],
+      "width": 0.04722312898405384,
+      "design_effect": 0.9546649054206219,
+      "permutation": {
+        "observed_variance": 3.1360188416450986e-08,
+        "null_mean": 2.9585865818711747e-08,
+        "null_q95": 3.3118769114069936e-08,
+        "p_value": 0.1968031968031968
+      }
+    },
+    {
+      "L": 1000,
+      "ci_95": [
+        0.14227025119946188,
+        0.18917149608099823
+      ],
+      "width": 0.04690124488153635,
+      "design_effect": 0.9366196195019436,
+      "permutation": {
+        "observed_variance": 3.0509804258926865e-08,
+        "null_mean": 3.025346638456537e-08,
+        "null_q95": 3.611378534191871e-08,
+        "p_value": 0.4085914085914086
+      }
+    },
+    {
+      "L": 2275,
+      "ci_95": [
+        0.14297243399352627,
+        0.18884896330749543
+      ],
+      "width": 0.045876529313969155,
+      "design_effect": 0.9078973716031371,
+      "permutation": {
+        "observed_variance": 2.8372517397497025e-08,
+        "null_mean": 2.967221761269701e-08,
+        "null_q95": 3.743156059264497e-08,
+        "p_value": 0.6053946053946054
+      }
+    },
+    {
+      "L": 5000,
+      "ci_95": [
+        0.141279800021766,
+        0.19029798412417692
+      ],
+      "width": 0.04901818410241093,
+      "design_effect": 1.008788134006219,
+      "permutation": {
+        "observed_variance": 3.5522254384016045e-08,
+        "null_mean": 2.9802285609649578e-08,
+        "null_q95": 4.079006796590619e-08,
+        "p_value": 0.19080919080919082
+      }
+    }
+  ],
+  "widest": {
+    "L": 5000,
+    "ci_95": [
+      0.141279800021766,
+      0.19029798412417692
+    ],
+    "width": 0.04901818410241093,
+    "design_effect": 1.008788134006219,
+    "permutation": {
+      "observed_variance": 3.5522254384016045e-08,
+      "null_mean": 2.9802285609649578e-08,
+      "null_q95": 4.079006796590619e-08,
+      "p_value": 0.19080919080919082
+    }
+  },
+  "lower_bound_range": 0.001821676186001736,
+  "min_permutation_p": 0.19080919080919082,
+  "month_cluster": {
+    "per_month": [
+      {
+        "month": 5,
+        "n": 119323,
+        "mean_difference": 0.0019070983723255366,
+        "mean_baseline_cost": 0.011017821305800226,
+        "advantage": 0.17309214947256069
+      },
+      {
+        "month": 6,
+        "n": 108168,
+        "mean_difference": 0.0020352551943550777,
+        "mean_baseline_cost": 0.012854388332381108,
+        "advantage": 0.15833154730732124
+      }
+    ],
+    "resample_min": 0.1583315473073212,
+    "resample_max": 0.17309214947256069,
+    "note": "Two months; the month-cluster interval is not identified."
+  },
+  "autocorrelation": [
+    {
+      "month": 5,
+      "lag": 1,
+      "autocorr": -0.0008694927078882986
+    },
+    {
+      "month": 5,
+      "lag": 10,
+      "autocorr": 0.00019315494993848463
+    },
+    {
+      "month": 5,
+      "lag": 100,
+      "autocorr": -0.0015606931910870966
+    },
+    {
+      "month": 5,
+      "lag": 1000,
+      "autocorr": -0.0004875080944496944
+    },
+    {
+      "month": 6,
+      "lag": 1,
+      "autocorr": 0.0003671260498336432
+    },
+    {
+      "month": 6,
+      "lag": 10,
+      "autocorr": 0.0002788635981261705
+    },
+    {
+      "month": 6,
+      "lag": 100,
+      "autocorr": -0.0016167032054642957
+    },
+    {
+      "month": 6,
+      "lag": 1000,
+      "autocorr": 0.009228973089400433
+    }
+  ],
+  "verdict": "row_adequate",
+  "verdict_reason": "The permutation null does not reject random within-month order, and the block intervals are close to the row interval. The row CI stands.",
+  "pre_run_checks": {
+    "point_estimate": {
+      "expected": 0.16550517043327614,
+      "actual": 0.16550517043327648,
+      "passed": true
+    },
+    "row_ci_lower": {
+      "expected": 0.14085939461364008,
+      "actual": 0.14085939461364008,
+      "passed": true
+    },
+    "row_ci_upper": {
+      "expected": 0.19100812959031507,
+      "actual": 0.19100812959031507,
+      "passed": true
+    },
+    "K": {
+      "expected": 4550,
+      "actual": 4550,
+      "passed": true
+    },
+    "thresholds": {
+      "expected": [
+        0.0583973939871622,
+        0.08530472389387586
+      ],
+      "actual": [
+        0.0583973939871622,
+        0.08530472389387586
+      ],
+      "passed": true
+    },
+    "all_passed": true,
+    "row_ci": [
+      0.14085939461364008,
+      0.19100812959031507
+    ],
+    "row_cost_difference_ci": [
+      0.0016382832422134246,
+      0.002322545882272923
+    ]
+  },
+  "code_commit": "acaa14060dc6aa1a1943a97ecad6ca8884bfa4d3",
+  "code_dirty": true
+}

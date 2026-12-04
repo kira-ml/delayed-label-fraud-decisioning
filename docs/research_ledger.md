@@ -25,6 +25,7 @@ what decision it supports.
 | V2.1 | Does the policy beat the best simple rule? | Frozen V1 test; validation-tuned fair baselines | Fair two-threshold | 22.29% [19.71%, 24.95%] | ADOPT (measured) | **Post-hoc** | Fair baseline added after V1; reused test window |
 | G1a | Does the fair-baseline advantage survive 2% capacity? | Frozen V1 test; pre-registered; capacity-aware baseline | Capacity-aware two-threshold | **16.55% [14.09%, 19.10%]** | **ADOPT within regime** | **Exploratory re-analysis** | Used test window; tail-driven; single dataset |
 | G1b | Does it survive 2-month delay? | H2 split; pre-registered; capacity-aware baseline | Capacity-aware two-threshold | **17.67% [15.10%, 20.14%]** | **ADOPT secondary** | **Exploratory re-analysis** | Different split; retrained classifier; not like-for-like |
+| G2 | Does the G1a interval understate temporal dependence? | Within-month block bootstrap; permutation null | G1a comparator A | Row CI stands within month; widest block CI [14.13%, 19.03%]; p_min 0.19 | **Row adequate (within month)** | **Exploratory** | Between-month dependence not identified; two months |
 
 ---
 
@@ -188,6 +189,64 @@ synthetic dataset and cost matrix; tuning uncertainty; temporal dependence.
 
 ---
 
+## 3b. G2 — Temporal dependence audit
+
+**Question.** Does the G1a paired row-bootstrap interval understate uncertainty
+because the per-row cost differences are dependent within a month?
+
+**Estimand.** The relative advantage at `K = 2%` with a dependence-aware
+interval, on the frozen G1a test window.
+
+**Decision.** Whether the G1a interval [14.09%, 19.10%] stands, widens, or is
+not identified.
+
+**Smallest effect that changes the decision.** A block interval that includes
+zero, or a lower-bound range >5pp across the pre-registered grid.
+
+**Competing hypotheses.**
+- **H0:** within-month rows are approximately independent; the row CI is
+  adequate.
+- **H1:** positive within-month autocorrelation inflates the variance; the row
+  CI is too narrow.
+- **Not testable:** between-month dependence with only two time blocks.
+
+**Design.** Circular moving block bootstrap within each month, 2,000
+iterations, seed 42, block lengths `L ∈ {250, 500, 1,000, 2,275, 5,000}`.
+Permutation null: 1,000 within-month permutations of the cost difference,
+comparing block-level variance. Month-cluster diagnostic with two clusters.
+The widest block interval is a robustness bound, not a nominal 95% CI.
+
+**Identification.** Not causal. The dependence structure is weakly identified
+from two months and row-order blocks; the result is a sensitivity audit.
+
+**Data version.** G1a per-row costs recomputed from `scored_test.parquet` and
+`g1a_capacity.json`; no new model or split.
+
+**Baseline.** G1a comparator A.
+
+**Metrics.** Relative advantage; row CI; block CI per `L`; interval width;
+design effect; permutation p-value; autocorrelation; month-level advantage.
+
+**Tests.** G1a point estimate and row CI reproduce exactly; 7 unit tests;
+permutation null. **Not tested:** between-month dependence, day-level blocks,
+G1b temporal dependence.
+
+**Result.** **Observed:** row CI [14.09%, 19.10%]; widest block CI
+[14.13%, 19.03%] at `L = 5,000`; design effect 0.91–1.01; minimum permutation
+p = 0.1908; autocorrelation near zero at lags 1–1,000; month advantages 17.31%
+(month 5) and 15.83% (month 6). **Inferred:** no evidence of material
+within-month dependence; the row CI stands for within-month uncertainty.
+
+**Decision.** **Row adequate for within-month dependence.** Between-month
+dependence is **not identified**; the month-cluster range is diagnostic only.
+
+**Limits.** Two months; no day-level timestamps; block length is a grid, not
+an estimate; stationarity assumption; G1b not tested; used test window.
+
+**Report.** [`../reports/v3/g2_temporal_dependence.md`](../reports/v3/g2_temporal_dependence.md)
+
+---
+
 ## 4. V2 and V2.1 — what the earlier studies support
 
 - **V2 H1/H2** are about the policy versus **LGBM + 0.5**, not the fair
@@ -218,11 +277,15 @@ synthetic dataset and cost matrix; tuning uncertainty; temporal dependence.
 | Policy cost 0.009367 at K = 2% (G1b) | **Observed** | `g1b_delay.json` |
 | 17.67% relative advantage (G1b) | **Derived** | `(C_A − C_policy) / C_A` |
 | The result generalizes to a like-for-like delay regime | **Not claimed** | Different split and retrained classifier |
+| G2 widest block CI [14.13%, 19.03%] | **Observed** | `g2_temporal.json` |
+| G2 minimum permutation p = 0.1908 | **Observed** | `g2_temporal.json` |
+| No material within-month dependence | **Inferred** | Permutation null, block widths, autocorrelation |
+| Between-month dependence | **Not identified** | Two months; month-cluster diagnostic only |
 | The cost matrix reflects production costs | **Assumed** | `configs/costs.yaml`; 2× sweep only |
 
 ---
 
-## 6. Protocol compliance — G1
+## 6. Protocol compliance - G1 and G2
 
 | Protocol requirement | G1a | G1b |
 |---|---|---|
@@ -241,8 +304,22 @@ synthetic dataset and cost matrix; tuning uncertainty; temporal dependence.
 | Selective-label bias | **Not modeled** | **Not modeled** |
 | External validity | **Not tested** | **Not tested** |
 
-The missing rows are limitations, not claims. G2 addresses temporal dependence;
-a null test and selective-label study remain candidates.
+The missing rows are limitations, not claims. G2 addresses **within-month**
+dependence; between-month dependence is not identified from two clusters. A
+target-shuffle null and a selective-label study remain candidates.
+
+**G2 compliance.**
+
+| Requirement | Status |
+|---|---|
+| Decision and estimand | Yes |
+| Competing hypotheses | H0/H1; between-month not testable |
+| Pre-registration before execution | Yes (`acaa140`) |
+| Dependence estimator | Circular block bootstrap, fixed grid |
+| Falsification | Within-month permutation null |
+| Not-identified result allowed | Yes; between-month |
+| Test-set reuse labeled | **Exploratory** |
+| External validity | **Not tested** |
 
 ---
 
