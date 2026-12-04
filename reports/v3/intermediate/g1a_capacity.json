@@ -1,0 +1,455 @@
+{
+  "experiment": "G1a",
+  "status": "executed",
+  "generated_at": "2026-12-04T05:47:48.563565+00:00",
+  "preregistration": "docs/specialization/G1_fair_baseline_preregistration.md",
+  "test_rows": 227491,
+  "validation_rows": 278627,
+  "cost_matrix": {
+    "fraud_loss": 1.0,
+    "false_positive_cost": 0.1,
+    "review_cost": 0.02,
+    "residual_fraud_loss": 0.3,
+    "amount_scaled": true,
+    "fraud_loss_rate": 0.0019187869
+  },
+  "capacity_fractions": [
+    0.01,
+    0.02,
+    0.05,
+    0.1
+  ],
+  "primary_fraction": 0.02,
+  "advantage_threshold": 0.05,
+  "grid_size": 100,
+  "bootstrap": {
+    "n_boot": 2000,
+    "seed": 42
+  },
+  "policy_unconstrained_cost": 0.0074911340788031185,
+  "tuned_comparator_a": {
+    "0.01": {
+      "t_lo": 0.0583973939871622,
+      "t_hi": 0.06948488675755803,
+      "validation_cost": 0.011776481724529768,
+      "i_lo": 264553,
+      "i_hi": 267368,
+      "review_band_size": 2815,
+      "reviewed_size": 2787,
+      "K_val": 2787,
+      "n_val": 278627,
+      "n_grid": 100,
+      "n_candidates": 101,
+      "n_pairs": 5050
+    },
+    "0.02": {
+      "t_lo": 0.0583973939871622,
+      "t_hi": 0.08530472389387586,
+      "validation_cost": 0.01123273750862435,
+      "i_lo": 264553,
+      "i_hi": 270182,
+      "review_band_size": 5629,
+      "reviewed_size": 5573,
+      "K_val": 5573,
+      "n_val": 278627,
+      "n_grid": 100,
+      "n_candidates": 101,
+      "n_pairs": 5050
+    },
+    "0.05": {
+      "t_lo": 0.04356010344134646,
+      "t_hi": 0.11070192826597985,
+      "validation_cost": 0.009812935391880728,
+      "i_lo": 258925,
+      "i_hi": 272997,
+      "review_band_size": 14072,
+      "reviewed_size": 13932,
+      "K_val": 13932,
+      "n_val": 278627,
+      "n_grid": 100,
+      "n_candidates": 101,
+      "n_pairs": 5050
+    },
+    "0.1": {
+      "t_lo": 0.028227884297071352,
+      "t_hi": 0.15988252816890716,
+      "validation_cost": 0.008640632794035914,
+      "i_lo": 247667,
+      "i_hi": 275811,
+      "review_band_size": 28144,
+      "reviewed_size": 27863,
+      "K_val": 27863,
+      "n_val": 278627,
+      "n_grid": 100,
+      "n_candidates": 101,
+      "n_pairs": 5050
+    }
+  },
+  "results": [
+    {
+      "K": 2275,
+      "K_frac": 0.01,
+      "policy": {
+        "cost": 0.010344202913148214,
+        "counts": {
+          "approve": 220107,
+          "review": 2275,
+          "block": 5109
+        },
+        "review_utilization": 1.0
+      },
+      "comparator_a": {
+        "cost": 0.01213302050986193,
+        "advantage": 0.14743382286873533,
+        "counts": {
+          "approve": 220154,
+          "review": 1587,
+          "block": 5750
+        },
+        "review_utilization": 0.6975824175824176,
+        "t_lo": 0.0583973939871622,
+        "t_hi": 0.06948488675755803,
+        "validation_cost": 0.011776481724529768,
+        "validation_band_size": 2815,
+        "validation_reviewed_size": 2787,
+        "K_val": 2787,
+        "ci_95": [
+          0.12227953681462972,
+          0.17209830856705333
+        ],
+        "ci_95_month_stratified": [
+          0.12412396932580914,
+          0.17145153187190743
+        ],
+        "cost_difference_ci_95": [
+          0.0014551518136143866,
+          0.0021431421439755917
+        ],
+        "excludes_zero": true
+      },
+      "comparator_b": {
+        "cost": 0.014539840604349182,
+        "advantage": 0.28856146400573074,
+        "counts": {
+          "approve": 224943,
+          "review": 2275,
+          "block": 273
+        },
+        "review_utilization": 1.0,
+        "t_lo": 0.023925018032375067,
+        "t_hi": 0.2757056296036475,
+        "ci_95": [
+          0.2607323066489572,
+          0.3158251332478369
+        ],
+        "ci_95_month_stratified": [
+          0.26244076659807525,
+          0.3141040833061884
+        ],
+        "cost_difference_ci_95": [
+          0.003690702592539486,
+          0.0047348776094269665
+        ],
+        "excludes_zero": true
+      },
+      "comparator_c_lgbm_05": {
+        "cost": 0.01779829433060209,
+        "advantage": 0.4188093127911384
+      }
+    },
+    {
+      "K": 4550,
+      "K_frac": 0.02,
+      "policy": {
+        "cost": 0.009923042168107752,
+        "counts": {
+          "approve": 219344,
+          "review": 4550,
+          "block": 3597
+        },
+        "review_utilization": 1.0
+      },
+      "comparator_a": {
+        "cost": 0.01189107687253122,
+        "advantage": 0.16550517043327614,
+        "counts": {
+          "approve": 220154,
+          "review": 3135,
+          "block": 4202
+        },
+        "review_utilization": 0.689010989010989,
+        "t_lo": 0.0583973939871622,
+        "t_hi": 0.08530472389387586,
+        "validation_cost": 0.01123273750862435,
+        "validation_band_size": 5629,
+        "validation_reviewed_size": 5573,
+        "K_val": 5573,
+        "ci_95": [
+          0.14085939461364008,
+          0.19100812959031507
+        ],
+        "ci_95_month_stratified": [
+          0.14120933170581973,
+          0.189492763291931
+        ],
+        "cost_difference_ci_95": [
+          0.0016382832422134246,
+          0.002322545882272923
+        ],
+        "excludes_zero": true
+      },
+      "comparator_b": {
+        "cost": 0.012949372171567233,
+        "advantage": 0.23370476679204222,
+        "counts": {
+          "approve": 222668,
+          "review": 4550,
+          "block": 273
+        },
+        "review_utilization": 1.0,
+        "t_lo": 0.023925018032375067,
+        "t_hi": 0.2757056296036475,
+        "ci_95": [
+          0.20892366336552834,
+          0.25930217814057666
+        ],
+        "ci_95_month_stratified": [
+          0.207450239812615,
+          0.25842537275305605
+        ],
+        "cost_difference_ci_95": [
+          0.0026096644875463174,
+          0.0034590882156454554
+        ],
+        "excludes_zero": true
+      },
+      "comparator_c_lgbm_05": {
+        "cost": 0.01779829433060209,
+        "advantage": 0.4424722962893001
+      }
+    },
+    {
+      "K": 11375,
+      "K_frac": 0.05,
+      "policy": {
+        "cost": 0.008345528478361784,
+        "counts": {
+          "approve": 214743,
+          "review": 11375,
+          "block": 1373
+        },
+        "review_utilization": 1.0
+      },
+      "comparator_a": {
+        "cost": 0.010702308226685891,
+        "advantage": 0.22021228490201267,
+        "counts": {
+          "approve": 216668,
+          "review": 8150,
+          "block": 2673
+        },
+        "review_utilization": 0.7164835164835165,
+        "t_lo": 0.04356010344134646,
+        "t_hi": 0.11070192826597985,
+        "validation_cost": 0.009812935391880728,
+        "validation_band_size": 14072,
+        "validation_reviewed_size": 13932,
+        "K_val": 13932,
+        "ci_95": [
+          0.1924965379094157,
+          0.24689988616453307
+        ],
+        "ci_95_month_stratified": [
+          0.1932998160141457,
+          0.24655837294568492
+        ],
+        "cost_difference_ci_95": [
+          0.00200578007670875,
+          0.0027218068170219967
+        ],
+        "excludes_zero": true
+      },
+      "comparator_b": {
+        "cost": 0.01049963996763828,
+        "advantage": 0.2051605098761332,
+        "counts": {
+          "approve": 215843,
+          "review": 11375,
+          "block": 273
+        },
+        "review_utilization": 1.0,
+        "t_lo": 0.023925018032375067,
+        "t_hi": 0.2757056296036475,
+        "ci_95": [
+          0.17783845501745604,
+          0.23175707350781455
+        ],
+        "ci_95_month_stratified": [
+          0.17935190120265113,
+          0.23091085962312158
+        ],
+        "cost_difference_ci_95": [
+          0.0018198757689681158,
+          0.002503197931091778
+        ],
+        "excludes_zero": true
+      },
+      "comparator_c_lgbm_05": {
+        "cost": 0.01779829433060209,
+        "advantage": 0.5311051540476762
+      }
+    },
+    {
+      "K": 22750,
+      "K_frac": 0.1,
+      "policy": {
+        "cost": 0.0074911340788031185,
+        "counts": {
+          "approve": 205395,
+          "review": 21371,
+          "block": 725
+        },
+        "review_utilization": 0.9393846153846154
+      },
+      "comparator_a": {
+        "cost": 0.009768747811148575,
+        "advantage": 0.233153089462104,
+        "counts": {
+          "approve": 209406,
+          "review": 16794,
+          "block": 1291
+        },
+        "review_utilization": 0.7381978021978022,
+        "t_lo": 0.028227884297071352,
+        "t_hi": 0.15988252816890716,
+        "validation_cost": 0.008640632794035914,
+        "validation_band_size": 28144,
+        "validation_reviewed_size": 27863,
+        "K_val": 27863,
+        "ci_95": [
+          0.20441907458895378,
+          0.261711318288041
+        ],
+        "ci_95_month_stratified": [
+          0.20363945162574118,
+          0.2609071875343876
+        ],
+        "cost_difference_ci_95": [
+          0.0019356795155867667,
+          0.0026661146852679876
+        ],
+        "excludes_zero": true
+      },
+      "comparator_b": {
+        "cost": 0.009639753278129687,
+        "advantage": 0.22289151364498877,
+        "counts": {
+          "approve": 205911,
+          "review": 21307,
+          "block": 273
+        },
+        "review_utilization": 0.9365714285714286,
+        "t_lo": 0.023925018032375067,
+        "t_hi": 0.2757056296036475,
+        "ci_95": [
+          0.19705473216861194,
+          0.24947222158140042
+        ],
+        "ci_95_month_stratified": [
+          0.19547090194097086,
+          0.24809915662946957
+        ],
+        "cost_difference_ci_95": [
+          0.0018340844323482027,
+          0.0024753474636762538
+        ],
+        "excludes_zero": true
+      },
+      "comparator_c_lgbm_05": {
+        "cost": 0.01779829433060209,
+        "advantage": 0.5791094393847063
+      }
+    }
+  ],
+  "verdict": "survived",
+  "verdict_reason": "The policy's advantage over the capacity-aware fair baseline is at least 5% at K = 2%, and the 95% CI excludes zero.",
+  "primary_endpoint": {
+    "K": 4550,
+    "K_frac": 0.02,
+    "policy_cost": 0.009923042168107752,
+    "comparator_a_cost": 0.01189107687253122,
+    "comparator_a_advantage": 0.16550517043327614,
+    "comparator_a_ci_95": [
+      0.14085939461364008,
+      0.19100812959031507
+    ],
+    "comparator_b_cost": 0.012949372171567233,
+    "comparator_b_advantage": 0.23370476679204222,
+    "comparator_b_ci_95": [
+      0.20892366336552834,
+      0.25930217814057666
+    ]
+  },
+  "concentration": {
+    "top1pct_rows": 2275,
+    "top1pct_share_of_positive_difference": 0.9901534867223034,
+    "positive_total": 654.038624473,
+    "negative_total": -206.32844152900003,
+    "top1pct_fraud_rate": 0.11120879120879121,
+    "overall_fraud_rate": 0.012576321700638706,
+    "top1pct_mean_amount": 421.8065934065934,
+    "overall_mean_amount": 483.7045421577117,
+    "top1pct_share_of_all_fraud": 0.08843061866480252,
+    "top1pct_share_of_total_amount": 0.008720680584046864
+  },
+  "pre_run_checks": {
+    "v1_policy_cost": {
+      "expected": 0.0074911340788031185,
+      "actual": 0.0074911340788031185,
+      "passed": true
+    },
+    "v1_action_counts": {
+      "expected": {
+        "approve": 205395,
+        "review": 21371,
+        "block": 725
+      },
+      "actual": {
+        "approve": 205395,
+        "review": 21371,
+        "block": 725
+      },
+      "passed": true
+    },
+    "v2_1_fair_two_cost": {
+      "expected": 0.009639753278129687,
+      "actual": 0.009639753278129687,
+      "passed": true
+    },
+    "v2_1_fair_two_advantage": {
+      "expected": 0.22289151364498877,
+      "actual": 0.22289151364498877,
+      "passed": true
+    },
+    "h1_k2_cost": {
+      "expected": 0.009923042168107752,
+      "actual": 0.009923042168107752,
+      "passed": true
+    },
+    "h1_k2_advantage": {
+      "expected": 0.4424722962893001,
+      "actual": 0.4424722962893001,
+      "passed": true
+    },
+    "lgbm_05_cost": {
+      "expected": 0.01779829433060209,
+      "actual": 0.01779829433060209,
+      "passed": true
+    },
+    "all_passed": true
+  },
+  "code_commit": "77a8da8930c2db46198cf643ccf96d5eac3df3d1",
+  "code_dirty": true,
+  "preregistration_commit": "77a8da8930c2db46198cf643ccf96d5eac3df3d1",
+  "preregistration_dirty": false
+}

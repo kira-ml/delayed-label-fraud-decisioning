@@ -437,5 +437,7 @@
   "code_commit": "b075aab2f54d596b0cfc6153417c65fa9304698e",
   "code_dirty": false,
   "preregistration_commit": "95238f00a573dc9625ecf24b13f0d7de34817ca8",
-  "preregistration_dirty": false
+  "preregistration_dirty": false,
+  "discarded": true,
+  "discard_reason": "Comparator A applied the policy's savings rule to the threshold baseline; it selected a near-all-row band and mimicked the policy. Replaced by Amendment A1 before the final confirmatory run."
 }

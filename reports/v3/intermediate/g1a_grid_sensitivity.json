@@ -1,0 +1,82 @@
+{
+  "analysis": "G1a grid sensitivity",
+  "n_grid": 200,
+  "K": 4550,
+  "thresholds": {
+    "t_lo": 0.05865350745365289,
+    "t_hi": 0.08553411576394937,
+    "validation_cost": 0.011234103939839066,
+    "i_lo": 264624,
+    "i_hi": 270225,
+    "review_band_size": 5601,
+    "reviewed_size": 5573,
+    "K_val": 5573,
+    "n_val": 278627,
+    "n_grid": 200,
+    "n_candidates": 201,
+    "n_pairs": 20100
+  },
+  "policy_cost": 0.009923042168107752,
+  "baseline_cost": 0.011904640904119282,
+  "advantage": 0.16645598569259248,
+  "ci_95": [
+    0.14180792699744368,
+    0.19216156247098332
+  ],
+  "ci_95_month_stratified": [
+    0.14239721816555814,
+    0.1903787455032247
+  ],
+  "cost_difference_ci_95": [
+    0.0016512429762229092,
+    0.0023374860517175423
+  ],
+  "excludes_zero": true,
+  "passes_5pct": true,
+  "pre_run_checks": {
+    "v1_policy_cost": {
+      "expected": 0.0074911340788031185,
+      "actual": 0.0074911340788031185,
+      "passed": true
+    },
+    "v1_action_counts": {
+      "expected": {
+        "approve": 205395,
+        "review": 21371,
+        "block": 725
+      },
+      "actual": {
+        "approve": 205395,
+        "review": 21371,
+        "block": 725
+      },
+      "passed": true
+    },
+    "v2_1_fair_two_cost": {
+      "expected": 0.009639753278129687,
+      "actual": 0.009639753278129687,
+      "passed": true
+    },
+    "v2_1_fair_two_advantage": {
+      "expected": 0.22289151364498877,
+      "actual": 0.22289151364498877,
+      "passed": true
+    },
+    "h1_k2_cost": {
+      "expected": 0.009923042168107752,
+      "actual": 0.009923042168107752,
+      "passed": true
+    },
+    "h1_k2_advantage": {
+      "expected": 0.4424722962893001,
+      "actual": 0.4424722962893001,
+      "passed": true
+    },
+    "lgbm_05_cost": {
+      "expected": 0.01779829433060209,
+      "actual": 0.01779829433060209,
+      "passed": true
+    },
+    "all_passed": true
+  }
+}

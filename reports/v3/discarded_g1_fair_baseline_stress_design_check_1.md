@@ -1,3 +1,10 @@
+# DISCARDED ? G1 Design Check 1 (Not a Result)
+
+> **DISCARDED DESIGN-CHECK ARTIFACT.** The comparator applied the policy's
+> savings rule to the threshold baseline and degenerated into an argmin policy.
+> It was replaced by Amendment A1 before the final run. Do not cite the verdict
+> below.
+
 # G1 — Fair-Baseline Stress Test
 
 > **Status:** Executed pre-registered re-analysis

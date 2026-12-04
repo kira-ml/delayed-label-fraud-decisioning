@@ -82,3 +82,39 @@ cross-check.
 **Next.** Re-run the pre-run checks and the final G1a; write the report only
 after the amended comparator passes the sanity checks (band not near-all-rows;
 validation cost not `K × review_cost`).
+
+---
+
+## 2026-12-04 — G1a final result
+
+**Result.** At `K = 2%` (4,550 reviews), the policy costs **0.009923** per
+application versus **0.011891** for the capacity-aware fair baseline. The
+relative advantage is **16.55%** (95% CI **[14.09%, 19.10%]**; month-stratified
+CI [14.12%, 18.95%]). The pre-registered 5% threshold is met, so G1a
+**survived**. Against the frozen V2.1 baseline under capacity the advantage is
+23.37% [20.89%, 25.93%], but that comparator is weaker than the capacity-aware
+one at 2% and is supporting only.
+
+**Tail-driven.** The top 1% of rows by paired cost difference account for
+**99.0%** of the positive difference. Those rows are 11.1% fraud (overall 1.3%)
+but are not higher-amount than average (mean 421.81 vs 483.70). Positive
+differences total 654.04, negative differences -206.33, net 447.71. The claim is
+a **concentrated net-cost reduction**, not a broad-based improvement.
+
+**Checks.** Pre-run checks exact: V1 0.007491 and action counts; V2.1 0.009640 /
+22.29%; H1 44.25% at K=2%. A 200-point grid sensitivity gives 16.65%
+[14.18%, 19.22%], so the result is not a coarse-grid artifact. 88 tests pass;
+ruff clean. The discarded design check is preserved under `reports/v3/` and
+annotated as not a result.
+
+**Files.**
+- `reports/v3/g1_fair_baseline_stress.md`
+- `reports/v3/intermediate/g1a_capacity.json`
+- `docs/specialization/G1_fair_baseline_preregistration.md` (Amendment A1)
+
+**Next.**
+1. G1b (2-month delay) is conditional on G1a; it is not run yet.
+2. G2: improve the interval for temporal dependence.
+3. Public-surface cleanup: remove remaining course-record placeholders and
+   keep the flagship summary first.
+4. Do not describe the 16.55% as broad-based; use "tail-driven."
