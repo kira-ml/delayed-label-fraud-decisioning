@@ -8,6 +8,11 @@
 
 ## D1 — Reposition the repository as the research layer of "Decision Reliability for Financial ML"
 
+> **Status note (2026-12-05):** D4 later designated this repository the
+> **flagship project**. The "research layer" wording below is historical; the
+> current public surface is the flagship README and the research ledger. The
+> repository is not archived; `ARCHIVE.md` records the V1/V2 course origin.
+
 **Date:** 2026-12-04  
 **Status:** Accepted  
 **Owner:** Ken Ira Lacson Talingting

@@ -1,5 +1,33 @@
 # Changelog
 
+## [3.0.0] — 2026-12-05
+
+### Added
+- Flagship charter and R1–R7 audit protocol
+  (`docs/decision_reliability_charter.md`).
+- Research ledger with design, baseline, validity, result, decision, and limits
+  for every study (`docs/research_ledger.md`).
+- G1a capacity fair-baseline audit (`src/v3/g1_capacity.py`;
+  `reports/v3/g1_fair_baseline_stress.md`).
+- G1b 2-month delay fair-baseline audit (`src/v3/g1b_delay.py`;
+  `reports/v3/g1b_delay.md`).
+- G2 temporal-dependence audit (`src/v3/g2_temporal.py`;
+  `reports/v3/g2_temporal_dependence.md`).
+- G3 cost-misspecification frontier (`src/v3/g3_cost_frontier.py`;
+  `reports/v3/g3_cost_frontier.md`).
+- Frozen pre-registrations for G1, G2, and G3
+  (`docs/specialization/`).
+- MIT `LICENSE` and `CITATION.cff`.
+- `COURSE_RECORD.md`, preserving the submitted course record.
+
+### Changed
+- `README.md` is now the flagship Decision Reliability for Financial ML
+  surface, not a course-first README.
+- `ARCHIVE.md` reframed: the V1/V2 artifact is preserved, but the repository is
+  not archived and is not replaced by `onboarding-audit`.
+- `PRODUCT.md` and `STRATEGIC_TODO.md` labeled as course-origin/personal notes.
+- Test suite expanded to **101 passing tests**.
+
 ## [2.1.0] — 2026-11-02
 
 ### Added

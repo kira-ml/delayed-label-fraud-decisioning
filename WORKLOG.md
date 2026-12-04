@@ -214,3 +214,22 @@ Center reproduction 16.55% in both parts; all Part B sanity checks pass.
 **Do not claim.** That the cost grid is a probability distribution, that the
 fixed deployment is cost-robust, or that the policy is near-optimal in every
 cost region.
+
+---
+
+## 2026-12-05 — Flagship public-surface consolidation
+
+**Change.** Rewrote `README.md` as the flagship Decision Reliability for
+Financial ML surface. Moved the submitted course content to `COURSE_RECORD.md`.
+Reframed `ARCHIVE.md` so the repository is not described as archived or
+replaced by `onboarding-audit`; the V1/V2 artifact is preserved, and the
+flagship continues here. Added MIT `LICENSE` and `CITATION.cff`. Updated the
+documentation index, `docs/v3/README.md` historical banner, `PRODUCT.md` demo
+banner, `STRATEGIC_TODO.md` personal-notes banner, `DECISIONS.md` D1 status
+note, and `CHANGELOG.md` 3.0.0.
+
+**State.** No research claim changed. The G1–G3 results and caveats are
+unchanged. The submitted course record and paper are preserved. Tests remain
+**101 passed**; the change is documentation and packaging only.
+
+**Next.** G4 — selective-label bias scoping.

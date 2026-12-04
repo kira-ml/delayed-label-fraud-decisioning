@@ -1,5 +1,13 @@
 # Strategic TODO — GCash ML Research portfolio
 
+> **Personal positioning notes — not part of the flagship research claim.**
+> The current public surface is [`README.md`](README.md),
+> [`docs/research_ledger.md`](docs/research_ledger.md), and the G1–G3 reports.
+> The GCash internship target is a personal goal; the research project is
+> **Decision Reliability for Financial ML**. This file is historical and was
+> written before the G1–G3 program; the “do not add hypotheses” rule no longer
+> applies to the flagship research line.
+
 **Status:** Active  
 **Created:** 2026-11-19  
 **Project:** `delayed-label-fraud-decisioning`  

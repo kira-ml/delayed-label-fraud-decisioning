@@ -1,14 +1,18 @@
-# Archive — V1/V2 Origin
+# V1/V2 Origin — Preserved Course Record and Construct Correction
 
-**Status:** Archived as `v2.1.0` on 2026-11-19.
-**Replacement:** `onboarding-audit` — audit-ready evaluation of account-opening
-fraud policies under selective and delayed labels.
+**Status:** The V1/V2 course artifact is preserved as `v2.1.0` on 2026-11-19.
+This repository is **not archived**; it is the flagship **Decision Reliability
+for Financial ML** project.  
+**Separate product:** `onboarding-audit` — audit-ready evaluation of
+account-opening fraud policies under selective and delayed labels. It is a
+separate applied product and does not replace this repository.
 
 ---
 
 ## What this repository is
 
-This is the V1/V2 origin of the project:
+This is the V1/V2 origin of the project and the foundation for the flagship
+continuation:
 
 - **V1:** a cost-sensitive approve/review/block decision policy on the Bank
   Account Fraud (BAF) dataset, with a one-month delayed and censored label
@@ -20,11 +24,14 @@ This is the V1/V2 origin of the project:
   cost per application than the best cost-optimal threshold**, 95% CI
   **[19.71%, 24.95%]**. The 57.91% figure versus a 0.5 cut-off is disclosed as
   inflated.
+- **G1–G3:** the flagship continuation — capacity, delay, temporal-dependence,
+  and cost-frontier audits. See the root [`README.md`](README.md) and
+  [`docs/research_ledger.md`](docs/research_ledger.md).
 
 The code, tests, reports, and paper are preserved. Nothing is deleted or
 rewritten.
 
-## The correction that motivated the archive
+## The correction that changed the framing
 
 BAF is **not transaction authorization data**. It is one million online
 **bank account-opening applications**, built around identity-theft and
@@ -33,9 +40,10 @@ transactions and uses `proposed_credit_limit` as a transaction-amount proxy.
 
 The 22.29% result remains a valid **account-opening cost-sensitive policy
 study** on BAF. It should be described that way. The transaction wording in the
-V1 README and paper is superseded by this note.
+V1 README and paper is superseded by this note; the submitted course record is
+preserved at [`COURSE_RECORD.md`](COURSE_RECORD.md).
 
-## Why the new direction
+## Why the measurement question
 
 The measurement question is stronger than the policy result:
 
@@ -58,6 +66,8 @@ This is documented in Philippine regulation and the regulator's own review:
 
 The full evidence and decision memo:
 [`reports/Philippine fintech fraud problem evidence.md`](reports/Philippine%20fintech%20fraud%20problem%20evidence.md).
+That memo predates the flagship reposition; its “archive and start a new repo”
+recommendation is historical.
 
 ## What to use from this repository
 
@@ -68,6 +78,7 @@ The full evidence and decision memo:
 - The **pre-registered falsification discipline**.
 - The **review-capacity analysis**, which becomes onboarding review capacity.
 - The **tests and reproducibility patterns**.
+- The **G1–G3 flagship audits** in `src/v3/` and `reports/v3/`.
 
 ## What not to use
 
@@ -75,10 +86,17 @@ The full evidence and decision memo:
 - Do not describe BAF as transaction authorization data.
 - Do not lead with the 57.91% figure.
 - Do not treat the assumed cost matrix as a production estimate.
+- Do not describe G1–G3 as independent confirmations; they are exploratory
+  re-analyses on used test windows.
 
-## New repository
+## Flagship continuation and separate product
 
-`D:\onboarding-audit` (to be published). The new project keeps the measurement
-method but moves the decision unit to the account application:
+This repository is the flagship research project. The G1–G3 line continues here:
+capacity, delay, temporal dependence, and cost misspecification, with the
+R1–R7 audit protocol and the research ledger.
+
+`D:\onboarding-audit` is a **separate applied product**. It keeps the
+measurement method but moves the decision unit to the account application:
 **approve / review / reject**, with selective labels, delayed fraud outcomes,
-capacity-constrained review, and an audit-ready policy change memo.
+capacity-constrained review, and an audit-ready policy change memo. It does not
+replace or subsume this repository.

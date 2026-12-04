@@ -1,7 +1,16 @@
 # V3 — Direction and Status
 
-**Status (2026-11-19):** The original V3 transaction-policy proposal is
-**superseded**. The new flagship direction is:
+> **Historical note (2026-12-05).** This document predates the flagship
+> reposition. The current flagship is this repository
+> (`delayed-label-fraud-decisioning`); `onboarding-audit` is a separate applied
+> product. The text below is preserved for history; do not implement it as
+> written.
+
+**Status (2026-11-19; historical):** The original V3 transaction-policy proposal
+is **superseded**. The direction below moved to the separate applied product
+`onboarding-audit`. The current flagship research project is this repository.
+
+**Historical direction (moved to `onboarding-audit`):**
 
 > **Who Gets Onboarded? Audit-Ready Evaluation of Account-Opening Fraud
 > Policies under Selective and Delayed Labels.**
@@ -55,7 +64,7 @@ finite review capacity.
 Do not implement these as written. They are the origin of the method, not the
 current direction.
 
-## Next step
+## Historical next step (superseded)
 
 The decision memo requires approval before implementation. If approved:
 

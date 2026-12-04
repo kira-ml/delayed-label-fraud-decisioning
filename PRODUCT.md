@@ -2,6 +2,13 @@
 
 <!-- impeccable:product-schema 1 -->
 
+> **Demo design brief (course origin).** This document describes the Streamlit
+> decision demo built for the Introduction to Machine Learning final project.
+> The flagship research project is [`README.md`](README.md). The 57.91% figure
+> in the original brief is superseded by [`ARCHIVE.md`](ARCHIVE.md); the
+> defensible fair-baseline result is 22.29%, and the 2% capacity result is
+> 16.55%.
+
 ## Platform
 
 web
@@ -27,10 +34,12 @@ without knowing machine-learning terms.
 ## Positioning
 
 The decision rule, not the classifier, does the work. A cost-minimizing
-approve/review/block policy reduced cost per transaction by 57.91% versus the
-strongest static-threshold baseline, with a 95% bootstrap CI of [53.95%, 62.13%].
-Bigger amounts carry bigger potential loss, so they get more caution at the same
-fraud probability.
+approve/review/block policy reduced cost per application by **22.29%** versus
+the best fair cost-optimal baseline, with a 95% bootstrap CI of
+[19.71%, 24.95%]. At 2% review capacity, the advantage versus a capacity-aware
+fair baseline is **16.55%** [14.09%, 19.10%]. The 57.91% figure versus a 0.5
+cut-off is disclosed as an inflated comparison. Bigger amounts carry bigger
+potential loss, so they get more caution at the same fraud probability.
 
 ## Operating Context
 

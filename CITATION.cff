@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this project, please cite it as below."
+title: "Decision Reliability for Financial ML: Delayed-Label Fraud Decisioning Case Study"
+version: "3.0.0"
+date-released: 2026-12-05
+license: MIT
+authors:
+  - family-names: Talingting
+    given-names: Ken Ira Lacson
+repository-code: "https://github.com/kira-ml/delayed-label-fraud-decisioning"
+keywords:
+  - decision reliability
+  - financial machine learning
+  - fraud detection
+  - account opening
+  - delayed labels
+  - selective labels
+  - calibration
+  - cost-sensitive decisioning
+  - temporal validation
+  - falsification
+abstract: >-
+  A research project on when financial ML decision claims should be believed.
+  The case study is a cost-sensitive account-opening fraud policy on the Bank
+  Account Fraud dataset under delayed, censored, and selective labels. The
+  project contributes a seven-gate reliability audit, a fair-baseline
+  correction, and capacity, delay, temporal-dependence, and cost-frontier
+  stress tests. All stress results are exploratory re-analyses on used test
+  windows; they are not independent out-of-sample confirmations. The project
+  is a research and measurement study, not a production fraud system.

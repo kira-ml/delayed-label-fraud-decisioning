@@ -1,17 +1,36 @@
 # Documentation Index
 
-This folder contains every live project document. Start with the reading
-order that matches who you are, then dip into the reference docs as needed.
+This is the documentation index for the flagship **Decision Reliability for
+Financial ML** project. Start with the Flagship reading order. The
+Reviewer/Instructor and Paper Team orders are the preserved course record.
 
-> Superseded and historical documents are in `docs/archive/`. They are kept
-> for audit and are not part of the current project definition.
+> Superseded and historical documents are in `docs/archive/`. The submitted
+> course record is preserved at [`../COURSE_RECORD.md`](../COURSE_RECORD.md).
 
 ---
 
-## Reading Order — Reviewer / Instructor
+## Reading Order — Flagship (start here)
 
-The four docs that define what the project claims and how it is measured.
-Read in this order.
+1. [`decision_reliability_charter.md`](decision_reliability_charter.md) — definition, R1–R7 audit, evidence map, and the next experiment
+2. [`research_ledger.md`](research_ledger.md) — protocol audit trail for every study
+3. [`specialization/G1_fair_baseline_preregistration.md`](specialization/G1_fair_baseline_preregistration.md) — the frozen G1 design and Amendment A1
+4. [`specialization/G2_temporal_dependence_preregistration.md`](specialization/G2_temporal_dependence_preregistration.md) — the frozen G2 dependence audit
+5. [`specialization/G3_cost_frontier_preregistration.md`](specialization/G3_cost_frontier_preregistration.md) — the frozen G3 cost frontier
+6. [`../reports/v3/g1_fair_baseline_stress.md`](../reports/v3/g1_fair_baseline_stress.md) — G1a capacity result
+7. [`../reports/v3/g1b_delay.md`](../reports/v3/g1b_delay.md) — G1b 2-month delay result
+8. [`../reports/v3/g2_temporal_dependence.md`](../reports/v3/g2_temporal_dependence.md) — G2 dependence audit
+9. [`../reports/v3/g3_cost_frontier.md`](../reports/v3/g3_cost_frontier.md) — G3 cost frontier
+10. [`../ARCHIVE.md`](../ARCHIVE.md) — the account-opening construct correction
+11. [`../reports/ablation.md`](../reports/ablation.md) — the fair-baseline correction
+12. [`../reports/v2_falsification.md`](../reports/v2_falsification.md) — the stress-test audit trail
+13. [`../COURSE_RECORD.md`](../COURSE_RECORD.md) — the submitted course record, preserved
+
+---
+
+## Reading Order — Reviewer / Instructor (course record)
+
+The four docs that define what the course project claims and how it is
+measured. Read in this order.
 
 1. [`problem_framing.md`](problem_framing.md) — what problem this solves and why it exists
 2. [`evaluation_protocol.md`](evaluation_protocol.md) §1–4 — what claims are allowed
@@ -22,25 +41,7 @@ Everything else is depth. Stop after those four if you only have 30 minutes.
 
 ---
 
-## Reading Order — Specialization
-
-The research layer that sits above the course record.
-
-1. [`decision_reliability_charter.md`](decision_reliability_charter.md) — definition, R1–R7 audit, evidence map, and the next experiment
-2. [`research_ledger.md`](research_ledger.md) — protocol audit trail for every study
-3. [`specialization/G1_fair_baseline_preregistration.md`](specialization/G1_fair_baseline_preregistration.md) — the frozen G1 design and Amendment A1
-4. [`specialization/G2_temporal_dependence_preregistration.md`](specialization/G2_temporal_dependence_preregistration.md) — the frozen G2 dependence audit
-5. [`specialization/G3_cost_frontier_preregistration.md`](specialization/G3_cost_frontier_preregistration.md) — the frozen G3 cost frontier
-6. [`../reports/v3/g1_fair_baseline_stress.md`](../reports/v3/g1_fair_baseline_stress.md) — G1a capacity result
-7. [`../reports/v3/g1b_delay.md`](../reports/v3/g1b_delay.md) — G1b 2-month delay result
-8. [`../reports/v3/g2_temporal_dependence.md`](../reports/v3/g2_temporal_dependence.md) — G2 dependence audit
-9. [`../ARCHIVE.md`](../ARCHIVE.md) — the account-opening construct correction
-10. [`../reports/ablation.md`](../reports/ablation.md) — the fair-baseline correction
-11. [`../reports/v2_falsification.md`](../reports/v2_falsification.md) — the stress-test audit trail
-
----
-
-## Reading Order — Paper Team
+## Reading Order — Paper Team (course record)
 
 Four files in [`paper/`](paper/). Open them in this order.
 
@@ -54,7 +55,7 @@ Four files in [`paper/`](paper/). Open them in this order.
 
 ---
 
-## Reading Order — New Contributor
+## Reading Order — New Contributor (course record)
 
 Understand the built system before the plan.
 
@@ -93,6 +94,12 @@ Understand the built system before the plan.
 | [`research_ledger.md`](research_ledger.md) | Research-protocol audit trail: design, baseline, validity, result, decision, limits |
 | [`roadmap.md`](roadmap.md) | Gated execution plan for the unified decision pipeline |
 | [`TODO.md`](TODO.md) | Open work items for the current phase |
+
+### Course record
+
+| Document | Purpose |
+|---|---|
+| [`../COURSE_RECORD.md`](../COURSE_RECORD.md) | Submitted Introduction to Machine Learning final project, preserved for audit |
 
 ### Paper materials
 
