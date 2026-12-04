@@ -90,8 +90,10 @@ plausible joint range, not just one-at-a-time perturbations.
    `K = 4,550` (G1a comparator A).
 3. For each cost cell, rescore both fixed action vectors with
    `realized_cost(actions, y, costs_cell, amounts)`.
-4. Compute the per-row oracle under the cell's costs:
-   `choose_actions(p, costs_cell, amounts)`; its realized cost is the oracle.
+4. Compute the **capacity-matched oracle** under the cell's costs:
+   `choose_actions(p, costs_cell, amounts)`, then apply the same `K = 4,550`
+   savings capacity rule; its realized cost is the oracle. This isolates cost
+   misspecification from the capacity gap. See Amendment A2.
 5. Record:
    - `C_policy`, `C_baseline`, `C_oracle`;
    - `regret_policy = C_policy − C_oracle`;
@@ -126,7 +128,10 @@ policy still beat the capacity-aware fair baseline?
 2. Re-tune the capacity-aware two-threshold baseline on the validation window
    under the cell's costs and `K_val = ceil(0.02 × 287,915) = 5,573`; apply to
    test with `K = 4,550` and approved overflow.
-3. Compute the oracle under the cell's costs (unconstrained argmin).
+3. Compute the **capacity-matched oracle** under the cell's costs (unconstrained
+   argmin, then the same `K = 4,550` savings rule). Because the re-optimized
+   policy *is* this oracle, its regret is ~0; the meaningful Part B metric is
+   the policy-versus-baseline advantage.
 4. Record the same metrics as Part A.
 
 **Grid.**
@@ -147,7 +152,9 @@ overturned by Part B.
   (same capacity-aware baseline and 100-point grid).
 - Aggregate review usage in Part B falls as `review_cost` rises.
 - Aggregate block usage in Part B falls as `false_positive_cost` rises.
-- Aggregate review usage rises as `residual_fraud_loss` rises.
+- Aggregate review usage in Part B **falls** as `residual_fraud_loss` rises:
+  review recovers less fraud loss when the residual is higher.
+- The center capacity-matched oracle cost equals the center policy cost.
 - If a sanity check fails, stop and investigate; do not report the grid.
 
 ### 2.5 Multiple comparisons and scope
@@ -219,9 +226,9 @@ A favorable single cell does not override the grid.
 2. **Grid, not a distribution.** The 125 cells are an uncertainty set, not a
    probability distribution over costs. The win rate is not a posterior
    probability.
-3. **Oracle is unconstrained.** The per-row oracle can review every row; the
-   policy and baseline are capacity-constrained. Regret includes the capacity
-   gap.
+3. **Oracle is capacity-matched.** The unconstrained oracle is a diagnostic
+   only; the first design check showed that it conflates the 2% capacity gap
+   with cost misspecification.
 4. **Single dataset and split.** BAF is a public synthetic benchmark; the
    mapping from costs to decisions is not production evidence.
 5. **Used test window.** G3 is an exploratory re-analysis, not an independent
@@ -256,4 +263,14 @@ A favorable single cell does not override the grid.
 
 | Date | Amendment | Reason | Results seen? |
 |---|---|---|---|
-| — | None at freeze | — | No |
+| A1 | 2026-12-04 | Corrected the residual-fraud-loss sanity direction from "review usage rises" to "review usage falls" | Higher residual fraud loss makes review less valuable; the original prediction was wrong. No G3 result had been seen. | No |
+| A2 | 2026-12-04 | Replaced the unconstrained oracle with a capacity-matched oracle (`K = 4,550`) | The first grid run's worst relative regret (110.56%) was dominated by the 2% capacity gap: at the center, policy 0.009923 vs unconstrained oracle 0.007491. The original oracle could not identify cost misspecification. The design-check run is preserved and is not a result. | Design-check output only; no substantive verdict used |
+
+**A2 — construct-validity correction.** The first G3 design check used an
+unconstrained oracle. At the center, the policy is capacity-constrained to 2%,
+so its "regret" was **32.46%** before any cost misspecification. The amended
+oracle applies the same `K = 4,550` savings rule under each cell's costs, so
+the fixed-rule regret isolates cost misspecification. The win rate (100%) is
+unchanged; the amendment does not change the hypothesis, the grid, or the
+baseline. The design-check artifacts are preserved under `reports/v3/` and are
+**not** a result.

@@ -26,6 +26,7 @@ what decision it supports.
 | G1a | Does the fair-baseline advantage survive 2% capacity? | Frozen V1 test; pre-registered; capacity-aware baseline | Capacity-aware two-threshold | **16.55% [14.09%, 19.10%]** | **ADOPT within regime** | **Exploratory re-analysis** | Used test window; tail-driven; single dataset |
 | G1b | Does it survive 2-month delay? | H2 split; pre-registered; capacity-aware baseline | Capacity-aware two-threshold | **17.67% [15.10%, 20.14%]** | **ADOPT secondary** | **Exploratory re-analysis** | Different split; retrained classifier; not like-for-like |
 | G2 | Does the G1a interval understate temporal dependence? | Within-month block bootstrap; permutation null | G1a comparator A | Row CI stands within month; widest block CI [14.13%, 19.03%]; p_min 0.19 | **Row adequate (within month)** | **Exploratory** | Between-month dependence not identified; two months |
+| G3 | Does the policy survive joint cost misspecification? | 5x5x5 fixed-rule grid; 3x3x3 re-optimized; capacity-matched oracle | G1a comparator A | 100% win rate; worst capacity-matched regret 22.51% | **Conditional; rule class robust** | **Exploratory** | Fixed actions; A2 oracle amendment; grid not a distribution |
 
 ---
 
@@ -247,6 +248,80 @@ an estimate; stationarity assumption; G1b not tested; used test window.
 
 ---
 
+## 3c. G3 — Cost-misspecification frontier
+
+**Question.** Does the policy remain the best action rule across a plausible
+joint cost range, or is it a conditional recommendation tied to the assumed
+matrix?
+
+**Estimand.** The fraction of a pre-registered joint cost grid where the fixed
+deployed policy has lower realized cost than the fixed fair baseline, and its
+regret versus a **capacity-matched** oracle under each cost vector.
+
+**Decision.** Whether the policy is a general recommendation or a
+cost-sensitive conditional one.
+
+**Smallest effect that changes the decision.** Win rate below 50%, or worst
+capacity-matched relative regret above 5%.
+
+**Competing hypotheses.**
+- **H0:** the policy beats the fixed baseline in at least 80% of the grid and
+  its worst capacity-matched regret is at most 5%; it is broadly robust.
+- **H1:** the policy wins a narrow corner, or its fixed actions are far from the
+  capacity-matched oracle in material cost regions.
+
+**Design.**
+- Part A (primary): 5×5×5 = 125 fixed-rule cells; policy and baseline actions
+  frozen at the assumed costs; rescored under each cell's costs; oracle is the
+  argmin under the cell's costs with the same `K = 4,550` savings rule.
+- Part B (secondary): 3×3×3 = 27 re-optimized cells; policy argmin under the
+  cell's costs; baseline re-tuned on validation under the cell's costs.
+- Cost ranges: FP 0.05–0.20; review 0.01–0.04; residual 0.15–0.60.
+
+**Identification.** Not causal. A cost-sensitivity analysis over an uncertainty
+set; the grid is not a probability distribution.
+
+**Data version.** Frozen G1a test window; validation months 3–4; G1a
+thresholds; no new model or split.
+
+**Baseline.** Capacity-aware two-threshold rule, frozen in Part A and
+re-tuned in Part B.
+
+**Metrics.** Win rate; mean/median/worst relative regret; absolute regret;
+marginal win rates; per-cell costs.
+
+**Tests.** Center reproduction exact (16.55%); Part B sanity checks all pass
+(review falls with review cost, blocking falls with FP cost, review falls with
+residual fraud loss). **Not tested:** selective-label bias, a finer cost grid,
+a probability distribution over costs.
+
+**Result.** **Observed:** Part A win rate **100%** (125/125); mean relative
+regret 5.96%; worst 22.51% at FP 0.05, review 0.01, residual 0.60; mean
+absolute regret 0.000518; worst 0.001742. Part B win rate **100%** (27/27);
+the re-optimized policy is the capacity-matched oracle, so its regret is 0.
+**Derived:** the fixed policy beats the baseline everywhere but is not near
+the capacity-matched oracle in every cost region. **Inferred:** the rule class
+is robust; the frozen deployment is cost-sensitive.
+
+**Decision.** **Conditional.** The policy beats the fixed baseline broadly, but
+the worst capacity-matched regret exceeds 5%. The re-optimized rule class wins
+all Part B cells; the cost sensitivity is in the frozen actions, not the rule
+class.
+
+**Amendment A2.** The first design check used an unconstrained oracle; its
+worst relative regret (110.56%) was dominated by the 2% capacity gap (center
+policy 0.009923 vs unconstrained oracle 0.007491). A2 replaced it with a
+capacity-matched oracle before the final run. The design-check artifact is
+preserved and is not a result.
+
+**Limits.** Fixed actions in Part A; grid not a distribution; capacity-matched
+oracle; single dataset; used test window; baseline family; post-hoc A2
+amendment.
+
+**Report.** [`../reports/v3/g3_cost_frontier.md`](../reports/v3/g3_cost_frontier.md)
+
+---
+
 ## 4. V2 and V2.1 — what the earlier studies support
 
 - **V2 H1/H2** are about the policy versus **LGBM + 0.5**, not the fair
@@ -281,6 +356,11 @@ an estimate; stationarity assumption; G1b not tested; used test window.
 | G2 minimum permutation p = 0.1908 | **Observed** | `g2_temporal.json` |
 | No material within-month dependence | **Inferred** | Permutation null, block widths, autocorrelation |
 | Between-month dependence | **Not identified** | Two months; month-cluster diagnostic only |
+| G3 Part A win rate 100% | **Observed** | `g3_cost_frontier.json` |
+| G3 worst capacity-matched regret 22.51% | **Observed** | `g3_cost_frontier.json` |
+| G3 verdict conditional | **Derived** | Pre-registered win-rate/regret rule |
+| The fixed deployment is cost-sensitive | **Inferred** | 100% win rate but 22.51% worst regret; Part B rule class wins 100% |
+| The cost grid is a probability distribution | **Not claimed** | Uncertainty set only |
 | The cost matrix reflects production costs | **Assumed** | `configs/costs.yaml`; 2× sweep only |
 
 ---
@@ -318,6 +398,22 @@ target-shuffle null and a selective-label study remain candidates.
 | Dependence estimator | Circular block bootstrap, fixed grid |
 | Falsification | Within-month permutation null |
 | Not-identified result allowed | Yes; between-month |
+| Test-set reuse labeled | **Exploratory** |
+| External validity | **Not tested** |
+
+**G3 compliance.**
+
+| Requirement | Status |
+|---|---|
+| Decision and estimand | Yes |
+| Competing hypotheses | H0/H1 |
+| Pre-registration before execution | Yes (`8b3e53e`) |
+| Primary grid | 125 fixed-rule cells |
+| Secondary grid | 27 re-optimized cells |
+| Oracle | Capacity-matched (A2) |
+| Center reproduction | 16.55% exact |
+| Sanity checks | All pass |
+| Post-hoc amendment disclosed | A2, preserved design check |
 | Test-set reuse labeled | **Exploratory** |
 | External validity | **Not tested** |
 

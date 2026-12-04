@@ -2,9 +2,10 @@
 
 > **Repository:** `delayed-label-fraud-decisioning`  
 > **Document:** Flagship project charter  
-> **Status:** Adopted v0.6 — flagship project; R1–R7 approved; G1a and G1b
-> survived (tail-driven, exploratory re-analyses); G2 completed (row adequate
-> within month); G3 next. Not a validated standard.  
+> **Status:** Adopted v0.7 — flagship project; R1–R7 approved; G1a and G1b
+> survived (tail-driven, exploratory re-analyses); G2 row adequate within month;
+> G3 conditional (rule class robust, fixed deployment cost-sensitive); G4 next.
+> Not a validated standard.  
 > **Date:** 2026-12-04  
 > **Owner:** Ken Ira Lacson Talingting  
 > **Scope:** Flagship research project. The applied product is a separate
@@ -21,8 +22,11 @@
 > Both are **tail-driven** (top 1% = 99.0% / 97.2% of the positive difference)
 > and both are **exploratory re-analyses**, because the test windows were
 > already used. **G2** finds the G1a row interval adequate for **within-month**
-> dependence; between-month dependence is not identified. The 22.29% claim
-> remains **partially reliable**, not fully reliable.
+> dependence; between-month dependence is not identified. **G3** finds the
+> fixed policy beats the baseline in **100%** of the joint cost grid but is
+> **cost-sensitive** (worst capacity-matched regret 22.51%); the re-optimized
+> rule class wins 100% of its cells. The 22.29% claim remains **partially
+> reliable**, not fully reliable.
 
 ---
 
@@ -288,9 +292,12 @@ omitted because it is inconvenient; a cost matrix treated as ground truth.
 an explicit expected-cost rule, amount-conditioned fraud loss, and a 2×
 one-at-a-time sensitivity sweep. Minimum advantage vs the strongest 0.5
 baseline is 47.76% at `review_cost=0.04`. Capacity is implemented and tested in
-V2 (H1). Caveats: the cost matrix is an assumption, not an estimate; the amount
-is a proxy (`proposed_credit_limit`); the sweep is one-at-a-time, not a joint
-cost-uncertainty set.
+V2 (H1). G3 adds a **125-cell joint grid**: the fixed policy beats the baseline
+in all cells, but its worst capacity-matched regret is **22.51%**, so the
+deployment is **cost-sensitive**; the re-optimized rule class wins all 27
+Part B cells. Caveats: the cost matrix is an assumption, not an estimate; the
+amount is a proxy (`proposed_credit_limit`); the joint grid is an uncertainty
+set, not a probability distribution.
 
 ### R6 — Stress validity
 
@@ -446,6 +453,16 @@ dependence is **not identified** from two months; the month-cluster range is
 diagnostic only. Full report:
 [`reports/v3/g2_temporal_dependence.md`](../reports/v3/g2_temporal_dependence.md).
 
+**G3 (cost misspecification).** On the 125-cell joint grid, the fixed policy
+beats the baseline in **100%** of cells (mean advantage 16.25%), but its worst
+capacity-matched regret is **22.51%** (FP 0.05, review 0.01, residual 0.60).
+The re-optimized rule class wins **100%** of the 27-cell grid. Verdict:
+**conditional**; the rule class is robust, the frozen deployment is
+cost-sensitive. Amendment A2 replaced an unconstrained oracle that conflated
+the 2% capacity gap with cost misspecification; the design check is discarded.
+Full report:
+[`reports/v3/g3_cost_frontier.md`](../reports/v3/g3_cost_frontier.md).
+
 ---
 
 ## 6. Evidence map and claim ledger
@@ -463,6 +480,8 @@ Status vocabulary: **Measured**, **Pre-registered**, **Post-hoc**,
 | Advantage at 2% capacity vs the frozen V2.1 baseline | Supporting; tail-driven | 23.37% [20.89%, 25.93%] | Weaker than the capacity-aware comparator at 2%; do not lead with it |
 | Advantage at 2-month delay vs the capacity-aware fair baseline | **Exploratory, survived; tail-driven** | `reports/v3/g1b_delay.md`; 17.67% [15.10%, 20.14%]; top 1% = 97.2%; different split | A like-for-like delay test or a fresh test window |
 | G1a interval under within-month dependence | **Row adequate; between-month not identified** | `reports/v3/g2_temporal_dependence.md`; p_min 0.19; widest block CI [14.13%, 19.03%] | A day-level or multi-month dependence test |
+| Policy beats the fixed fair baseline across the joint cost grid | **Conditional; 100% win rate, worst capacity-matched regret 22.51%** | `reports/v3/g3_cost_frontier.md` | A different cost grid or a probability distribution over costs |
+| Re-optimized rule class vs the re-tuned baseline | **100% win rate; policy is the capacity-matched oracle** | G3 Part B | A different baseline family |
 | Advantage vs LGBM + 0.5 survives two-month delay | Pre-registered, different split | `h2_delay_2m.json`; 58.08% vs LGBM + 0.5 | A like-for-like delay test; fair-baseline comparison |
 | Drift exists but is concentrated in low-importance features | Pre-registered | `h4_drift.json`; max PSI 3.94, 9/28 features | Drift in a top-importance feature that changes decisions |
 | Block-rate disparity is a non-finding; review-rate disparity is larger | Pre-registered + post-hoc note | `h5_fairness.json`; 2.26pp | A different fairness metric, threshold, or decision rule |
@@ -478,10 +497,13 @@ add survived capacity results — **16.55%** [14.09%, 19.10%] at 2% capacity and
 **17.67%** [15.10%, 20.14%] at 2-month delay — but both are **tail-driven**
 (top 1% = 99.0% / 97.2% of the positive difference) and both are **exploratory
 re-analyses** on used test windows. G2 finds the G1a interval adequate for
-within-month dependence, but between-month dependence is not identified.
-R3–R5 pass with caveats; R1 is corrected in the archive but the submitted
-wording remains; R2, R6, and R7 are partial. The result is reportable with
-those caveats, not as a general or production result.
+within-month dependence, but between-month dependence is not identified. G3
+finds the fixed policy beats the baseline in **100%** of the joint cost grid,
+but it is **cost-sensitive** (worst capacity-matched regret 22.51%); the
+re-optimized rule class wins 100% of its cells. R3–R5 pass with caveats; R1 is
+corrected in the archive but the submitted wording remains; R2, R6, and R7 are
+partial. The result is reportable with those caveats, not as a general or
+production result.
 
 ---
 
@@ -554,8 +576,12 @@ the block length.
 
 ### G3 — Where is the cost-misspecification frontier? (Priority 2)
 
-**Status:** Pre-registered 2026-12-04. See
-[`specialization/G3_cost_frontier_preregistration.md`](specialization/G3_cost_frontier_preregistration.md).
+**Status:** Executed 2026-12-05: **conditional**. The fixed policy beats the
+baseline in **100%** of the 125-cell joint grid, but its worst capacity-matched
+regret is **22.51%**; the re-optimized rule class wins **100%** of the 27-cell
+Part B grid. See
+[`specialization/G3_cost_frontier_preregistration.md`](specialization/G3_cost_frontier_preregistration.md)
+and [`../reports/v3/g3_cost_frontier.md`](../reports/v3/g3_cost_frontier.md).
 
 **Question.** For which cost vectors does the deployed policy remain the best
 action rule?
@@ -636,7 +662,7 @@ framing without domain expertise, it is a prompt, not a method.
 | **Dec 4–10** | Charter, G1 pre-registration, public-surface alignment | This charter; G1 pre-registration; README/ARCHIVE labels that distinguish the course record from the specialization track | Owner approval of R1–R7 and G1 |
 | **Dec 11-31** | G1: fair-baseline stress test | G1a + G1b reports: both survived, **16.55% / 17.67%**, tail-driven, exploratory | Both kill criteria not triggered; G1 complete |
 | **Jan 1-20** | G2: uncertainty under dependence | G2 report: **row adequate within month**; widest block CI [14.13%, 19.03%]; between-month not identified | Row CI stands within month; between-month not identified |
-| **Jan 21–31** | G3 scoping, G4 decision | Cost-frontier design; selective-label scoping note; go/no-go for G4 | A written scope, not an implementation |
+| **Jan 21-31** | G3 completed; G4 selective-label scoping | G3: **conditional**, rule class robust; G4 design note | G3 done; G4 go/no-go |
 | **Feb 1–15** | Consolidation | A 6–8 page specialization research note; one external reader | The reader can state the thesis, the correction, and the main limitation |
 | **Feb 16–28** | Optional G5 | Second-case design or a written decision to defer | Only if G1–G3 are complete |
 
@@ -662,7 +688,7 @@ framing without domain expertise, it is a prompt, not a method.
 | Second dataset shows no advantage | External validity is a limitation, not a result |
 | A new cost matrix or split is proposed | It is a new experiment with its own pre-registration; the old result is not overwritten |
 
-**Review dates:** 2026-12-10 (public surface), 2027-01-31 (G3),
+**Review dates:** 2026-12-10 (public surface), 2027-01-31 (G4),
 2027-02-15 (note).
 
 ---
@@ -689,6 +715,8 @@ framing without domain expertise, it is a prompt, not a method.
   retrained classifier.
 - Not a between-month dependence claim; G2 identifies only within-month
   dependence from two months.
+- Not a probability distribution over costs; the G3 grid is an uncertainty set.
+- Not a general cost-robust guarantee; the fixed deployment is cost-sensitive.
 
 **The cost matrix is an assumption.** Every cost number is a modeling choice,
 not a measured operational cost. The sensitivity sweep bounds the dependence; it
@@ -839,3 +867,4 @@ version of the charter.
 | 0.4 | 2026-12-04 | G1a result added; claim ledger updated; tail-driven caveat; A1 amendment | G1a executed: survived 16.55% at 2% capacity, tail-driven |
 | 0.5 | 2026-12-04 | G1b result added; exploratory labels; research ledger and protocol reference | G1 complete; both G1 results survived and are tail-driven |
 | 0.6 | 2026-12-04 | G2 result added; within-month vs between-month caveat | G2 complete: row adequate within month |
+| 0.7 | 2026-12-05 | G3 result added; conditional cost-sensitivity caveat; A2 oracle amendment | G3 complete: 100% win rate, 22.51% worst capacity-matched regret |

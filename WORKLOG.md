@@ -179,3 +179,38 @@ diagnostic only.
 
 **Do not claim.** Between-month dependence control, a nominal 95% dependence
 interval, or external validity.
+
+---
+
+## 2026-12-05 — G3 cost-misspecification frontier
+
+**Result.** Part A (125 fixed-rule cells): **100% win rate** vs the fixed fair
+baseline; mean relative regret vs the capacity-matched oracle 5.96%; worst
+22.51% at FP 0.05, review 0.01, residual 0.60; mean absolute regret 0.000518;
+worst 0.001742. Part B (27 re-optimized cells): **100% win rate**; the
+re-optimized policy is the capacity-matched oracle, so its regret is 0.
+**Verdict: conditional.** The rule class is robust; the frozen deployment is
+cost-sensitive.
+
+**Design check.** The first grid used an unconstrained oracle; worst relative
+regret 110.56% was dominated by the 2% capacity gap (center policy 0.009923 vs
+oracle 0.007491). Amendment A2 replaced it with a capacity-matched oracle;
+the first run is preserved as a discarded design check and is not a result.
+Center reproduction 16.55% in both parts; all Part B sanity checks pass.
+
+**Checks.** 6 G3 unit tests; full suite 101 tests; ruff clean.
+
+**Files.**
+- `reports/v3/g3_cost_frontier.md`
+- `reports/v3/intermediate/g3_cost_frontier.json`
+- `docs/specialization/G3_cost_frontier_preregistration.md` (A1/A2)
+- `docs/research_ledger.md` (G3 row and compliance table)
+
+**Next.**
+1. G4: selective-label bias scoping.
+2. G1b temporal dependence remains unverified.
+3. Public-surface cleanup.
+
+**Do not claim.** That the cost grid is a probability distribution, that the
+fixed deployment is cost-robust, or that the policy is near-optimal in every
+cost region.
