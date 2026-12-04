@@ -1,822 +1,979 @@
-# Cost-Sensitive Fraud Decisioning Under Delayed and Censored Labels: A Temporal Backtest on the Bank Account Fraud Dataset
+# Decision Reliability for Financial Machine Learning (Financial ML): Capacity, Delay, Dependence, and Cost-Misspecification Audits of an Account-Opening Fraud Policy
 
-> **Repository:** `delayed-label-fraud-decisioning`
-> **Course:** Introduction to Machine Learning — Final Group Project
-> **Institution:** National University Philippines
-> **Instructor:** Ken Oliver Caparros
-> **Document:** Master IMRaD draft (IEEE format)
-> **Status:** assembled draft — the source DOCX and PDF are generated from this file
-> **Last updated:** 2026-09-29
-
-> **Assembly notes for the paper team:**
->
-> - This file is the master draft. `paper/paper.docx` and `paper/paper.pdf`
->   are generated from it.
-> - The `[Full name of each member]` and `[email addresses]` placeholders
->   must be filled before submission.
-> - The `[STATISTIC NEEDED — ...]` placeholders in Section 1 must be
->   filled with real BSP or industry statistics before submission. Do not
->   invent numbers.
-> - Citations use the seed numbers from `paper/references.md`. Final
->   numbering is set during assembly by the order of first in-text
->   appearance. If the paper team adds or removes a citation, renumber the
->   reference list to match.
-> - Every number in this document must appear in
->   `docs/paper/reference_sheet.md` §1. If any is missing from the sheet,
->   add it to the sheet first, then cite it here.
-> - Do not add bullet lists in the body. Tables and figures only. The IEEE
->   sample uses prose.
-
----
-
-## Authors
-
-[Full name of each member]  
+**Ken Ira Lacson Talingting**  
 College of Computing and Information Technologies  
 National University Philippines  
-Manila, Philippines  
-[email addresses]
+Manila, Philippines
+
+**Flagship research project — Decision Reliability for Financial Machine Learning (Financial ML)**  
+Version 3.0.0 — 2026-12-05
 
 ---
 
 ## Abstract
 
-Fraud detection systems must decide whether to approve, review, or block a
-transaction in real time, yet fraud labels arrive weeks to months later and
-are frequently censored before the evaluation window closes. We frame this
-as a cost-sensitive decision problem rather than a classification problem
-and evaluate it under a temporal backtest on the Bank Account Fraud (BAF)
-dataset with a simulated one-month label delay. A Logistic Regression
-classifier feeding an argmin-of-expected-cost policy reduces realized cost
-per transaction by 57.91% relative to the strongest baseline, LightGBM +
-static 0.5 at 0.017798, with a 95% bootstrap confidence interval of
-[53.95%, 62.13%]. The result is robust to a 2× variation in each cost
-parameter and does not depend on test-set tuning: the cost rate is derived
-from training-window amounts only. We report censored-label counts (96,843
-of 1,000,000, or 9.68%) rather than treating unobserved fraud as
-legitimate, and we release the full evaluation protocol alongside the
-pipeline. The paper contributes a reproducible template for evaluating
-fraud decision policies under delayed and partial labels, and demonstrates
-that static thresholds on imbalanced data behave near-identically to
-approve-all even when the underlying model is well-calibrated. Limitations
-include a single delay regime, a synthetic dataset, and an amount proxy
-derived from proposed credit limit.
+Financial machine-learning systems make decisions before their labels arrive.
+They operate under asymmetric costs, finite review capacity, censored and
+selective observation, distribution drift, and uncertain cost parameters. A
+model can pass calibration and still support a decision claim that should not be
+believed. This paper presents a **decision-reliability audit** of a
+cost-sensitive account-opening fraud policy on the Bank Account Fraud (BAF)
+dataset. The audit has seven gates: construct, labels, time, probability,
+decision, stress, and evidence.
 
-**Index Terms** — Cost-sensitive learning, fraud detection, delayed
-feedback, censored labels, decision policy, temporal backtest,
-Logistic Regression, Bank Account Fraud dataset, expected-cost
-minimization, false-positive cost, bootstrap confidence intervals,
-sensitivity analysis, machine learning.
+The project's own correction motivates the framework. The original V1 headline
+of **57.91%** lower cost than a 0.5 cut-off falls to **22.29%** (95% CI
+[19.71%, 24.95%]) against the best fair cost-optimal baseline. Most of the
+original gap was threshold placement, not modeling. We then run three
+pre-registered stress audits. At **2% review capacity**, the policy beats a
+capacity-aware fair baseline by **16.55%** (95% CI [14.09%, 19.10%]). On a
+**2-month delay** split, it beats the analogous comparator by **17.67%**
+[15.10%, 20.14%]. Both results are **exploratory re-analyses** because the test
+windows were already used, and both are **tail-driven**: the top 1% of
+applications account for 99.0% and 97.2% of the positive cost difference. A
+temporal-dependence audit finds the row interval adequate **within month**
+(permutation p = 0.19; widest block CI [14.13%, 19.03%]), but between-month
+dependence is **not identified** from two months. A 125-cell
+cost-misspecification grid finds the fixed policy beats the baseline in every
+cell, but its worst **capacity-matched** regret is **22.51%**, so the fixed
+deployment is cost-sensitive; the re-optimized rule class wins every cell.
 
----
+The contribution is not a new classifier and not a production fraud system. It
+is a reusable reliability audit, an honest claim ledger, and a reproducible
+case study showing how a headline can survive operational stress tests and
+still fail an evidence audit.
 
-# 1. INTRODUCTION
-
-Digital payment systems in the Philippines process millions of
-transactions every day. According to the Bangko Sentral ng Pilipinas
-(BSP), the share of digital payments in total retail payment volume rose
-from [STATISTIC NEEDED — BSP Digital Payments Transformation Roadmap
-2020–2023 reports ~42% in 2023], with the total value of digital
-transactions exceeding [STATISTIC NEEDED — BSP e-payments report]. This
-growth has brought fraud into closer view: the BSP received
-[STATISTIC NEEDED — BSP Consumer Affairs Group complaint statistics]
-fraud-related consumer complaints in [YEAR], of which unauthorized
-transactions accounted for the largest share [1]. For banks, issuers,
-merchants, and their customers, the operational question is not whether a
-transaction is fraudulent in hindsight but whether to approve, review, or
-block it *before* the label arrives.
-
-The fraud label itself is the core difficulty. When a customer's card is
-used without authorization, the loss is not confirmed at the moment of the
-transaction — it is confirmed weeks to months later, when the customer
-files a dispute, the merchant responds, and the chargeback is resolved.
-Industry dispute windows commonly run 30 to 120 days. On real-time payment
-rails such as InstaPay and PESONet, funds may become irrevocable before
-fraud is confirmed. A machine-learning model trained on settled disputes
-therefore learns from a label that arrives late — and worse, from a label
-that may never arrive at all, because some fraud goes unreported, some
-disputes are resolved in the merchant's favor, and some victims do not
-notice [3].
-
-Most published work in fraud detection treats the problem as binary
-classification and reports ranking metrics such as area under the ROC
-curve (AUC) or area under the precision-recall curve (PR-AUC). These
-metrics are useful for comparing models on a fixed labeled dataset, but
-they do not answer the operational question a bank actually faces: given
-the model's score, should this transaction be approved, reviewed, or
-blocked, and what is the realized cost of that decision? On a dataset
-where fraud is roughly 1% of transactions, a high AUC can coexist with a
-policy that barely improves on approving everything.
-
-This paper takes a different framing. We treat fraud detection as a
-one-step decision problem under delayed, partial, and asymmetric-cost
-feedback. The model produces a fraud probability, but the system under
-evaluation is the *policy* that maps that probability, the transaction
-amount, and a fixed cost matrix into one of three actions. The policy
-chooses the action that minimizes expected cost. This is not a novel
-policy — expected-cost minimization is standard in cost-sensitive
-learning [2] — but it is rarely evaluated end-to-end on a fraud dataset
-with simulated label delay, censored labels reported rather than hidden,
-and statistical rigor on the primary metric.
-
-We evaluate this framing on the Bank Account Fraud (BAF) dataset, a
-public 1-million-row synthetic benchmark designed for fraud research [4].
-Because BAF provides only month-level time granularity, we simulate a
-one-month label delay and hold out the final month as censored. We
-compare a cost-sensitive policy against six baselines under an identical
-temporal split and cost matrix, report realized cost per transaction as
-the primary metric, and test the result's robustness with a 2× sensitivity
-analysis on each cost parameter and a bootstrap confidence interval.
-
-The main findings are as follows. First, the cost-sensitive policy reduces
-realized cost per transaction by **57.91%** relative to the strongest
-baseline (LightGBM + static 0.5), with a 95% bootstrap confidence interval
-of **[53.95%, 62.13%]**. Second, the static threshold performs
-*near-identically to approve-all* (5.97% reduction), a failure mode that
-AUC-based evaluation would not reveal. Third, the result is robust across
-a 2× range on each of three cost parameters; the minimum advantage across
-all variations is 47.76%. Fourth, the cost rate used for amount scaling is
-derived from training-window amounts only, so the headline result does not
-depend on any test-set tuning.
-
-This paper makes three contributions. It contributes a reproducible
-evaluation protocol for fraud decision policies under delayed and
-censored labels, including pre-registered stop criteria and an explicit
-prohibition on random splits. It contributes a temporal backtest on BAF
-with six canonical baselines, censored-label reporting, cost sensitivity,
-and bootstrap confidence intervals. And it contributes a documented
-negative result at the framing level: static thresholds on highly
-imbalanced fraud data are not decision rules, and reporting them without a
-cost anchor overstates model performance.
-
-The remainder of this paper is organized as follows. Section 2 reviews
-related work in cost-sensitive learning, delayed feedback, and fraud
-detection. Section 3 describes the decision policy and cost formulation.
-Section 4 describes the BAF dataset, the delay simulation, and the
-temporal split. Section 5 describes the experimental setup and baselines.
-Section 6 presents results, sensitivity analysis, and confidence
-intervals. Section 7 discusses what the results imply for real fraud
-operations. Section 8 states the limitations. Section 9 concludes and
-outlines future work.
+**Index Terms** — decision reliability, cost-sensitive learning, fraud
+detection, account opening, delayed labels, selective labels, calibration,
+temporal validation, block bootstrap, model risk.
 
 ---
 
-# 2. RELATED WORK
+## 1. Introduction
 
-Fraud decisioning sits at the intersection of three research traditions:
-cost-sensitive learning, learning under delayed or partial feedback, and
-imbalanced fraud detection. Each contributes a piece of the framing we
-adopt, and each leaves a gap we address.
+A fraud decision is made before the outcome is known. An application must be
+approved, reviewed, or rejected in an operational window measured in seconds or
+minutes; the fraud label may not arrive for weeks. The label can be censored
+when the observation window closes, and it can be selective when only reviewed
+cases are investigated. The costs of the two error types are asymmetric, the
+review queue is finite, and the cost matrix itself is an assumption. Under these
+conditions, the central question is not "how accurate is the classifier?" but
+"when should anyone believe the decision claim?"
 
-## A. Cost-Sensitive Learning
+This paper treats that question as a measurement problem. A decision claim is
+**decision-reliable** when it survives an adversarial audit of the decision
+construct, the labels, the time order, the probability, the cost model, the
+operating stress, and the evidence. The audit is claim-relative: the same policy
+can be reliable for "lower cost than approve-all" and unreliable for "lower cost
+than the best cost-optimal rule."
 
-Cost-sensitive learning reframes classification around the asymmetric cost
-of errors rather than the symmetric error rate [2]. Elkan formalized the
-Bayes-optimal decision rule under an arbitrary cost matrix, showing that
-the optimal threshold on the posterior probability is a function of the
-cost ratio between false positives and false negatives, not a fixed value
-like 0.5 [2]. The framework was later extended to settings where only
-positive labels are observed and the unlabeled population must be modeled
-explicitly [6]. In fraud detection the cost asymmetry is severe: approving
-a fraudulent transaction exposes the issuer to the full fraud loss, while
-blocking a legitimate one incurs customer friction and churn [2], [5]. A
-classifier trained to optimize accuracy or F1 treats these errors as
-symmetric and therefore selects the wrong operating point. This is the
-foundation of our decision-centric framing: the classifier is an input to
-a policy, and the policy chooses the action that minimizes expected cost.
+The motivating example is the project's own correction. V1 reported a **57.91%**
+cost reduction against a 0.5 cut-off. At a 1.1% base rate, a 0.5 cut-off is
+almost approve-all, so the comparison measured threshold placement rather than
+policy value. Against the best fair cost-optimal baseline, the advantage is
+**22.29%** [19.71%, 24.95%]. The correction is not a failure to hide; it is the
+strongest evidence for the framework. A result can pass operational stress tests
+and still fail an evidence audit. **Robustness is not reliability.**
 
-## B. Learning Under Delayed and Partial Feedback
+A second construct error reinforces the point. BAF is one million online
+**bank-account applications**, not transaction authorization data. The original
+narrative described rows as transactions and used `proposed_credit_limit` as a
+transaction-amount proxy. The numerical result remains a valid account-opening
+study, but the framing was wrong. Construct validity is the first gate for a
+reason.
 
-Chapelle modeled delayed feedback in display advertising as a survival
-problem, using survival analysis to estimate the conversion rate under an
-unknown delay distribution rather than assuming the label is either
-present or absent [3]. The fraud setting shares the structural property —
-a decision must be made before the outcome is known — but differs in that
-fraud labels are frequently censored rather than merely delayed. When the
-observation window closes before a chargeback resolves, the label is
-missing, not negative [4]. Treating censored labels as negatives biases
-the classifier toward under-detection and inflates apparent precision. We
-therefore hold out the final month of the dataset as censored, exclude it
-from training and evaluation, and report the censored count alongside
-every result.
+### A. Contributions
 
-## C. Fraud Detection and Calibration
+This paper makes five contributions.
 
-Dal Pozzolo et al. showed that probability calibration degrades under
-severe class imbalance and that uncalibrated scores undermine any
-downstream cost-sensitive threshold [5]. Their result matters directly for
-us: the decision policy we evaluate consumes a calibrated fraud
-probability, and the expected cost of each action is linear in that
-probability. An uncalibrated score produces wrong expected costs, and
-therefore wrong decisions. We treat calibration as a gate — ECE below 0.05
-on the validation window — rather than a diagnostic. A classifier that
-fails the gate is rejected as a policy input regardless of its ranking
-performance.
+1. **A seven-gate reliability audit.** R1–R7 formalize construct, label, time,
+   probability, decision, stress, and evidence validity as a conjunctive
+   checklist with explicit failure modes.
+2. **A fair-baseline correction.** The unconstrained policy advantage is
+   restated from the inflated 57.91% to 22.29% against the strongest fair
+   baseline, with a sequential decomposition of the gain.
+3. **Capacity and delay stress audits.** G1a and G1b compare the policy against
+   a capacity-aware fair baseline at 2% review capacity, on the 1-month and
+   2-month splits. Both meet the pre-registered survival rule, but both are
+   exploratory and tail-driven.
+4. **A temporal-dependence audit.** G2 uses a circular block bootstrap and a
+   within-month permutation null. The row interval is adequate within month;
+   between-month dependence is not identified from two months.
+5. **A cost-misspecification frontier.** G3 evaluates 125 fixed-rule cost cells
+   and 27 re-optimized cells against a capacity-matched oracle. The fixed
+   policy beats the baseline everywhere but is cost-sensitive; the re-optimized
+   rule class is robust.
 
-## D. Benchmark Datasets for Fraud and Imbalanced Learning
+### B. Findings in brief
 
-The Bank Account Fraud (BAF) dataset was introduced by Jesus et al. as a
-realistic, temporal, imbalanced benchmark for machine learning evaluation
-[4]. It includes a month index that supports chronological splitting, a
-mixed-type feature set that reflects real account-application data, and
-documented biases that make it suitable for stress-testing evaluation
-protocols rather than only ranking models. We use BAF's v1 dataset because
-its month-level granularity supports a defensible delay simulation, its
-fraud rate of approximately 1.1% forces the cost asymmetry to matter, and
-its licence (CC BY 4.0) and citable source make our results reproducible.
+The unconstrained fair-baseline advantage is 22.29%. At 2% capacity it is
+16.55%; on the 2-month split it is 17.67%. G2 finds no material within-month
+dependence in the G1a interval, but cannot identify between-month dependence.
+G3 finds a 100% win rate against the baseline in both grids, but a worst
+capacity-matched regret of 22.51%, so the fixed deployment is conditional while
+the rule class is robust. The results are concentrated in a small share of
+high-cost applications; they are not broad-based average-case improvements.
 
-## E. The Gap This Paper Fills
+### C. Scope
 
-Existing work tends to evaluate either classifiers or policies, but rarely
-both, and even more rarely under a simulated delay with censored labels
-explicitly reported. Studies on imbalanced fraud data often optimize
-ranking metrics without connecting them to an operational cost; studies on
-cost-sensitive learning often assume the label is available at decision
-time; studies on delayed feedback often focus on advertising, where the
-delay distribution is well understood, rather than on fraud, where labels
-are both late and frequently missing. We bridge these threads by
-evaluating an argmin-of-expected-cost policy end-to-end on BAF under a
-simulated one-month label delay, with censored labels counted rather than
-hidden, with a pre-registered evaluation protocol, and with bootstrap
-confidence intervals on the primary metric. The classifier is treated as
-an input to the policy; the policy is the object of study.
+The paper is a research and measurement study. It is not a production fraud
+system, not a claim about any bank or proprietary dataset, and not an
+independent out-of-sample confirmation. All stress results are exploratory
+re-analyses on used test windows. The cost matrix is an assumption. The paper
+does not claim causal effects, external validity, or regulatory certification.
 
 ---
 
-# 3. METHODOLOGY
+## 2. Related Work
 
-This section describes the decision policy that is the object of study,
-the cost matrix it consumes, the three classifiers that are compared as
-policy inputs, the preprocessing applied to each, the hyperparameter
-search procedure, and the calibration gate that a classifier must pass
-before it can feed the policy.
+### A. Cost-Sensitive Learning and Decision Curves
 
-## A. Decision Formulation
+Cost-sensitive learning reframes classification around the asymmetric cost of
+errors rather than the symmetric error rate [1]. Elkan formalized the
+Bayes-optimal decision rule under an arbitrary cost matrix: the optimal
+threshold on the posterior probability is a function of the cost ratio, not a
+fixed value such as 0.5 [1]. Decision-curve analysis makes the same point in a
+clinical setting, evaluating a prediction model over a range of threshold
+preferences rather than at a single operating point [11]. In fraud, approving a
+fraudulent application exposes the institution to the fraud loss, while
+rejecting a legitimate one creates friction and lost business. A classifier
+optimized for accuracy or F1 treats these errors as symmetric and selects the
+wrong operating point. This is the foundation of the decision-centric framing:
+the classifier is an input; the policy is the object of study.
 
-At decision time, the system must choose one of three actions for each
-transaction: `approve`, `review`, or `block`. Three actions are used
-because approve and block alone ignore manual review, which is where most
-operational fraud decisioning lives, and because a three-action
-formulation exposes the review-cost tradeoff directly. For a transaction
-with predicted fraud probability `p = P(fraud | X_t)`, the policy computes
-the expected cost of each action and selects the minimum:
+### B. Delayed, Censored, and Selective Labels
+
+Chapelle modeled delayed feedback in display advertising as a survival problem,
+estimating conversion rates under an unknown delay distribution rather than
+assuming the label is either present or absent [2]. Fraud shares the structural
+property that a decision must be made before the outcome is known, but the
+label is often censored rather than merely delayed: when the observation window
+closes before a chargeback or investigation resolves, the outcome is missing,
+not negative [3]. Treating censored labels as negatives biases the classifier
+toward under-detection and inflates apparent precision.
+
+A second problem is selective observation. When the incumbent policy chooses
+which cases to review, the labeled set is a biased sample of the population.
+Lakkaraju et al. formalized the selective-labels problem and showed that
+evaluating a policy on the observed subset can reverse its apparent ranking
+[5]. Off-policy evaluation provides estimators for the counterfactual
+performance of a policy using logged decisions and propensities [6], [7]. The
+present paper does not implement a selective-label estimator; it audits the
+consequences of ignoring selection as a limitation and identifies the
+selective-label extension as the next experiment. This is deliberate: the paper
+reports what the data identify, not what a more elaborate estimator would
+assume.
+
+### C. Calibration
+
+Dal Pozzolo et al. showed that probability calibration degrades under severe
+class imbalance and that uncalibrated scores undermine downstream
+cost-sensitive thresholds [4]. The expected cost of each action is linear in the
+predicted probability, so an uncalibrated score produces wrong expected costs
+and therefore wrong decisions. Modern calibration work shows that even
+high-capacity classifiers can be badly calibrated despite good discrimination
+[10]. This paper treats calibration as a gate rather than a diagnostic: ECE
+must be below 0.05 on the validation window, or a documented calibration step
+must bring it below. A classifier that fails the gate is rejected as a policy
+input regardless of its ranking performance.
+
+### D. Fraud Benchmarks and Temporal Evaluation
+
+The Bank Account Fraud dataset was introduced as a realistic, temporal,
+imbalanced benchmark for machine-learning evaluation [3]. It includes a month
+index that supports chronological splitting, a mixed-type feature set that
+reflects account-application data, and documented biases that make it suitable
+for stress-testing evaluation protocols rather than only ranking models. We use
+BAF because its month-level granularity supports a defensible delay simulation,
+its approximately 1.1% fraud rate forces the cost asymmetry to matter, and its
+public availability makes the results reproducible.
+
+Leakage is a first-order threat in temporal and behavioral data. Kaufman et al.
+formalized leakage as the introduction of information about the target that
+would not be available at prediction time, and showed how preprocessing,
+entity overlap, and target construction can produce optimistic estimates [9].
+The present protocol uses chronological splits, fits preprocessing within each
+training window, excludes post-decision fields, and records the construct
+correction that BAF is account-opening rather than transaction data.
+
+### E. Model Risk, Audit, and Technical Debt
+
+Sculley et al. describe machine-learning systems as accumulating hidden
+technical debt at the boundaries between data, models, and configuration [12].
+The reliability audit in this paper is a response to that boundary problem: it
+treats the cost matrix, the baseline, the label process, and the evaluation
+window as part of the claim, not as external details. In the Philippine
+context, BSP Circular 1170 governs eKYC and digital identity proofing [13], BSP
+Circular 1213 requires calibration, stress testing, independent review, and
+audit for fraud management systems [14], and RA 12010 ties inadequate controls
+to restitution [15]. These instruments create a demand for evaluation methods
+without prescribing one. The audit protocol is a candidate measurement layer,
+not a compliance certification.
+
+### F. The Gap
+
+Existing work tends to evaluate either classifiers or policies, but rarely the
+**evidence** for a policy claim under a joint set of operational stresses.
+Studies on imbalanced fraud data often optimize ranking metrics without
+connecting them to operational cost. Studies on cost-sensitive learning often
+assume the label is available at decision time. Studies on delayed feedback
+often focus on advertising, where the delay distribution is better understood.
+Studies on selective labels and off-policy evaluation provide the right
+statistical tools, but are rarely combined with fair baselines, capacity
+constraints, dependence-aware intervals, and a written claim ledger on a public
+fraud benchmark.
+
+This paper bridges those threads by treating the decision claim as the object
+of study. It contributes a reusable audit protocol, a fair-baseline correction,
+three pre-registered stress audits, and a reproducibility package. It does not
+claim a novel classifier; expected-cost minimization is standard. The
+contribution is the discipline that surrounds it.
+
+---
+
+## 3. The Reliability Framework
+
+### A. Definition
+
+A decision policy is **decision-reliable** for a stated claim when its measured
+advantage survives an adversarial audit of seven gates:
+
+1. **R1 Construct.** The decision unit, action set, and population match the
+   data-generating process.
+2. **R2 Labels.** Delay, censoring, selection, and noise are represented or
+   bounded.
+3. **R3 Time.** Features are point-in-time and the split is chronological.
+4. **R4 Probability.** The score means what the expected-cost rule assumes.
+5. **R5 Decision.** Costs, actions, and capacity are explicit and stress-tested.
+6. **R6 Stress.** The advantage survives capacity, delay, drift, retraining,
+   and subgroup variation.
+7. **R7 Evidence.** The baseline is the strongest fair one, the uncertainty is
+   appropriate, and the claim is reproducible.
+
+The gates are sequential in presentation but **conjunctive in verdict**. A
+failure at any gate blocks the claim. R7 can invalidate a result that passed
+R1–R6; that is exactly what happened in this project.
+
+### B. Three Layers
+
+| Layer | Question | Typical failure |
+|---|---|---|
+| Prediction reliability | Is `p` calibrated and discriminative? | Good AUC, wrong probabilities |
+| Decision reliability | Does the policy minimize cost under the operating constraints? | Right probabilities, wrong action set or cost model |
+| Evidence reliability | Would the measured advantage survive a fair comparison and a re-run? | Right policy, weak baseline, optimistic interval |
+
+The course-era project spent most of its effort on the first two layers. The
+flagship continuation makes the third the primary object.
+
+### C. What Reliability Is Not
+
+Reliability is not accuracy, AUC, F1, or calibration alone. It is not "the model
+generalizes" in the abstract. It is not a compliance certification or a
+production-readiness claim. It is not a guarantee that the policy is optimal. It
+is a judgment that the evidence for the policy is adequate for the stated
+decision, and it is always relative to a claim.
+
+---
+
+## 4. Data and Decision Problem
+
+### A. Dataset and Construct Correction
+
+BAF contains 1,000,000 online bank-account applications, 32 raw features, and
+approximately 1.1% fraud. The dataset is built around identity-theft and
+fictional-identity fraud. It is **account-opening** data, not transaction
+authorization data. The row identifier is `transaction_id` in the code, but the
+decision unit in this paper is an application. `proposed_credit_limit` is used
+as an amount proxy; it is not a transaction amount. The construct correction is
+recorded in `ARCHIVE.md` and applies to every result in this paper.
+
+Twenty-eight features are used after excluding the row identifier, target,
+split fields, amount fields, and post-decision fields. The categorical features
+are `payment_type`, `employment_status`, `housing_status`, `source`, and
+`device_os`. The dataset is public and is not redistributed with this
+repository.
+
+### B. Delay, Censoring, and Splits
+
+The primary regime uses a one-month delay. `decision_time = month` and
+`label_time = month + 1`; a label is observed if `label_time <= 7`. The
+chronological split is:
+
+| Split | Months | Rows | Fraud rate | Purpose |
+|---|---|---:|---:|---|
+| Train | 0–2 | 397,039 | 0.9813% | Fit classifier and preprocessing |
+| Validation | 3–4 | 278,627 | 1.0207% | Calibration gate and tuning |
+| Test | 5–6 | 227,491 | 1.2576% | Policy evaluation |
+| Censored | 7 | 96,843 | — | Excluded and counted |
+
+The censored month is 9.68% of the dataset. Censored labels are never treated
+as negatives. The two-month delay regime uses `label_time = month + 2`, which
+observes months 0–5 and censors months 6–7. Its split is train 0–1 (260,060
+rows), validation 2–3 (287,915), test 4–5 (247,014), censored 6–7 (205,011,
+20.50%). The two-month split is a re-development check, not a like-for-like
+delay comparison: the training window is smaller and the classifier is
+retrained.
+
+### C. Cost Matrix
+
+The policy uses a frozen cost matrix:
+
+| Parameter | Value |
+|---|---:|
+| False-positive cost | 0.1 |
+| Review cost | 0.02 |
+| Residual fraud loss after review | 0.3 |
+| Amount-scaled fraud-loss rate | 0.0019187869 |
+| Mean amount proxy on train | 521.1626 |
+
+The fraud-loss rate is the inverse of the mean amount proxy on the training
+window. It is a modeling assumption, not a measured operational cost. The cost
+matrix is stress-tested in the original 2× one-at-a-time sweep and in the G3
+joint frontier.
+
+### D. Decision Policy
+
+Given a calibrated probability `p` and an amount `a`, the policy computes:
 
 ```text
-E[cost(approve)] = p * fraud_loss(amount)
+E[cost(approve)] = p * a * fraud_loss_rate
 E[cost(review)]  = review_cost + p * residual_fraud_loss
 E[cost(block)]   = (1 - p) * false_positive_cost
-
-action* = argmin over {approve, review, block} of E[cost(action)]
+action           = argmin over {approve, review, block}
 ```
 
-The argmin rule is the source of truth [2]. Two thresholds on `p` can be
-derived from the cost matrix as a diagnostic view, but they are not the
-implementation. Under amount scaling, the review threshold becomes
-per-row, and the fixed-threshold view no longer describes the policy's
-behavior. The argmin is always well-defined, including in the degenerate
-cases where the thresholds collapse or fall outside `[0, 1]`; these edge
-cases are covered by unit tests.
+The argmin rule is the source of truth. Derived thresholds are a diagnostic
+view only. The classifier is a logistic regression selected under a
+pre-registered noise-band guard. LightGBM had a slightly lower cross-validated
+realized cost, but the gap was 1.07% relative, below the 5% threshold; the tie
+was broken by simplicity. The selected classifier is
+`LogisticRegression(C=10.0, max_iter=1000)`. Validation ECE is 0.0033. The
+classifiers are implemented with scikit-learn [16]; LightGBM uses its own
+implementation [17].
 
-## B. Cost Matrix and Amount Scaling
+### E. Baselines
 
-All cost inputs are frozen before any modeling begins and are never tuned
-on validation or test data. The values are `fraud_loss = 1.0`,
-`false_positive_cost = 0.1`, `review_cost = 0.02`, and
-`residual_fraud_loss = 0.3`. The constant-loss matrix treats fraud loss as
-a fixed quantity of 1.0. This is a simplification: a fraudulent
-transaction of 10,000 pesos costs more than one of 10 pesos. The policy
-therefore supports amount-scaled fraud loss, in which the fraud-loss term
-becomes per-row: `fraud_loss(amount) = amount * fraud_loss_rate`. The rate
-is calibrated from training-window amounts only:
-`fraud_loss_rate = 1 / mean(amount_proxy on train) = 1 / 521.1626 =
-0.0019187869`. This keeps the mean of `fraud_loss_rate * amount_proxy`
-equal to 1.0 on the training window, matching the constant-loss comparison
-scale, without using any test-window information. The amount column used
-is `amount_proxy`, which is derived from `proposed_credit_limit` in the
-Bank Account Fraud dataset; a true transaction-amount column is not
-available, and this is documented as a limitation.
+The paper uses three comparators:
 
-## C. The Three Classifiers
+1. **Frozen V2.1 fair baseline.** A two-threshold rule tuned on validation
+   without capacity; thresholds are then frozen and applied to test. This is
+   the fair comparator for the unconstrained result.
+2. **Capacity-aware fair baseline.** A two-threshold rule tuned on validation
+   under the same capacity fraction, with the highest-risk rows reviewed first
+   and overflow approved. This is the primary G1a/G1b comparator.
+3. **LGBM + 0.5.** The naive operating point from V1; it is reported for
+   continuity and reproduction, not as a fair comparator.
 
-Three traditional classifiers are compared as policy inputs. Logistic
-Regression is included as a linear, interpretable baseline with
-configuration `C = 10.0`, `max_iter = 1000`. Random Forest is included as
-a non-linear ensemble with configuration `n_estimators = 400`,
-`n_jobs = -1`, `random_state = 42`. LightGBM is included as a
-gradient-boosting method with strong tabular performance and native
-categorical handling, configured with `n_estimators = 300`,
-`learning_rate = 0.05`, `verbose = -1`, `random_state = 42`. No class
-weighting is applied to any classifier. The decision policy assumes
-`p_fraud` is a calibrated probability, and reweighting to correct for
-class imbalance would distort that probability. Cost asymmetry is handled
-by the policy, not by the training objective.
-
-## D. Preprocessing
-
-Preprocessing is fit within each training fold and applied unchanged to
-the corresponding validation and test data. Logistic Regression uses
-StandardScaler on numeric features and one-hot encoding on the five
-categorical features with `handle_unknown="ignore"`. Random Forest uses
-no scaling and ordinal encoding with `handle_unknown="use_encoded_value"`
-and `unknown_value=-1`. LightGBM uses native categorical handling via
-pandas `category` dtype, with the category mapping captured during
-training and reapplied at inference. Eight columns are excluded from all
-classifiers: `transaction_id`, `fraud_bool`, `month`, `label_month`,
-`observed`, `amount_proxy`, `proposed_credit_limit`, and
-`device_fraud_count`. The result is a 28-feature input: 23 numeric and 5
-categorical.
-
-## E. Hyperparameter Search
-
-Hyperparameter selection is performed by expanding-window
-cross-validation on the training window. Each fold uses contiguous months
-for training and the next month for validation; no shuffling occurs and no
-fold mixes time boundaries. On the current training window (months 0–2),
-this yields two folds. Preprocessing is refit within each fold's training
-portion. Logistic Regression tests four values of `C` in
-`{0.01, 0.1, 1.0, 10.0}`. Random Forest tests three forest sizes in
-`{100, 200, 400}`. LightGBM tests four combinations of `n_estimators` in
-`{100, 300, 500}` and `learning_rate` in `{0.10, 0.05}`. The selected
-configuration per classifier is the one with the lowest mean realized
-cost after the policy across folds. The selection is subject to a
-pre-registered noise-band guard: the top classifier must win every fold
-and the relative gap to the runner-up must exceed 5%. If either condition
-fails, the comparison is reported as a non-finding and the tie is broken
-in favor of the simplest classifier under the ordering Logistic Regression
-> Random Forest > LightGBM.
-
-## F. Calibration Gate
-
-The decision policy assumes `p` is a probability: expected costs are
-linear in `p`, and a score that is not a probability produces wrong
-expected costs and therefore wrong actions. A calibration gate is
-therefore enforced before any classifier can be admitted as a policy
-input. The gate requires an Expected Calibration Error (ECE) below 0.05
-on the validation window, computed over 10 quantile bins. If a classifier
-passes the gate, no calibration step is applied. If it fails, exactly one
-calibration method is fit on validation and re-measured. Calibration is
-never fit on the test window.
-
-## G. Evaluation Criterion
-
-The classifier is selected by realized cost after the policy on the
-validation window, following the same cost matrix and the same delay
-regime as the final test evaluation. The selected classifier is retrained
-on the full training window and evaluated once on the untouched test
-window (months 5–6). The test window is used exactly once. All model
-selection, threshold diagnostics, and calibration checks happen before
-that evaluation; nothing is tuned on the test window.
+The baseline family is deliberately simple. The paper asks whether the policy
+beats the best simple rule a competent team could deploy, not whether it beats
+the weakest threshold.
 
 ---
 
-# 4. DATASET AND PREPROCESSING
+## 5. Methods
 
-## A. Dataset
+### A. Fair-Baseline Correction
 
-The Bank Account Fraud (BAF) Suite, version 1, is a public 1-million-row
-synthetic benchmark introduced by Jesus et al. for machine learning
-evaluation under realistic fraud conditions [4]. The dataset has 32 raw
-columns including the binary target `fraud_bool`, a month index ranging
-from 0 to 7, and a mix of numeric, categorical, and binary features
-representing an account-application transaction. The overall fraud rate
-is 1.1029%. The dataset is distributed under CC BY 4.0 and is available
-from the Kaggle platform.
+The V2.1 ablation tunes a cost-optimal single threshold and a cost-optimal
+two-threshold rule on the validation window using realized cost, then applies
+the thresholds unchanged to test. The two-threshold rule is:
 
-## B. Delay Simulation
+```text
+approve if p < t_lo
+review  if t_lo <= p < t_hi
+block   if p >= t_hi
+```
 
-BAF exposes only month-level time granularity. Under a one-month delay
-regime, a transaction in month `t` has its label available at month
-`t + 1`. A transaction in month 7 has `label_time = 8`, which is beyond
-the observation window; it is **censored**, not negative. Under this
-regime, 96,843 rows (9.68% of the dataset) are censored and are excluded
-from training and evaluation. Their count is reported in every results
-table as a data-integrity figure.
+The fair thresholds are `t_lo = 0.0239250180`, `t_hi = 0.2757056296`. On test,
+the rule costs 0.009640 per application; the deployed policy costs 0.007491.
+The relative advantage is 22.29% [19.71%, 24.95%], computed with a paired
+bootstrap over 2,000 test-row resamples (seed 42) [18]. The 57.91% figure
+against a 0.5 cut-off is retained only as a disclosed inflated comparison.
 
-## C. Chronological Split
+The gain decomposes sequentially, not additively:
 
-The dataset is split chronologically into training months 0–2
-(397,039 rows, fraud rate 0.9813%), validation months 3–4 (278,627 rows,
-fraud rate 1.0207%), and test months 5–6 (227,491 rows, fraud rate
-1.2576%). No shuffling occurs. No fold mixes time boundaries.
-Preprocessing is fit on the training window only. The test window is used
-exactly once.
+| Step | Cost per application | Reduction vs previous step |
+|---|---:|---:|
+| Approve-all | 0.018928 | — |
+| + cost-optimal single threshold | 0.012512 | 33.89% |
+| + review action (two thresholds) | 0.009640 | 22.96% |
+| + amount-conditioned loss (deployed) | 0.007491 | 22.29% |
 
-## D. Preprocessing
+The final reduction is the product of the steps, not their sum. Most of the
+original 57.91% gap was threshold placement, not modeling.
 
-Preprocessing is applied per classifier and fit within each training
-fold. The categorical columns are `payment_type`, `employment_status`,
-`housing_status`, `source`, and `device_os`. Numeric features are used
-as-is for tree-based classifiers and standardized for Logistic Regression.
-The full preprocessing pipeline is saved alongside the selected classifier
-so that the deployed application applies the exact same transformations
-used during training.
+### B. G1a: Capacity Audit
+
+The policy's unconstrained review band includes 21,371 of 227,491 test rows
+(9.39%). A real review team cannot review 9.4% of applications at that scale.
+G1a caps the review queue at `K = ceil(0.02 × 227,491) = 4,550`.
+
+The policy and the baseline use different capacity-allocation rules because
+they are different decision rules:
+
+- **Policy.** Rank the argmin review band by
+  `min(c_approve, c_block) - c_review` descending; keep the top K; overflow to
+  the cheaper non-review action.
+- **Two-threshold baseline.** Rank the threshold review band by `p` descending;
+  keep the top K; overflow is approved. Rows below `t_lo` are approved; rows at
+  or above `t_hi` are blocked. This preserves the threshold structure.
+
+The capacity-aware baseline is tuned on validation under
+`K_val = ceil(0.02 × 278,627) = 5,573`, using 100 quantile-spaced cut points.
+The selected thresholds are frozen and applied to test under `K = 4,550`.
+Comparator B is the frozen V2.1 fair baseline with the same capacity override.
+
+The audit reports a paired row bootstrap (2,000 iterations, seed 42), a
+month-stratified bootstrap as a dependence diagnostic, action distributions,
+review utilization, and a top-1% concentration diagnostic. A 200-point grid
+sensitivity checks whether the result is a coarse-grid artifact.
+
+### C. G1b: Delay Audit
+
+G1b repeats the capacity audit on the two-month split. The H2 pipeline selected
+LogisticRegression with a top gap of 2.97% relative to LightGBM, below the 5%
+noise band. The selected config is reused, not re-opened. The test capacity is
+`K = ceil(0.02 × 247,014) = 4,941`; the validation capacity for tuning is
+`K_val = ceil(0.02 × 287,915) = 5,759`.
+
+Comparator A is the capacity-aware two-threshold baseline tuned on validation
+under the same capacity fraction. Comparator B is the H2 unconstrained fair
+two-threshold baseline, capacity-capped at test. The H2 reproduction is checked
+before the fair comparison: policy cost 0.007289, strongest baseline 0.017386,
+advantage 58.08%, ECE 0.003476, Brier 0.008426, and all split counts must match.
+The result is a re-development check, not a like-for-like delay comparison.
+
+### D. G2: Temporal-Dependence Audit
+
+The paired row bootstrap assumes exchangeable rows. G2 audits that assumption
+using the G1a per-row cost difference `d_i = c_A(i) - c_policy(i)`.
+
+The primary estimator is a circular moving block bootstrap within each month
+[8]. For each block length `L ∈ {250, 500, 1000, 2275, 5000}`, blocks of consecutive
+rows are resampled with replacement within each month, concatenated, and
+truncated to the original month length. The relative advantage is recomputed on
+2,000 resamples (seed 42). The widest interval across the pre-registered grid
+is reported as a **robustness bound**, not a nominal 95% confidence interval,
+because the block length is not identified from two months without day-level
+timestamps.
+
+A within-month permutation null tests whether the observed order has more
+block-level variance than random order. For each `L`, the block-variance
+statistic is computed on the observed order and on 1,000 within-month
+permutations (seed 42); the p-value is the fraction of permuted statistics at
+least as large as the observed. A month-cluster diagnostic resamples the two
+months with replacement; with two clusters it is reported as a diagnostic, not
+a reliable interval.
+
+### E. G3: Cost-Misspecification Frontier
+
+G3 asks whether the policy remains the best rule when the cost matrix is wrong.
+Part A is the primary fixed-rule analysis. The policy and the frozen fair
+baseline actions are held at the assumed costs and rescored under a 5×5×5 grid:
+
+| Parameter | Values |
+|---|---|
+| False-positive cost | 0.05, 0.075, 0.1, 0.15, 0.2 |
+| Review cost | 0.01, 0.015, 0.02, 0.03, 0.04 |
+| Residual fraud loss | 0.15, 0.225, 0.3, 0.45, 0.6 |
+
+The oracle is **capacity-matched**: the argmin rule under the cell's costs,
+followed by the same `K = 4,550` savings-capacity rule. This isolates cost
+misspecification from the capacity gap. The earlier unconstrained oracle was
+discarded in Amendment A2 because it conflated the 2% capacity gap (center:
+policy 0.009923 versus unconstrained oracle 0.007491) with cost misspecification.
+
+Part B is a secondary 3×3×3 re-optimized analysis. The policy is recomputed
+under each cell's costs with the same capacity rule; the capacity-aware
+baseline is re-tuned on validation under the cell's costs. The re-optimized
+policy is the capacity-matched oracle by construction, so its regret is zero;
+the meaningful Part B result is the policy-versus-baseline advantage.
+
+The grid is an uncertainty set, not a probability distribution over costs. The
+win rate is a descriptive robustness summary, not a posterior probability.
+
+### F. Pre-Registration and Amendments
+
+G1a, G1b, G2, and G3 were pre-registered before execution. G1a and G1b reuse
+used test windows and are labeled **exploratory**. Two amendments are recorded:
+
+- **A1 (G1a):** the first design check applied the policy's savings rule to the
+  threshold baseline; the baseline degenerated into an argmin policy. A1
+  replaced it with the structure-preserving rule (highest `p`, overflow
+  approved). The design check is preserved and is not a result.
+- **A2 (G3):** the first design check used an unconstrained oracle; its worst
+  regret (110.56%) was dominated by the 2% capacity gap. A2 replaced it with the
+  capacity-matched oracle. The design check is preserved and is not a result.
+
+The amendments are construct-validity corrections, not changes to the
+hypotheses, grids, or verdict rules. They are disclosed here because the
+reliability of the evidence includes the history of the evidence.
 
 ---
 
-# 5. EXPERIMENTAL SETUP
+## 6. Results
 
-## A. Evaluation Protocol
+### A. Fair-Baseline Correction
 
-The primary metric is realized cost per transaction on the test window
-under the frozen cost matrix and the one-month delay regime. The
-policy is compared against the strongest canonical baseline, not the
-weakest. Statistical claims use a 95% bootstrap confidence interval on
-the advantage, with 1,000 resamples and seed 42. The minimum effect size
-for a finding is a 5% relative reduction.
+Table 1 restates the unconstrained result. The strongest 0.5 baseline is
+LGBM + 0.5 at 0.017798. The fair two-threshold baseline costs 0.009640, and the
+deployed policy costs 0.007491. The fair advantage is 22.29% [19.71%, 24.95%].
+The 57.91% figure against a 0.5 cut-off is inflated because a 0.5 cut-off is
+almost approve-all at a 1.1% base rate.
 
-## B. Baselines
+**Table 1. Unconstrained cost per application.**
 
-Six canonical baselines are reported: random decision, approve-all,
-block-all, and each of the three classifiers under a static 0.5
-threshold (Logistic Regression + 0.5, Random Forest + 0.5, LightGBM +
-0.5). Every baseline uses the same split, the same cost matrix, and the
-same delay regime. No baseline is tuned on the test window.
-
-## C. Sensitivity Analysis
-
-Each cost parameter (`false_positive_cost`, `review_cost`,
-`residual_fraud_loss`) is varied one at a time over a 2× range, and the
-backtest is recomputed at each setting. The model is not retrained; only
-the cost matrix changes. The minimum advantage across the sweep is
-reported as the robustness bound.
-
----
-
-# 6. RESULTS
-
-This section reports the data and split actually used, the
-cross-validated classifier comparison, the cost-sensitive policy on the
-untouched test window, the statistical and sensitivity analyses that
-establish whether the result is a finding or a non-finding, and the
-operational action distribution produced by the policy.
-
-## A. Data and Split
-
-The dataset contains 1,000,000 transactions over eight monthly periods
-with an overall fraud rate of 1.1029%. Under the one-month delay regime,
-the final month is censored, yielding 96,843 censored rows, or 9.68% of
-the dataset. The single chronological split assigns months 0–2 to
-training, months 3–4 to validation, and months 5–6 to test. The test
-fraud rate (1.2576%) is modestly higher than the training rate (0.9813%),
-a known temporal drift documented as a limitation. Exploratory analysis
-surfaced three findings that shaped preprocessing and evaluation: the
-fraud rate climbs monotonically from 1.13% in month 0 to 1.47% in month 7;
-`proposed_credit_limit` is heavily right-skewed (skew 1.30, mean 515.85,
-median 200) with 24.17% of values above the IQR upper bound, justifying
-its exclusion from classification and its use as a cost-scaling input
-instead; and the strongest point-biserial correlations with the target
-are `credit_risk_score` (r = 0.0706) and `proposed_credit_limit`
-(r = 0.0689), both weak but consistent with fraud detection being a
-many-weak-signals problem.
-
-## B. Classifier Comparison
-
-Three classifiers were trained under identical folds, preprocessing
-logic, and evaluation criterion. Hyperparameters were selected per
-algorithm by mean realized cost after the policy across two
-expanding-window folds.
-
-**Table 1. Cross-validated realized cost per transaction after the policy.**
-
-| Classifier | Mean ± SD (cost/txn) |
+| Strategy | Cost per application |
 |---|---:|
-| LightGBM | 0.005852 ± 0.000300 |
-| Logistic Regression | 0.005915 ± 0.000338 |
-| Random Forest | 0.006515 ± 0.000579 |
-
-LightGBM achieves the lowest mean cost, with Logistic Regression second
-and Random Forest clearly worse. The gap between LightGBM and Logistic
-Regression is 0.000063 in absolute terms, or 1.07% relative — well inside
-the 5% noise-band guard. The comparison is therefore reported as a
-**non-finding**, and the selection is broken by simplicity under the
-ordering Logistic Regression > Random Forest > LightGBM. Logistic
-Regression is selected as the policy input and retrained on the full
-training window.
-
-**Table 2. Logistic Regression classification behavior at the 0.5 cut on
-the test window (supporting evidence only).**
-
-| Metric | Value |
-|---|---:|
-| Macro F1 | 0.5031 |
-| Accuracy | 0.9875 |
-| Precision (fraud) | 0.7826 |
-| Recall (fraud) | 0.0063 |
-| ROC-AUC | 0.8753 |
-| Confusion matrix (TN, FP, FN, TP) | (224,625, 5, 2,843, 18) |
-
-The low recall at 0.5 reflects the base rate: at a 1.26% fraud rate, a
-threshold that minimizes misclassification produces very few positive
-predictions. This is precisely the failure mode the decision-centric
-framing is designed to avoid. The 0.5 cut is not the deployed operating
-point.
-
-## C. Decision Policy on the Test Window
-
-The selected classifier's calibrated probability feeds the
-argmin-of-expected-cost policy under the frozen cost matrix and the
-training-calibrated amount-scaling rate. The policy's realized cost per
-transaction is **0.007491**. The strongest baseline is **LightGBM +
-static 0.5** at **0.017798**. The policy reduces realized cost per
-transaction by **57.91%** relative to that baseline.
-
-**Table 3. Realized cost per transaction on the test window.**
-
-| Baseline | Cost/txn |
-|---|---:|
-| Random decision | 0.047484 |
 | Approve-all | 0.018928 |
-| Block-all | 0.098742 |
-| Logistic Regression + static 0.5 | 0.018737 |
-| Random Forest + static 0.5 | 0.018928 |
-| LightGBM + static 0.5 (strongest) | 0.017798 |
-| **Cost-sensitive policy (this work)** | **0.007491** |
+| LGBM + 0.5 (V1 strongest 0.5 baseline) | 0.017798 |
+| Cost-optimal single threshold (validation-tuned) | 0.012512 |
+| Cost-optimal two-threshold (validation-tuned, best fair baseline) | 0.009640 |
+| Deployed policy (amount-conditioned, three actions) | **0.007491** |
 
-Two observations matter for interpretation. First, the strongest baseline
-is LightGBM + static 0.5, not Logistic Regression + static 0.5. The
-advantage is reported against the stronger baseline. Second, the three
-static-0.5 baselines perform nearly identically to approve-all: LightGBM
-+ 0.5 reduces cost by 5.97%, Logistic Regression + 0.5 by 1.01%, and
-Random Forest + 0.5 by 0%. A well-calibrated classifier with a static
-threshold is effectively not a decision rule at this base rate.
+The classifier comparison is a non-finding. LightGBM, Logistic Regression, and
+Random Forest had cross-validated realized costs of 0.005852 ± 0.000300,
+0.005915 ± 0.000338, and 0.006515 ± 0.000579. The top gap was 1.07% relative,
+below the 5% noise band; Logistic Regression was selected by simplicity. The
+policy result is a policy result, not evidence that the classifier is superior.
 
-The calibration gate was passed on the validation window with an ECE of
-**0.0033**, well below the 0.05 threshold. The test-window Brier score
-for the policy's probability input is **0.011506**.
+### B. G1a: Capacity
 
-## D. Statistical Validity
+Table 2 reports the capacity curve. At 2% capacity, the policy costs 0.009923
+and the capacity-aware fair baseline costs 0.011891. The advantage is **16.55%**
+[14.09%, 19.10%]. The month-stratified CI is [14.12%, 18.95%]. A 200-point grid
+sensitivity gives 16.65% [14.18%, 19.22%], so the result is not a coarse-grid
+artifact.
 
-The advantage was tested with 1,000 bootstrap resamples of the test
-window (seed 42) to produce a 95% confidence interval on the difference
-between the baseline and the policy. The point estimate of the difference
-is 0.010307 per transaction, with a 95% CI of [0.009602, 0.011058]. The
-corresponding advantage is **57.91%**, with a 95% CI of **[53.95%,
-62.13%]**. The interval excludes zero, so the pre-registered success
-criterion is met.
+**Table 2. G1a capacity curve (1-month delay, frozen V1 test window).**
 
-## E. Sensitivity to Cost Assumptions
+| K | K frac | Policy | A: capacity-aware | A advantage | A 95% CI | B: frozen V2.1 | B advantage |
+|---:|---:|---:|---:|---:|---|---:|---:|
+| 2,275 | 1% | 0.010344 | 0.012133 | 14.74% | [12.23%, 17.21%] | 0.014540 | 28.86% |
+| 4,550 | 2% | 0.009923 | 0.011891 | **16.55%** | **[14.09%, 19.10%]** | 0.012949 | 23.37% |
+| 11,375 | 5% | 0.008346 | 0.010702 | 22.02% | [19.25%, 24.69%] | 0.010500 | 20.52% |
+| 22,750 | 10% | 0.007491 | 0.009769 | 23.32% | [20.44%, 26.17%] | 0.009640 | 22.29% |
 
-**Table 4. Cost-parameter sensitivity of the policy advantage.**
+Comparator A is stronger than the frozen V2.1 comparator at 1–2% capacity; at
+5–10% the frozen comparator is at least as strong because its unconstrained
+review band fits inside the capacity and A's 100-point grid is coarser. The
+primary endpoint is 2%, where A is the stronger test. At 10%, the policy's
+review band is 21,371 rows, below K, so capacity no longer binds.
 
-| Configuration | Policy cost/txn | Strongest baseline | Advantage |
-|---|---:|---|---:|
-| Baseline | 0.007491 | LGBM + 0.5 (0.017798) | 57.91% |
-| `false_positive_cost = 0.05` | 0.007037 | LGBM + 0.5 (0.017752) | 60.36% |
-| `false_positive_cost = 0.20` | 0.007625 | LGBM + 0.5 (0.017890) | 57.38% |
-| `review_cost = 0.01` | 0.006253 | LGBM + 0.5 (0.017798) | 64.87% |
-| `review_cost = 0.04` | 0.009298 | LGBM + 0.5 (0.017798) | **47.76%** |
-| `residual_fraud_loss = 0.15` | 0.006588 | LGBM + 0.5 (0.017798) | 62.99% |
-| `residual_fraud_loss = 0.60` | 0.008700 | LGBM + 0.5 (0.017798) | 51.12% |
+![Figure 1. Capacity-constrained fair-baseline advantage for G1a and G1b, with 95% row-bootstrap intervals.](figures/fig_capacity_delay_advantages.png)
 
-The minimum advantage across the sweep is **47.76%**, attained at
-`review_cost = 0.04`. Even at that worst case the policy retains nearly
-half the baseline cost reduction.
+*Fig. 1. Capacity-constrained fair-baseline advantage for G1a (1-month delay, V1 test window) and G1b (2-month delay, H2 split). Points are relative advantages; bars are 95% paired-bootstrap intervals. The dotted line is the pre-registered 5% survival rule. Both panels are exploratory re-analyses.*
 
-## F. Operational Action Distribution
+The advantage is **tail-driven**. The top 1% of rows by paired cost difference
+(2,275 rows) account for 99.0% of the positive difference. Those rows are 11.1%
+fraud (overall 1.3%) but are not higher-amount than average (mean 421.81 versus
+483.70). They contain 8.8% of all fraud cases and 0.9% of total amount. Positive
+differences total 654.04, negative differences total -206.33, and the net
+difference is 447.71 over 227,491 applications (0.001968 per application). The
+policy is not uniformly better; the claim is about net cost, concentrated in a
+small share of applications.
 
-On the 227,491 test transactions, the policy routes 205,395 to
-`approve`, 21,371 to `review`, and 725 to `block`. The operational
-precision and recall of the policy are 0.0654 and 0.5051 respectively.
-Ranking metrics at fixed budgets are Precision@1% = 0.2431,
-Precision@5% = 0.1189, Precision@10% = 0.0775, and Recall@1% = 0.1933,
-Recall@5% = 0.4729, Recall@10% = 0.6162. The ranking metrics are modest
-in absolute terms, which is expected under a 1.26% base rate. The result
-of interest is the cost reduction, not the ranking.
+### B.1 Label-Permutation Null (Post-Hoc)
 
----
+To test whether the G1a advantage is an artifact of the alignment between fixed
+actions and observed labels, we shuffle fraud labels within each test month 500
+times (seed 42), holding the policy and baseline actions fixed. The observed
+advantage is 16.55%. The null distribution has mean **4.35%**, 95% interval
+[3.32%, 5.50%], and maximum 6.84%; the observed value is above all 500
+permutations (p = 0.002, the resolution floor). The null is **not centered at
+zero**: the action distributions and cost matrix produce a structural advantage
+under random labels. The relevant signal is the excess over the null, about
+**12.2 percentage points**. This rules out a simple label-alignment artifact for
+G1a; it is not a selective-label correction, and G1b is not tested because its
+per-row artifacts are not saved.
 
-# 7. DISCUSSION
+### C. G1b: Two-Month Delay
 
-## A. Why the Classifier Comparison Is a Non-Finding
+Table 3 reports the delay curve. At 2% capacity, the policy costs 0.009367 and
+the capacity-aware fair baseline costs 0.011377. The advantage is **17.67%**
+[15.10%, 20.14%]; the month-stratified CI is [15.09%, 20.18%]. The H2
+reproduction checks pass exactly across 19 checks.
 
-The classifier comparison was deliberately structured so that a
-cross-validated ranking could only be reported as a finding if it was
-robust to noise. LightGBM achieved the lowest mean cross-validated
-realized cost against Logistic Regression by 1.07%, which is well inside
-the range that a two-fold cross-validation on a 1.1% positive-rate
-problem can produce by chance. The comparison is therefore reported as a
-non-finding, and the selection is broken in favor of the simpler, more
-interpretable classifier. A student paper that reported "LightGBM beat
-Logistic Regression by 1.07%" as if it were substantive would be
-overclaiming on evidence that does not support the claim.
+**Table 3. G1b two-month delay curve (H2 split).**
 
-The practical consequence is that a fraud operations team considering a
-deployment on this data would not need to prefer a gradient-boosting
-model over logistic regression on performance grounds alone. The
-interpretability of a linear model — coefficients are readable, decisions
-are traceable, drift is diagnosable — carries real operational value that
-a 1.07% cost difference does not outweigh.
+| K | K frac | Policy | A: capacity-aware | A advantage | A 95% CI | B: H2 fair | B advantage |
+|---:|---:|---:|---:|---:|---|---:|---:|
+| 2,471 | 1% | 0.009842 | 0.011728 | 16.08% | [13.56%, 18.62%] | 0.014132 | 30.35% |
+| 4,941 | 2% | 0.009367 | 0.011377 | **17.67%** | **[15.10%, 20.14%]** | 0.012671 | 26.07% |
+| 12,351 | 5% | 0.008054 | 0.009858 | 18.30% | [15.55%, 20.85%] | 0.010277 | 21.63% |
+| 24,702 | 10% | 0.007256 | 0.009165 | 20.83% | [18.21%, 23.32%] | 0.009043 | 19.76% |
 
-## B. Why the Policy Beats the Static Baselines
+The G1b advantage is also tail-driven: the top 1% (2,471 rows) account for
+97.2% of the positive difference. Those rows are 17.4% fraud (overall 1.2%),
+with mean amount 478.61 versus 493.68; they contain 15.0% of all fraud cases
+and 1.0% of total amount. Positive differences total 843.72, negative
+differences total -347.27, and the net difference is 496.46 over 247,014
+applications (0.002010 per application). The split and classifier differ from
+V1, so this is a re-development check, not a like-for-like delay comparison.
 
-The 57.91% cost reduction comes from the decision rule, not from the
-classifier. All three classifiers were well-calibrated on validation
-(ECE well below 0.05), yet all three static-0.5 baselines performed
-nearly identically to approve-all. The argmin-of-expected-cost policy
-makes the tradeoff between fraud loss, review cost, and false-positive
-friction explicit at every transaction. The mechanism is amount scaling:
-when the fraud-loss term is per-row, the expected cost of approving a
-high-amount transaction grows in proportion to that amount, and the
-argmin correctly routes large transactions toward review even when the
-classifier's probability is unchanged. Under constant loss the same
-transactions would have been approved.
+### D. G2: Temporal Dependence
 
-This is the paper's central methodological claim. A classifier is better
-if and only if the policy it feeds produces lower realized cost. The
-results support that claim: the same classifiers that fail to beat
-approve-all at a 0.5 threshold produce a 57.91% cost reduction when fed
-into the argmin rule. The decision rule, not the model, does the work.
+Table 4 reports the block-length sensitivity for the G1a 2% endpoint. The
+published row CI is [14.09%, 19.10%]. The widest block interval is [14.13%,
+19.03%] at `L = 5,000`; the design effect is 1.009. The within-month permutation
+null does not reject random order: the minimum p-value is 0.1908. The
+lower-bound range across the grid is 0.18pp. The verdict is **row adequate
+within month**.
 
-## C. Error Analysis and Tradeoffs
+**Table 4. G2 block-length sensitivity (G1a, 2% capacity).**
 
-The policy's operational recall is 0.5051 and its operational precision
-is 0.0654. That is, the policy flags about half of all fraud for review
-or block, and roughly one in fifteen flagged transactions is actually
-fraudulent. The precision figure looks low in isolation, but it is the
-correct precision for a cost-sensitive rule under the frozen cost matrix:
-the policy is willing to accept a low precision because the cost of a
-false positive (0.1) is much smaller than the cost of a missed fraud
-(fraud_loss × amount). A rule that optimized precision would route fewer
-transactions to review and would miss more fraud, raising realized cost.
+| L (rows) | 95% block CI | Width | Design effect | Permutation p |
+|---:|---|---:|---:|---:|
+| 250 | [14.26%, 19.05%] | 4.79% | 0.915 | 0.6953 |
+| 500 | [14.12%, 18.84%] | 4.72% | 0.955 | 0.1968 |
+| 1,000 | [14.23%, 18.92%] | 4.69% | 0.937 | 0.4086 |
+| 2,275 | [14.30%, 18.88%] | 4.59% | 0.908 | 0.6054 |
+| 5,000 | [14.13%, 19.03%] | 4.90% | 1.009 | 0.1908 |
 
-The dominant error type at the classifier's 0.5 cut is false negatives —
-2,843 of them against only 5 false positives on the test window. The
-policy mitigates this not by retraining the classifier but by using its
-probabilities differently: scores that would be classified as negative at
-0.5 are routed to review if their expected cost justifies it. The
-classifier's ranking ability, captured by its ROC-AUC of 0.8753, is
-preserved; only the thresholding behavior changes.
+The block bootstrap is stratified by month while the row bootstrap is global;
+design effects below 1.0 are therefore expected and are not evidence of
+negative dependence. The permutation null is the direct test of within-month
+order dependence. Month-level advantages are 17.31% (month 5) and 15.83%
+(month 6). The month-cluster range is [15.83%, 17.31%], but with two clusters
+it is diagnostic only. **Between-month dependence is not identified.** The G1b
+per-row artifacts are not saved, so G1b temporal dependence remains unverified.
 
-## D. Connection to the Decision-Centric Framing
+### E. G3: Cost Misspecification
 
-The results support the decision-centric framing on three levels. First,
-the classifier comparison is a non-finding: the three traditional
-classifiers produce statistically indistinguishable policies, so
-classifier choice does not determine performance. Second, the
-static-threshold baselines perform near approve-all even though the
-classifiers are well-calibrated, demonstrating that calibration alone
-does not produce good decisions. Third, the argmin policy, using the same
-classifier probabilities, reduces cost by 57.91%, showing that the
-decision rule is where the value is created.
+Table 5 summarizes the cost frontier. Part A: the fixed policy beats the fixed
+baseline in **125 of 125** cells (100%), with mean advantage 16.25%. Its mean
+relative regret versus the capacity-matched oracle is 5.96%; the worst is
+**22.51%** at false-positive cost 0.05, review cost 0.01, and residual fraud
+loss 0.60. In that cell the policy costs 0.009479, the baseline costs 0.011398,
+and the capacity-matched oracle costs 0.007737; the policy is 16.84% cheaper
+than the baseline but 22.51% above the oracle. The mean absolute regret is
+0.000518 and the worst absolute regret is 0.001742 per application.
 
----
+Part B: the re-optimized policy wins **27 of 27** cells (100%), with mean
+advantage 18.19%. Its regret against the capacity-matched oracle is zero by
+construction. The verdict is **conditional**: the fixed deployment is
+cost-sensitive, but the rule class is robust. A high win rate does not erase
+the regret; a large regret does not erase the win rate. Both are reported.
 
-# 8. LIMITATIONS
+**Table 5. G3 cost-misspecification summary.**
 
-The evaluation in this paper is a controlled temporal backtest on a
-single synthetic dataset under a single delay regime. It establishes the
-methodological claim — that a cost-sensitive policy can substantially
-reduce realized cost relative to static baselines — but it does not
-establish general fraud-detection performance in production.
+| Summary | Part A (fixed) | Part B (re-optimized) |
+|---|---:|---:|
+| Win rate vs baseline | 100.00% (125/125) | 100.00% (27/27) |
+| Mean relative regret vs oracle | 5.96% | 0.00% |
+| Worst relative regret vs oracle | 22.51% | 0.00% |
+| Mean absolute regret vs oracle | 0.000518 | 0.000000 |
+| Worst absolute regret vs oracle | 0.001742 | 0.000000 |
+| Mean advantage vs baseline | 16.25% | 18.19% |
 
-Four limitations bound the interpretation of the results. The dataset is
-synthetic: BAF is a realistic benchmark but its fraud rate, feature
-distributions, and dispute dynamics are generated rather than observed,
-so the reported cost reductions are not production estimates. The delay
-regime is a single one-month interval determined by BAF's month-level
-granularity: longer delays, shorter delays, and mixed per-transaction
-delays are not evaluated, and the censored fraction is a direct
-consequence of the fixed regime. The amount column is a proxy —
-`proposed_credit_limit`, not a true transaction amount — so the amount
-scaling that drives much of the policy advantage is applied to a proxy
-feature and its absolute magnitude should not be taken literally. And
-the cost matrix is a frozen assumption rather than a measured quantity;
-the sensitivity sweep bounds how much the result moves under 2× variation
-in each parameter, but the values themselves are chosen, not estimated
-from operational data.
+![Figure 2. Fixed-policy relative regret versus the capacity-matched oracle across the G3 cost grid at review cost 0.02.](figures/fig_cost_frontier.png)
 
-Three additional limitations are structural to the framing. The policy
-does not model review capacity: real fraud operations have a finite
-number of investigators per time window, and the current build does not
-enforce a hard cap on the review queue. The policy does not model
-feedback effects: in production, the actions a system takes influence
-which labels are observed later, and the current backtest assumes a
-static label set. And the policy does not adapt to drift: the training
-and test windows are consecutive months, and the small increase in
-fraud rate from training to test is documented but not corrected. These
-are named as future work rather than claimed as solved.
+*Fig. 2. Fixed-policy relative regret versus the capacity-matched oracle across the false-positive cost and residual fraud-loss grid at review cost 0.02. Cells are percentages. Negative finite-sample values are possible; the color scale is centered at zero. The fixed policy is furthest from the oracle when false-positive cost is underestimated (0.05) and residual fraud loss is high (0.60).*
 
-The reported classifier selection is itself a limitation worth stating.
-The comparison across three classifiers was a non-finding — the top two
-were within 1.07% of each other in mean cross-validated cost — so the
-choice of Logistic Regression is justified by interpretability and
-speed, not by superior performance. On a larger sample, a different
-seed, or a different temporal fold structure, a different classifier
-might be selected. The paper reports the choice honestly rather than
-claiming a ranking the evidence does not support.
+The marginal regret is lowest at the assumed false-positive cost of 0.10
+(0.57%) and rises at 0.05 (18.55%) and 0.20 (3.79%). It falls slightly as the
+review cost rises (6.17% at 0.01 to 5.65% at 0.04) and rises as residual fraud
+loss rises (5.25% at 0.15 to 7.17% at 0.60). The deployment is most sensitive
+to underestimating the false-positive cost and to underestimating the residual
+fraud loss. The grid is an uncertainty set, not a probability distribution.
+
+### F. What Survives
+
+| Claim | Result | Status |
+|---|---|---|
+| Fair-baseline advantage, unconstrained | 22.29% [19.71%, 24.95%] | Measured; post-hoc; reused window |
+| G1a advantage at 2% capacity | 16.55% [14.09%, 19.10%] | Exploratory; tail-driven (99.0%) |
+| G1a label-permutation null | Observed 16.55% vs null mean 4.35%; p = 0.002 | Post-hoc; not a selective-label correction |
+| G1b advantage at 2% capacity, 2-month delay | 17.67% [15.10%, 20.14%] | Exploratory; different split; tail-driven (97.2%) |
+| G1a interval under within-month dependence | Row CI adequate; widest block CI [14.13%, 19.03%] | Within-month only; between-month not identified |
+| G3 fixed policy vs baseline | 100% win rate; worst capacity-matched regret 22.51% | Conditional; fixed deployment cost-sensitive |
+| G3 re-optimized rule class vs baseline | 100% win rate | Rule class robust |
+
+The claims are deliberately narrow. The paper reports what the design
+identifies, not what a more favorable framing would suggest.
 
 ---
 
-# 9. CONCLUSION AND FUTURE WORK
+## 7. Discussion
 
-This paper evaluated a cost-sensitive fraud decision policy under a
-delayed and censored label regime on the Bank Account Fraud dataset. The
-classifier is an input; the policy is the object of study; the backtest
-is the evidence. Under a 1-month delay, a chronological split, and a
-frozen cost matrix with amount-scaled fraud loss, the argmin-of-expected-
-cost policy reduced realized cost per transaction by **57.91%** relative
-to the strongest baseline, with a 95% bootstrap confidence interval of
-**[53.95%, 62.13%]** that excludes zero. The result is robust to a 2×
-variation in each of three cost parameters, with a minimum advantage of
-**47.76%**. The classifier selection across Logistic Regression, Random
-Forest, and LightGBM was a non-finding under a pre-registered noise-band
-guard, and the tie was broken toward the simplest model. Censored labels
-(96,843 rows, 9.68%) were excluded and reported rather than treated as
-negatives.
+### A. Robustness Is Not Reliability
 
-The paper's methodological contribution is a reproducible evaluation
-protocol for fraud decision policies under delayed and partial labels:
-temporal splitting, a calibration gate, a pre-registered noise-band
-guard for classifier selection, bootstrap confidence intervals on the
-primary metric, and a cost-sensitivity sweep that bounds the robustness
-of the finding. Its empirical contribution is the demonstration that
-static thresholds on highly imbalanced fraud data perform near-identically
-to approve-all even when the underlying classifier is well-calibrated,
-and that the value of a decision system lies in the decision rule rather
-than in the classifier alone. Its negative contribution is an honest
-reporting of a classifier comparison that produced no finding, in place
-of a spurious ranking.
+The original V1 result passed its operational checks. It had a calibrated
+classifier, a chronological split, a cost-sensitive policy, a sensitivity
+sweep, and a bootstrap interval. It still overstated the result by more than
+half because the comparator was weak. The correction from 57.91% to 22.29% is
+the central lesson: a result can survive stress tests and fail an evidence
+audit. Reliability is not robustness. Robustness asks whether the result changes
+under stress; reliability asks whether the result should have been believed in
+the first place.
 
-Several directions remain open. The most immediate is the extension to
-additional delay regimes — 2-month, 3-month, and mixed per-transaction
-delays — which requires a dataset with finer timestamp granularity than
-BAF provides. A second direction is capacity-aware decisioning, which
-would replace the unconstrained argmin with a policy that respects a
-finite review budget and reports the value lost to that constraint. A
-third is cost-sensitive training, in which the classifier's loss function
-incorporates the same asymmetry the policy uses, evaluated against the
-current decoupled design under the same stop criteria. Further directions
-include rolling-window evaluation to detect drift, fairness-aware policy
-constraints for regulatory contexts, and an evaluation of
-amount-scaled `false_positive_cost`, which was named as a scope boundary
-in this paper and would require a corresponding change to the cost
-matrix. Each is gated on a measured failure of the current system, and
-none is a claim of this submission.
+### B. The Tail, Not the Average
+
+Both G1 results are tail-driven. The top 1% of applications account for 99.0%
+and 97.2% of the positive cost difference. The top rows are disproportionately
+fraudulent but not higher-amount than average. This is a claim about a
+concentrated net-cost reduction, not a broad-based average-case improvement. A
+team that cares about average cost per application should not read the result as
+a uniform gain. A team that cares about high-cost applications should read it as
+a targeted benefit. The distinction matters for deployment, monitoring, and
+communication.
+
+### C. Fixed Deployment Versus Rule Class
+
+G3 separates two questions that are often conflated. The **fixed** policy,
+using the assumed costs, beats the fixed baseline in every cost cell but can be
+far from the capacity-matched oracle when the true costs differ. The
+**re-optimized** policy is the capacity-matched oracle by construction and beats
+the re-tuned baseline in every cell. The rule class is robust; the frozen
+deployment is cost-sensitive. The practical implication is not "the policy is
+optimal everywhere." It is "the policy is a good rule class, but the cost matrix
+must be estimated and monitored, because a fixed deployment can leave material
+value on the table."
+
+### D. Capacity and Delay
+
+The unconstrained advantage is 22.29%. At 2% capacity it is 16.55%; on the
+2-month split it is 17.67%. Capacity reduces the advantage, as expected: the
+policy cannot review every application that the unconstrained argmin would
+send to review. The two-month result is a re-development check, not a
+like-for-like delay comparison, because the split and classifier differ. The
+fact that both results meet the 5% survival rule is encouraging, but it is not
+independent confirmation. The test windows were already used.
+
+### E. Dependence
+
+The G2 result is a qualified pass. Within month, the row interval stands: the
+permutation null does not reject random order, the block intervals are close to
+the row interval, and autocorrelation is near zero. Between month, the data do
+not identify the dependence structure: two months are two clusters, and the
+month-cluster range is diagnostic only. The honest statement is "the row
+interval is adequate within month; between-month dependence remains unverified."
+A paper that reported a nominal dependence-corrected interval from two months
+would be overclaiming.
+
+### F. Implications for Fintech Practice
+
+The audit has four practical implications.
+
+1. **Compare against the best fair baseline, not the weakest threshold.** At a
+   low base rate, a 0.5 cut-off is almost approve-all. A policy that beats it
+   may still be worse than a simple cost-optimal rule.
+2. **Represent capacity explicitly.** Review is finite, and the allocation rule
+   changes the comparison. A policy that assumes unlimited review is not a
+   production policy.
+3. **Report the tail.** Average cost can hide a concentrated benefit or a
+   concentrated loss. The top-1% concentration and the positive/negative
+   decomposition are part of the result, not an appendix.
+4. **Stress the cost matrix jointly.** One-at-a-time sweeps can miss
+   interactions. A fixed deployment can beat the baseline everywhere and still
+   be far from the capacity-matched oracle in a plausible cost region.
+
+### G. What Would Change the Conclusion
+
+The conclusions would change if a fresh, unused test window showed a fair
+advantage below 5% or an interval that includes zero; if a selective-label
+estimate showed that the observed labels reverse the ranking; if a second
+dataset showed no advantage; if a probability distribution over costs placed
+most mass in the fragile region; or if a richer baseline family beat the
+policy. These are stated as falsifiers, not as future work.
 
 ---
 
-# REFERENCES
+## 8. Threats to Validity
 
-[1] Bangko Sentral ng Pilipinas, *Digital Payments Transformation Roadmap
-2020–2023*, Manila, Philippines, 2023.
+### A. Construct Validity
 
-[2] C. Elkan, "The foundations of cost-sensitive learning," in *Proc. 17th
-Int. Joint Conf. Artificial Intelligence*, 2001, pp. 973–978.
+The paper studies **account-opening** fraud on BAF. The original course record
+described transactions; that wording is corrected here. The amount proxy is
+`proposed_credit_limit`, not a transaction amount. The cost matrix is an
+assumption, not a measured operational cost. The review action is modeled as a
+fixed cost plus a residual fraud loss; it does not model analyst time,
+queueing, or customer friction in full.
 
-[3] O. Chapelle, "Modeling delayed feedback in display advertising," in
-*Proc. 20th ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining*,
-2014, pp. 1097–1105.
+### B. Internal Validity
 
-[4] S. Jesus, J. Pombal, D. Alves, A. Cruz, P. Saleiro, R. Ribeiro, J.
-Gama, and P. Bizarro, "Turning the tables: Biased, imbalanced, dynamic
-tabular datasets for ML evaluation," in *Proc. NeurIPS Datasets and
-Benchmarks Track*, 2022.
+The split is chronological, preprocessing is fit within the training window, and
+the test window is not used for tuning. The fair baselines are tuned on
+validation. The capacity-aware baseline is tuned under the same capacity
+fraction. The G1a/G1b pre-run checks reproduce the frozen point estimates
+exactly. The main internal threat is **test-window reuse**: G1a, G1b, G2, and
+G3 analyze windows that V1/V2/V2.1 already used. They are exploratory
+re-analyses, not independent confirmations. The comparator amendments A1 and A2
+are disclosed; both were construct-validity corrections made before the final
+runs, and the discarded design checks are preserved.
 
-[5] A. Dal Pozzolo, O. Caelen, R. A. Johnson, and G. Bontempi,
-"Calibrating probability with an unbalanced class: An application to
-fraud detection," in *Proc. IEEE Symp. Computational Intelligence and
-Data Mining*, 2015, pp. 1–7.
+### C. External Validity
 
-[6] C. Elkan and K. Noto, "Learning classifiers from only positive and
-unlabeled data," in *Proc. 14th ACM SIGKDD Int. Conf. Knowledge
-Discovery and Data Mining*, 2008, pp. 213–220.
+BAF is a public synthetic benchmark. It is not production data, not a
+Philippine bank, and not GCash. The cost matrix is one assumption. The results
+should not be generalized to another institution, product, or time period
+without replication. The paper makes no external-validity claim.
 
-[7] F. Pedregosa et al., "Scikit-learn: Machine learning in Python,"
-*J. Mach. Learn. Res.*, vol. 12, pp. 2825–2830, 2011.
+### D. Statistical Conclusion Validity
 
-[8] G. Ke et al., "LightGBM: A highly efficient gradient boosting
-decision tree," in *Advances in Neural Information Processing Systems*,
-vol. 30, 2017, pp. 3146–3154.
+The primary intervals are paired row bootstraps. G2 finds the row interval
+adequate within month, but the row bootstrap is global and the block bootstrap
+is stratified; the design effect comparison requires that caveat. The
+month-stratified CI is a diagnostic. The G3 grid is an uncertainty set, not a
+probability distribution; the win rate is not a posterior. The tail
+concentration means the point estimate is sensitive to a small share of rows.
+A post-hoc label-permutation null for G1a lies above all 500 within-month
+shuffles (null mean 4.35%, max 6.84%, p = 0.002); it rules out a simple
+label-alignment artifact but does not model selective observation. Multiple
+analyses share one test window, and no multiplicity correction is claimed
+across G1-G3.
+
+### E. Label Validity
+
+The delay is simulated at the month level. Censored labels are counted and
+excluded, never treated as negatives. The paper does not model selective
+observation: in a real review queue, only reviewed cases may receive an
+outcome. This is the largest unaddressed label threat. It is the next
+experiment (G4), not a solved problem.
+
+### F. Dependence and Cost Uncertainty
+
+Between-month dependence is not identified from two months. The block length is
+measured in rows, not calendar time. The cost frontier uses a coarse grid; a
+finer grid or a probability distribution over costs could change the estimated
+win rate and regret. The capacity-matched oracle is a modeling choice; the
+unconstrained oracle was discarded because it conflated capacity with cost
+misspecification.
 
 ---
 
-# APPENDICES
+## 9. Conclusion and Future Work
 
-## Appendix A — Data Dictionary
+This paper asked when a financial ML decision claim should be believed. The
+answer is not a single metric. It is a sequence of gates: the decision unit must
+match the data; labels must be represented honestly; time must run forward;
+probabilities must be calibrated; costs and capacity must be explicit; the
+advantage must survive operational stress; and the comparison must be fair and
+reproducible.
 
-The full feature-by-feature schema — names, types, units, allowed values,
-and source-time availability — is provided in
-`documentation/data_dictionary.md`. The 28 model features are 23 numeric
-and 5 categorical. The exclusion list is `transaction_id`, `fraud_bool`,
-`month`, `label_month`, `observed`, `amount_proxy`,
-`proposed_credit_limit`, and `device_fraud_count`.
+The project's own correction is the clearest evidence for the framework. A
+57.91% headline against a 0.5 cut-off became a 22.29% advantage against the best
+fair baseline. At 2% capacity the advantage is 16.55%; on a 2-month split it is
+17.67%. Both are exploratory and tail-driven. The row interval is adequate
+within month; between-month dependence is not identified. The fixed policy
+beats the baseline in every cost cell but is cost-sensitive; the re-optimized
+rule class is robust. These are narrower claims than the original headline, and
+they are more defensible.
 
-## Appendix B — Repository and Application
+Future work follows the remaining gates. **G4** will scope selective-label
+bias: if labels are observed only for reviewed cases, how biased is the measured
+advantage, and can an inverse-propensity or doubly robust estimator bound the
+bias? **G5** will test external validity on a second financial decision, only
+if the current line is complete. **G6** will turn the R1 construct table into a
+reusable checklist for account opening, credit, AML, and collections. The
+flagship project remains a research and measurement study, not a production
+fraud system.
 
-Source code, configuration, and reproducibility instructions are
-available in the project repository. The deployed decision-support
-application is available at:
+---
 
-https://delayed-label-fraud-decisioning-gefp9s9mbkfdyzhhvescdm.streamlit.app
+## References
 
-The application loads the same classifier and preprocessing pipeline
-reported in this paper, and displays the predicted fraud probability
-along with the routed action and the cost reasoning behind it.
+[1] C. Elkan, "The foundations of cost-sensitive learning," in *Proc. 17th Int. Joint Conf. Artificial Intelligence*, 2001, pp. 973–978.
 
-## Appendix C — Contribution Record
+[2] O. Chapelle, "Modeling delayed feedback in display advertising," in *Proc. 20th ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining*, 2014, pp. 1097–1105.
 
-See `documentation/contribution_record.md`.
+[3] S. Jesus, J. Pombal, D. Alves, A. Cruz, P. Saleiro, R. Ribeiro, J. Gama, and P. Bizarro, "Turning the tables: Biased, imbalanced, dynamic tabular datasets for ML evaluation," in *Proc. NeurIPS Datasets and Benchmarks Track*, 2022.
 
-## Appendix D — Ownership and Authorship Declaration
+[4] A. Dal Pozzolo, O. Caelen, R. A. Johnson, and G. Bontempi, "Calibrating probability with an unbalanced class: An application to fraud detection," in *Proc. IEEE Symp. Computational Intelligence and Data Mining*, 2015, pp. 1–7.
 
-See `documentation/ownership_declaration.md`.
+[5] H. Lakkaraju, J. Kleinberg, J. Leskovec, J. Ludwig, and S. Mullainathan, "The selective labels problem: Evaluating algorithmic predictions in the presence of unobservable outcomes," in *Proc. 23rd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining*, 2017, pp. 221–230.
+
+[6] A. Swaminathan and T. Joachims, "The self-normalized estimator for counterfactual learning," in *Advances in Neural Information Processing Systems*, vol. 28, 2015, pp. 3231–3239.
+
+[7] M. Dudík, J. Langford, and L. Li, "Doubly robust policy evaluation and learning," in *Proc. 28th Int. Conf. Machine Learning*, 2011, pp. 1097–1104.
+
+[8] D. N. Politis and J. P. Romano, "The stationary bootstrap," *Journal of the American Statistical Association*, vol. 89, no. 428, pp. 1303–1313, 1994.
+
+[9] S. Kaufman, S. Rosset, C. Perlich, and O. Stitelman, "Leakage in data mining: Formulation, detection, and avoidance," *ACM Transactions on Knowledge Discovery from Data*, vol. 6, no. 4, pp. 1–21, 2012.
+
+[10] C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, "On calibration of modern neural networks," in *Proc. 34th Int. Conf. Machine Learning*, 2017, pp. 1321–1330.
+
+[11] A. J. Vickers and E. B. Elkin, "Decision curve analysis: A novel method for evaluating prediction models," *Medical Decision Making*, vol. 26, no. 6, pp. 565–574, 2006.
+
+[12] D. Sculley, G. Holt, D. Golovin, E. Davydov, T. Phillips, D. Ebner, V. Chaudhary, M. Young, J.-F. Crespo, and D. Dennison, "Hidden technical debt in machine learning systems," in *Advances in Neural Information Processing Systems*, vol. 28, 2015, pp. 2503–2511.
+
+[13] Bangko Sentral ng Pilipinas, *Circular No. 1170: Guidelines on the Adoption of eKYC in the Philippine Financial System*, Manila, Philippines, 2023.
+
+[14] Bangko Sentral ng Pilipinas, *Circular No. 1213: Amendments to Regulations on Information Technology Risk Management to Implement Section 6 of the Anti-Financial Account Scamming Act (AFASA)*, Manila, Philippines, 2025.
+
+[15] Republic of the Philippines, *Republic Act No. 12010: Anti-Financial Account Scamming Act*, Manila, Philippines, 2024.
+
+[16] F. Pedregosa et al., "Scikit-learn: Machine learning in Python," *Journal of Machine Learning Research*, vol. 12, pp. 2825–2830, 2011.
+
+[17] G. Ke et al., "LightGBM: A highly efficient gradient boosting decision tree," in *Advances in Neural Information Processing Systems*, vol. 30, 2017, pp. 3146–3154.
+
+[18] B. Efron and R. J. Tibshirani, *An Introduction to the Bootstrap*. New York, NY, USA: Chapman & Hall, 1993.
+
+---
+
+## Appendix A — Claim Ledger
+
+| Claim | Label | Evidence | What would change it |
+|---|---|---|---|
+| Unconstrained fair advantage 22.29% | Observed | `reports/ablation.json`; CI [19.71%, 24.95%] | Different validation window, cost matrix, or fair-baseline family |
+| 57.91% vs 0.5 cut-off | Observed, inflated | `reports/decision_backtest.md` | Do not lead with it; it measures threshold placement |
+| G1a 16.55% at 2% capacity | Observed, exploratory | `reports/v3/intermediate/g1a_capacity.json`; CI [14.09%, 19.10%] | Fresh test window; different capacity rule |
+| G1a label-permutation null | Observed, post-hoc | `reports/v3/intermediate/g1a_null.json`; null mean 4.35%, 95% [3.32%, 5.50%], max 6.84%; p = 0.002 | G1b not tested; selective labels not modeled |
+| G1b 17.67% at 2% capacity, 2-month delay | Observed, exploratory | `reports/v3/intermediate/g1b_delay.json`; CI [15.10%, 20.14%] | Like-for-like delay split; fresh window |
+| G2 row adequate within month | Inferred | `reports/v3/intermediate/g2_temporal.json`; p_min 0.19 | Day-level or multi-month dependence test |
+| G2 between-month dependence | Not identified | Two months; month-cluster diagnostic | More time clusters |
+| G3 fixed policy wins 100% of cost cells | Observed | `reports/v3/intermediate/g3_cost_frontier.json` | Different cost grid or baseline family |
+| G3 worst capacity-matched regret 22.51% | Observed | Same | Different grid or oracle definition |
+| G3 rule class robust | Inferred | Part B 100% win rate; policy is the oracle | Different baseline family |
+| Fixed deployment is cost-robust | Not claimed | Worst regret 22.51% | A cost-robust redesign |
+| Production readiness | Not claimed | No deployment or monitoring record | A production study |
+| External validity | Not claimed | One synthetic benchmark | A second dataset and site |
+
+---
+
+## Appendix B — Reproducibility
+
+**Code and data.** Python 3.11; fixed seed 42; BAF `Base.csv` under
+`data/original/`; frozen cost matrix `configs/costs.yaml`; chronological splits
+in `src/data/`. The BAF dataset is not redistributed.
+
+**Commands.**
+
+```bash
+python -m src.pipeline
+python -m src.v3.g1_capacity --run
+python -m src.v3.g1a_null              # post-hoc label-permutation null
+python -m src.v3.g1b_delay --run
+python -m src.v3.g2_temporal --run
+python -m src.v3.g3_cost_frontier --run
+pytest -q
+python scripts/check_paper_claims.py
+python scripts/make_paper_figures.py
+```
+
+**Artifacts.** G1a `reports/v3/intermediate/g1a_capacity.json`; G1b
+`reports/v3/intermediate/g1b_delay.json`; G2
+`reports/v3/intermediate/g2_temporal.json`; G3
+`reports/v3/intermediate/g3_cost_frontier.json`; pre-registrations in
+`docs/specialization/`; research ledger `docs/research_ledger.md`.
+
+**Not reproducible from this repository alone.** The exact commercial cost
+matrix of a real institution; proprietary application data; a production
+review queue; a like-for-like delay split for G1b.
+
+---
+
+## Appendix C — R1–R7 Checklist
+
+| Gate | Check | G1a evidence | G1b evidence |
+|---|---|---|---|
+| R1 Construct | Decision unit is an application, not a transaction | Yes | Yes |
+| R2 Labels | Delay and censoring counted; selection not modeled | 9.68% censored | 20.50% censored |
+| R3 Time | Chronological split; preprocessing within train | Yes | Yes |
+| R4 Probability | ECE gate passed | 0.0033 | 0.0035 |
+| R5 Decision | Actions, costs, capacity explicit | Yes | Yes |
+| R6 Stress | Capacity, delay, dependence, cost | G1a, G2, G3 | G1b |
+| R7 Evidence | Fair baseline, interval, claim ledger, reproduction | Yes | Yes |
+
+The checklist is not a score. A single failed gate blocks the claim. The
+project's history shows why: V1 passed several gates and still failed R7.

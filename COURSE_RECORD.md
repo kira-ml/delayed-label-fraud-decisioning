@@ -333,9 +333,9 @@ is regenerated from the same numbers.
 | [`documentation/data_dictionary.md`](documentation/data_dictionary.md) | Every feature: name, type, unit, description, allowed values |
 | [`documentation/technical_documentation.md`](documentation/technical_documentation.md) | Install, run, input format, limitations, troubleshooting |
 | [`documentation/app_guide.md`](documentation/app_guide.md) | Streamlit usage, examples, expected outputs |
-| [`documentation/contribution_record.md`](documentation/contribution_record.md) | Member names, tasks, actual contributions |
-| [`documentation/ownership_declaration.md`](documentation/ownership_declaration.md) | Signed ownership and authorship declaration |
-| [`paper/paper_imrad.md`](paper/paper_imrad.md) | IMRaD draft (DOCX + PDF versions in `paper/`) |
+| Course-only contribution record (not present in the flagship repository) | Member names, tasks, actual contributions |
+| Course-only ownership declaration (not present in the flagship repository) | Signed ownership and authorship declaration |
+| [`paper/course/paper_imrad.md`](paper/course/paper_imrad.md) | Course IMRaD draft (preserved historical version) |
 
 ### Foundation (source of truth)
 

@@ -1,5 +1,10 @@
 # IEEE Paper Blueprint: Delayed-Label Fraud Decisioning
 
+> **Historical course blueprint.** The course drafts moved to
+> [`../../paper/course/`](../../paper/course/); the flagship paper is
+> [`../../paper/paper_imrad.md`](../../paper/paper_imrad.md). The paths below
+> are preserved as historical course-handoff notes.
+
 Maps the project to the IEEE term-paper format used in the course sample.
 Every paper section points to the project doc that feeds it.
 

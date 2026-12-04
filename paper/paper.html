@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision Reliability for Financial ML</title>
+<style>
+:root {
+  --ink: #1b2430;
+  --muted: #5b6570;
+  --rule: #d6dbd0;
+  --paper: #fbfbf8;
+  --accent: #1f55d6;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  line-height: 1.65;
+}
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 48px 28px 80px;
+}
+h1, h2, h3, h4 {
+  font-family: "Segoe UI", Arial, sans-serif;
+  line-height: 1.22;
+  color: var(--ink);
+  margin-top: 2.1em;
+}
+h1 { font-size: 2.1rem; margin-top: 0; }
+h2 { font-size: 1.55rem; border-top: 1px solid var(--rule); padding-top: 1.2em; }
+h3 { font-size: 1.18rem; }
+p { margin: 0.8em 0; }
+a { color: var(--accent); }
+code {
+  font-family: Consolas, "SFMono-Regular", monospace;
+  font-size: 0.88em;
+  background: #eef0ea;
+  padding: 0.12em 0.28em;
+  border-radius: 3px;
+}
+pre {
+  background: #eef0ea;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border-left: 3px solid var(--accent);
+}
+pre code { background: none; padding: 0; }
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.1em 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 0.9rem;
+}
+th, td {
+  border-bottom: 1px solid var(--rule);
+  padding: 7px 9px;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: #eef0ea; font-weight: 600; }
+img { max-width: 100%; height: auto; display: block; margin: 1.2em auto; }
+blockquote {
+  margin: 1.2em 0;
+  padding: 0.7em 1em;
+  border-left: 3px solid var(--accent);
+  background: #eef0ea;
+  color: var(--muted);
+}
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.4em 0; }
+li { margin: 0.3em 0; }
+@media print {
+  body { background: white; font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  h2 { page-break-after: avoid; }
+  table, img { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Decision Reliability for Financial Machine Learning (Financial ML): Capacity, Delay, Dependence, and Cost-Misspecification Audits of an Account-Opening Fraud Policy</h1>
+<p><strong>Ken Ira Lacson Talingting</strong><br />
+College of Computing and Information Technologies<br />
+National University Philippines<br />
+Manila, Philippines</p>
+<p><strong>Flagship research project — Decision Reliability for Financial Machine Learning (Financial ML)</strong><br />
+Version 3.0.0 — 2026-12-05</p>
+<hr />
+<h2>Abstract</h2>
+<p>Financial machine-learning systems make decisions before their labels arrive.
+They operate under asymmetric costs, finite review capacity, censored and
+selective observation, distribution drift, and uncertain cost parameters. A
+model can pass calibration and still support a decision claim that should not be
+believed. This paper presents a <strong>decision-reliability audit</strong> of a
+cost-sensitive account-opening fraud policy on the Bank Account Fraud (BAF)
+dataset. The audit has seven gates: construct, labels, time, probability,
+decision, stress, and evidence.</p>
+<p>The project's own correction motivates the framework. The original V1 headline
+of <strong>57.91%</strong> lower cost than a 0.5 cut-off falls to <strong>22.29%</strong> (95% CI
+[19.71%, 24.95%]) against the best fair cost-optimal baseline. Most of the
+original gap was threshold placement, not modeling. We then run three
+pre-registered stress audits. At <strong>2% review capacity</strong>, the policy beats a
+capacity-aware fair baseline by <strong>16.55%</strong> (95% CI [14.09%, 19.10%]). On a
+<strong>2-month delay</strong> split, it beats the analogous comparator by <strong>17.67%</strong>
+[15.10%, 20.14%]. Both results are <strong>exploratory re-analyses</strong> because the test
+windows were already used, and both are <strong>tail-driven</strong>: the top 1% of
+applications account for 99.0% and 97.2% of the positive cost difference. A
+temporal-dependence audit finds the row interval adequate <strong>within month</strong>
+(permutation p = 0.19; widest block CI [14.13%, 19.03%]), but between-month
+dependence is <strong>not identified</strong> from two months. A 125-cell
+cost-misspecification grid finds the fixed policy beats the baseline in every
+cell, but its worst <strong>capacity-matched</strong> regret is <strong>22.51%</strong>, so the fixed
+deployment is cost-sensitive; the re-optimized rule class wins every cell.</p>
+<p>The contribution is not a new classifier and not a production fraud system. It
+is a reusable reliability audit, an honest claim ledger, and a reproducible
+case study showing how a headline can survive operational stress tests and
+still fail an evidence audit.</p>
+<p><strong>Index Terms</strong> — decision reliability, cost-sensitive learning, fraud
+detection, account opening, delayed labels, selective labels, calibration,
+temporal validation, block bootstrap, model risk.</p>
+<hr />
+<h2>1. Introduction</h2>
+<p>A fraud decision is made before the outcome is known. An application must be
+approved, reviewed, or rejected in an operational window measured in seconds or
+minutes; the fraud label may not arrive for weeks. The label can be censored
+when the observation window closes, and it can be selective when only reviewed
+cases are investigated. The costs of the two error types are asymmetric, the
+review queue is finite, and the cost matrix itself is an assumption. Under these
+conditions, the central question is not &quot;how accurate is the classifier?&quot; but
+&quot;when should anyone believe the decision claim?&quot;</p>
+<p>This paper treats that question as a measurement problem. A decision claim is
+<strong>decision-reliable</strong> when it survives an adversarial audit of the decision
+construct, the labels, the time order, the probability, the cost model, the
+operating stress, and the evidence. The audit is claim-relative: the same policy
+can be reliable for &quot;lower cost than approve-all&quot; and unreliable for &quot;lower cost
+than the best cost-optimal rule.&quot;</p>
+<p>The motivating example is the project's own correction. V1 reported a <strong>57.91%</strong>
+cost reduction against a 0.5 cut-off. At a 1.1% base rate, a 0.5 cut-off is
+almost approve-all, so the comparison measured threshold placement rather than
+policy value. Against the best fair cost-optimal baseline, the advantage is
+<strong>22.29%</strong> [19.71%, 24.95%]. The correction is not a failure to hide; it is the
+strongest evidence for the framework. A result can pass operational stress tests
+and still fail an evidence audit. <strong>Robustness is not reliability.</strong></p>
+<p>A second construct error reinforces the point. BAF is one million online
+<strong>bank-account applications</strong>, not transaction authorization data. The original
+narrative described rows as transactions and used <code>proposed_credit_limit</code> as a
+transaction-amount proxy. The numerical result remains a valid account-opening
+study, but the framing was wrong. Construct validity is the first gate for a
+reason.</p>
+<h3>A. Contributions</h3>
+<p>This paper makes five contributions.</p>
+<ol>
+<li><strong>A seven-gate reliability audit.</strong> R1–R7 formalize construct, label, time,
+probability, decision, stress, and evidence validity as a conjunctive
+checklist with explicit failure modes.</li>
+<li><strong>A fair-baseline correction.</strong> The unconstrained policy advantage is
+restated from the inflated 57.91% to 22.29% against the strongest fair
+baseline, with a sequential decomposition of the gain.</li>
+<li><strong>Capacity and delay stress audits.</strong> G1a and G1b compare the policy against
+a capacity-aware fair baseline at 2% review capacity, on the 1-month and
+2-month splits. Both meet the pre-registered survival rule, but both are
+exploratory and tail-driven.</li>
+<li><strong>A temporal-dependence audit.</strong> G2 uses a circular block bootstrap and a
+within-month permutation null. The row interval is adequate within month;
+between-month dependence is not identified from two months.</li>
+<li><strong>A cost-misspecification frontier.</strong> G3 evaluates 125 fixed-rule cost cells
+and 27 re-optimized cells against a capacity-matched oracle. The fixed
+policy beats the baseline everywhere but is cost-sensitive; the re-optimized
+rule class is robust.</li>
+</ol>
+<h3>B. Findings in brief</h3>
+<p>The unconstrained fair-baseline advantage is 22.29%. At 2% capacity it is
+16.55%; on the 2-month split it is 17.67%. G2 finds no material within-month
+dependence in the G1a interval, but cannot identify between-month dependence.
+G3 finds a 100% win rate against the baseline in both grids, but a worst
+capacity-matched regret of 22.51%, so the fixed deployment is conditional while
+the rule class is robust. The results are concentrated in a small share of
+high-cost applications; they are not broad-based average-case improvements.</p>
+<h3>C. Scope</h3>
+<p>The paper is a research and measurement study. It is not a production fraud
+system, not a claim about any bank or proprietary dataset, and not an
+independent out-of-sample confirmation. All stress results are exploratory
+re-analyses on used test windows. The cost matrix is an assumption. The paper
+does not claim causal effects, external validity, or regulatory certification.</p>
+<hr />
+<h2>2. Related Work</h2>
+<h3>A. Cost-Sensitive Learning and Decision Curves</h3>
+<p>Cost-sensitive learning reframes classification around the asymmetric cost of
+errors rather than the symmetric error rate [1]. Elkan formalized the
+Bayes-optimal decision rule under an arbitrary cost matrix: the optimal
+threshold on the posterior probability is a function of the cost ratio, not a
+fixed value such as 0.5 [1]. Decision-curve analysis makes the same point in a
+clinical setting, evaluating a prediction model over a range of threshold
+preferences rather than at a single operating point [11]. In fraud, approving a
+fraudulent application exposes the institution to the fraud loss, while
+rejecting a legitimate one creates friction and lost business. A classifier
+optimized for accuracy or F1 treats these errors as symmetric and selects the
+wrong operating point. This is the foundation of the decision-centric framing:
+the classifier is an input; the policy is the object of study.</p>
+<h3>B. Delayed, Censored, and Selective Labels</h3>
+<p>Chapelle modeled delayed feedback in display advertising as a survival problem,
+estimating conversion rates under an unknown delay distribution rather than
+assuming the label is either present or absent [2]. Fraud shares the structural
+property that a decision must be made before the outcome is known, but the
+label is often censored rather than merely delayed: when the observation window
+closes before a chargeback or investigation resolves, the outcome is missing,
+not negative [3]. Treating censored labels as negatives biases the classifier
+toward under-detection and inflates apparent precision.</p>
+<p>A second problem is selective observation. When the incumbent policy chooses
+which cases to review, the labeled set is a biased sample of the population.
+Lakkaraju et al. formalized the selective-labels problem and showed that
+evaluating a policy on the observed subset can reverse its apparent ranking
+[5]. Off-policy evaluation provides estimators for the counterfactual
+performance of a policy using logged decisions and propensities [6], [7]. The
+present paper does not implement a selective-label estimator; it audits the
+consequences of ignoring selection as a limitation and identifies the
+selective-label extension as the next experiment. This is deliberate: the paper
+reports what the data identify, not what a more elaborate estimator would
+assume.</p>
+<h3>C. Calibration</h3>
+<p>Dal Pozzolo et al. showed that probability calibration degrades under severe
+class imbalance and that uncalibrated scores undermine downstream
+cost-sensitive thresholds [4]. The expected cost of each action is linear in the
+predicted probability, so an uncalibrated score produces wrong expected costs
+and therefore wrong decisions. Modern calibration work shows that even
+high-capacity classifiers can be badly calibrated despite good discrimination
+[10]. This paper treats calibration as a gate rather than a diagnostic: ECE
+must be below 0.05 on the validation window, or a documented calibration step
+must bring it below. A classifier that fails the gate is rejected as a policy
+input regardless of its ranking performance.</p>
+<h3>D. Fraud Benchmarks and Temporal Evaluation</h3>
+<p>The Bank Account Fraud dataset was introduced as a realistic, temporal,
+imbalanced benchmark for machine-learning evaluation [3]. It includes a month
+index that supports chronological splitting, a mixed-type feature set that
+reflects account-application data, and documented biases that make it suitable
+for stress-testing evaluation protocols rather than only ranking models. We use
+BAF because its month-level granularity supports a defensible delay simulation,
+its approximately 1.1% fraud rate forces the cost asymmetry to matter, and its
+public availability makes the results reproducible.</p>
+<p>Leakage is a first-order threat in temporal and behavioral data. Kaufman et al.
+formalized leakage as the introduction of information about the target that
+would not be available at prediction time, and showed how preprocessing,
+entity overlap, and target construction can produce optimistic estimates [9].
+The present protocol uses chronological splits, fits preprocessing within each
+training window, excludes post-decision fields, and records the construct
+correction that BAF is account-opening rather than transaction data.</p>
+<h3>E. Model Risk, Audit, and Technical Debt</h3>
+<p>Sculley et al. describe machine-learning systems as accumulating hidden
+technical debt at the boundaries between data, models, and configuration [12].
+The reliability audit in this paper is a response to that boundary problem: it
+treats the cost matrix, the baseline, the label process, and the evaluation
+window as part of the claim, not as external details. In the Philippine
+context, BSP Circular 1170 governs eKYC and digital identity proofing [13], BSP
+Circular 1213 requires calibration, stress testing, independent review, and
+audit for fraud management systems [14], and RA 12010 ties inadequate controls
+to restitution [15]. These instruments create a demand for evaluation methods
+without prescribing one. The audit protocol is a candidate measurement layer,
+not a compliance certification.</p>
+<h3>F. The Gap</h3>
+<p>Existing work tends to evaluate either classifiers or policies, but rarely the
+<strong>evidence</strong> for a policy claim under a joint set of operational stresses.
+Studies on imbalanced fraud data often optimize ranking metrics without
+connecting them to operational cost. Studies on cost-sensitive learning often
+assume the label is available at decision time. Studies on delayed feedback
+often focus on advertising, where the delay distribution is better understood.
+Studies on selective labels and off-policy evaluation provide the right
+statistical tools, but are rarely combined with fair baselines, capacity
+constraints, dependence-aware intervals, and a written claim ledger on a public
+fraud benchmark.</p>
+<p>This paper bridges those threads by treating the decision claim as the object
+of study. It contributes a reusable audit protocol, a fair-baseline correction,
+three pre-registered stress audits, and a reproducibility package. It does not
+claim a novel classifier; expected-cost minimization is standard. The
+contribution is the discipline that surrounds it.</p>
+<hr />
+<h2>3. The Reliability Framework</h2>
+<h3>A. Definition</h3>
+<p>A decision policy is <strong>decision-reliable</strong> for a stated claim when its measured
+advantage survives an adversarial audit of seven gates:</p>
+<ol>
+<li><strong>R1 Construct.</strong> The decision unit, action set, and population match the
+data-generating process.</li>
+<li><strong>R2 Labels.</strong> Delay, censoring, selection, and noise are represented or
+bounded.</li>
+<li><strong>R3 Time.</strong> Features are point-in-time and the split is chronological.</li>
+<li><strong>R4 Probability.</strong> The score means what the expected-cost rule assumes.</li>
+<li><strong>R5 Decision.</strong> Costs, actions, and capacity are explicit and stress-tested.</li>
+<li><strong>R6 Stress.</strong> The advantage survives capacity, delay, drift, retraining,
+and subgroup variation.</li>
+<li><strong>R7 Evidence.</strong> The baseline is the strongest fair one, the uncertainty is
+appropriate, and the claim is reproducible.</li>
+</ol>
+<p>The gates are sequential in presentation but <strong>conjunctive in verdict</strong>. A
+failure at any gate blocks the claim. R7 can invalidate a result that passed
+R1–R6; that is exactly what happened in this project.</p>
+<h3>B. Three Layers</h3>
+<table>
+<thead>
+<tr>
+  <th>Layer</th>
+  <th>Question</th>
+  <th>Typical failure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Prediction reliability</td>
+  <td>Is <code>p</code> calibrated and discriminative?</td>
+  <td>Good AUC, wrong probabilities</td>
+</tr>
+<tr>
+  <td>Decision reliability</td>
+  <td>Does the policy minimize cost under the operating constraints?</td>
+  <td>Right probabilities, wrong action set or cost model</td>
+</tr>
+<tr>
+  <td>Evidence reliability</td>
+  <td>Would the measured advantage survive a fair comparison and a re-run?</td>
+  <td>Right policy, weak baseline, optimistic interval</td>
+</tr>
+</tbody>
+</table>
+<p>The course-era project spent most of its effort on the first two layers. The
+flagship continuation makes the third the primary object.</p>
+<h3>C. What Reliability Is Not</h3>
+<p>Reliability is not accuracy, AUC, F1, or calibration alone. It is not &quot;the model
+generalizes&quot; in the abstract. It is not a compliance certification or a
+production-readiness claim. It is not a guarantee that the policy is optimal. It
+is a judgment that the evidence for the policy is adequate for the stated
+decision, and it is always relative to a claim.</p>
+<hr />
+<h2>4. Data and Decision Problem</h2>
+<h3>A. Dataset and Construct Correction</h3>
+<p>BAF contains 1,000,000 online bank-account applications, 32 raw features, and
+approximately 1.1% fraud. The dataset is built around identity-theft and
+fictional-identity fraud. It is <strong>account-opening</strong> data, not transaction
+authorization data. The row identifier is <code>transaction_id</code> in the code, but the
+decision unit in this paper is an application. <code>proposed_credit_limit</code> is used
+as an amount proxy; it is not a transaction amount. The construct correction is
+recorded in <code>ARCHIVE.md</code> and applies to every result in this paper.</p>
+<p>Twenty-eight features are used after excluding the row identifier, target,
+split fields, amount fields, and post-decision fields. The categorical features
+are <code>payment_type</code>, <code>employment_status</code>, <code>housing_status</code>, <code>source</code>, and
+<code>device_os</code>. The dataset is public and is not redistributed with this
+repository.</p>
+<h3>B. Delay, Censoring, and Splits</h3>
+<p>The primary regime uses a one-month delay. <code>decision_time = month</code> and
+<code>label_time = month + 1</code>; a label is observed if <code>label_time &lt;= 7</code>. The
+chronological split is:</p>
+<table>
+<thead>
+<tr>
+  <th>Split</th>
+  <th>Months</th>
+  <th style="text-align:right">Rows</th>
+  <th style="text-align:right">Fraud rate</th>
+  <th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Train</td>
+  <td>0–2</td>
+  <td style="text-align:right">397,039</td>
+  <td style="text-align:right">0.9813%</td>
+  <td>Fit classifier and preprocessing</td>
+</tr>
+<tr>
+  <td>Validation</td>
+  <td>3–4</td>
+  <td style="text-align:right">278,627</td>
+  <td style="text-align:right">1.0207%</td>
+  <td>Calibration gate and tuning</td>
+</tr>
+<tr>
+  <td>Test</td>
+  <td>5–6</td>
+  <td style="text-align:right">227,491</td>
+  <td style="text-align:right">1.2576%</td>
+  <td>Policy evaluation</td>
+</tr>
+<tr>
+  <td>Censored</td>
+  <td>7</td>
+  <td style="text-align:right">96,843</td>
+  <td style="text-align:right">—</td>
+  <td>Excluded and counted</td>
+</tr>
+</tbody>
+</table>
+<p>The censored month is 9.68% of the dataset. Censored labels are never treated
+as negatives. The two-month delay regime uses <code>label_time = month + 2</code>, which
+observes months 0–5 and censors months 6–7. Its split is train 0–1 (260,060
+rows), validation 2–3 (287,915), test 4–5 (247,014), censored 6–7 (205,011,
+20.50%). The two-month split is a re-development check, not a like-for-like
+delay comparison: the training window is smaller and the classifier is
+retrained.</p>
+<h3>C. Cost Matrix</h3>
+<p>The policy uses a frozen cost matrix:</p>
+<table>
+<thead>
+<tr>
+  <th>Parameter</th>
+  <th style="text-align:right">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>False-positive cost</td>
+  <td style="text-align:right">0.1</td>
+</tr>
+<tr>
+  <td>Review cost</td>
+  <td style="text-align:right">0.02</td>
+</tr>
+<tr>
+  <td>Residual fraud loss after review</td>
+  <td style="text-align:right">0.3</td>
+</tr>
+<tr>
+  <td>Amount-scaled fraud-loss rate</td>
+  <td style="text-align:right">0.0019187869</td>
+</tr>
+<tr>
+  <td>Mean amount proxy on train</td>
+  <td style="text-align:right">521.1626</td>
+</tr>
+</tbody>
+</table>
+<p>The fraud-loss rate is the inverse of the mean amount proxy on the training
+window. It is a modeling assumption, not a measured operational cost. The cost
+matrix is stress-tested in the original 2× one-at-a-time sweep and in the G3
+joint frontier.</p>
+<h3>D. Decision Policy</h3>
+<p>Given a calibrated probability <code>p</code> and an amount <code>a</code>, the policy computes:</p>
+<pre><code class="language-text">E[cost(approve)] = p * a * fraud_loss_rate
+E[cost(review)]  = review_cost + p * residual_fraud_loss
+E[cost(block)]   = (1 - p) * false_positive_cost
+action           = argmin over {approve, review, block}
+</code></pre>
+<p>The argmin rule is the source of truth. Derived thresholds are a diagnostic
+view only. The classifier is a logistic regression selected under a
+pre-registered noise-band guard. LightGBM had a slightly lower cross-validated
+realized cost, but the gap was 1.07% relative, below the 5% threshold; the tie
+was broken by simplicity. The selected classifier is
+<code>LogisticRegression(C=10.0, max_iter=1000)</code>. Validation ECE is 0.0033. The
+classifiers are implemented with scikit-learn [16]; LightGBM uses its own
+implementation [17].</p>
+<h3>E. Baselines</h3>
+<p>The paper uses three comparators:</p>
+<ol>
+<li><strong>Frozen V2.1 fair baseline.</strong> A two-threshold rule tuned on validation
+without capacity; thresholds are then frozen and applied to test. This is
+the fair comparator for the unconstrained result.</li>
+<li><strong>Capacity-aware fair baseline.</strong> A two-threshold rule tuned on validation
+under the same capacity fraction, with the highest-risk rows reviewed first
+and overflow approved. This is the primary G1a/G1b comparator.</li>
+<li><strong>LGBM + 0.5.</strong> The naive operating point from V1; it is reported for
+continuity and reproduction, not as a fair comparator.</li>
+</ol>
+<p>The baseline family is deliberately simple. The paper asks whether the policy
+beats the best simple rule a competent team could deploy, not whether it beats
+the weakest threshold.</p>
+<hr />
+<h2>5. Methods</h2>
+<h3>A. Fair-Baseline Correction</h3>
+<p>The V2.1 ablation tunes a cost-optimal single threshold and a cost-optimal
+two-threshold rule on the validation window using realized cost, then applies
+the thresholds unchanged to test. The two-threshold rule is:</p>
+<pre><code class="language-text">approve if p &lt; t_lo
+review  if t_lo &lt;= p &lt; t_hi
+block   if p &gt;= t_hi
+</code></pre>
+<p>The fair thresholds are <code>t_lo = 0.0239250180</code>, <code>t_hi = 0.2757056296</code>. On test,
+the rule costs 0.009640 per application; the deployed policy costs 0.007491.
+The relative advantage is 22.29% [19.71%, 24.95%], computed with a paired
+bootstrap over 2,000 test-row resamples (seed 42) [18]. The 57.91% figure
+against a 0.5 cut-off is retained only as a disclosed inflated comparison.</p>
+<p>The gain decomposes sequentially, not additively:</p>
+<table>
+<thead>
+<tr>
+  <th>Step</th>
+  <th style="text-align:right">Cost per application</th>
+  <th style="text-align:right">Reduction vs previous step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Approve-all</td>
+  <td style="text-align:right">0.018928</td>
+  <td style="text-align:right">—</td>
+</tr>
+<tr>
+  <td>+ cost-optimal single threshold</td>
+  <td style="text-align:right">0.012512</td>
+  <td style="text-align:right">33.89%</td>
+</tr>
+<tr>
+  <td>+ review action (two thresholds)</td>
+  <td style="text-align:right">0.009640</td>
+  <td style="text-align:right">22.96%</td>
+</tr>
+<tr>
+  <td>+ amount-conditioned loss (deployed)</td>
+  <td style="text-align:right">0.007491</td>
+  <td style="text-align:right">22.29%</td>
+</tr>
+</tbody>
+</table>
+<p>The final reduction is the product of the steps, not their sum. Most of the
+original 57.91% gap was threshold placement, not modeling.</p>
+<h3>B. G1a: Capacity Audit</h3>
+<p>The policy's unconstrained review band includes 21,371 of 227,491 test rows
+(9.39%). A real review team cannot review 9.4% of applications at that scale.
+G1a caps the review queue at <code>K = ceil(0.02 × 227,491) = 4,550</code>.</p>
+<p>The policy and the baseline use different capacity-allocation rules because
+they are different decision rules:</p>
+<ul>
+<li><strong>Policy.</strong> Rank the argmin review band by
+<code>min(c_approve, c_block) - c_review</code> descending; keep the top K; overflow to
+the cheaper non-review action.</li>
+<li><strong>Two-threshold baseline.</strong> Rank the threshold review band by <code>p</code> descending;
+keep the top K; overflow is approved. Rows below <code>t_lo</code> are approved; rows at
+or above <code>t_hi</code> are blocked. This preserves the threshold structure.</li>
+</ul>
+<p>The capacity-aware baseline is tuned on validation under
+<code>K_val = ceil(0.02 × 278,627) = 5,573</code>, using 100 quantile-spaced cut points.
+The selected thresholds are frozen and applied to test under <code>K = 4,550</code>.
+Comparator B is the frozen V2.1 fair baseline with the same capacity override.</p>
+<p>The audit reports a paired row bootstrap (2,000 iterations, seed 42), a
+month-stratified bootstrap as a dependence diagnostic, action distributions,
+review utilization, and a top-1% concentration diagnostic. A 200-point grid
+sensitivity checks whether the result is a coarse-grid artifact.</p>
+<h3>C. G1b: Delay Audit</h3>
+<p>G1b repeats the capacity audit on the two-month split. The H2 pipeline selected
+LogisticRegression with a top gap of 2.97% relative to LightGBM, below the 5%
+noise band. The selected config is reused, not re-opened. The test capacity is
+<code>K = ceil(0.02 × 247,014) = 4,941</code>; the validation capacity for tuning is
+<code>K_val = ceil(0.02 × 287,915) = 5,759</code>.</p>
+<p>Comparator A is the capacity-aware two-threshold baseline tuned on validation
+under the same capacity fraction. Comparator B is the H2 unconstrained fair
+two-threshold baseline, capacity-capped at test. The H2 reproduction is checked
+before the fair comparison: policy cost 0.007289, strongest baseline 0.017386,
+advantage 58.08%, ECE 0.003476, Brier 0.008426, and all split counts must match.
+The result is a re-development check, not a like-for-like delay comparison.</p>
+<h3>D. G2: Temporal-Dependence Audit</h3>
+<p>The paired row bootstrap assumes exchangeable rows. G2 audits that assumption
+using the G1a per-row cost difference <code>d_i = c_A(i) - c_policy(i)</code>.</p>
+<p>The primary estimator is a circular moving block bootstrap within each month
+[8]. For each block length <code>L ∈ {250, 500, 1000, 2275, 5000}</code>, blocks of consecutive
+rows are resampled with replacement within each month, concatenated, and
+truncated to the original month length. The relative advantage is recomputed on
+2,000 resamples (seed 42). The widest interval across the pre-registered grid
+is reported as a <strong>robustness bound</strong>, not a nominal 95% confidence interval,
+because the block length is not identified from two months without day-level
+timestamps.</p>
+<p>A within-month permutation null tests whether the observed order has more
+block-level variance than random order. For each <code>L</code>, the block-variance
+statistic is computed on the observed order and on 1,000 within-month
+permutations (seed 42); the p-value is the fraction of permuted statistics at
+least as large as the observed. A month-cluster diagnostic resamples the two
+months with replacement; with two clusters it is reported as a diagnostic, not
+a reliable interval.</p>
+<h3>E. G3: Cost-Misspecification Frontier</h3>
+<p>G3 asks whether the policy remains the best rule when the cost matrix is wrong.
+Part A is the primary fixed-rule analysis. The policy and the frozen fair
+baseline actions are held at the assumed costs and rescored under a 5×5×5 grid:</p>
+<table>
+<thead>
+<tr>
+  <th>Parameter</th>
+  <th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>False-positive cost</td>
+  <td>0.05, 0.075, 0.1, 0.15, 0.2</td>
+</tr>
+<tr>
+  <td>Review cost</td>
+  <td>0.01, 0.015, 0.02, 0.03, 0.04</td>
+</tr>
+<tr>
+  <td>Residual fraud loss</td>
+  <td>0.15, 0.225, 0.3, 0.45, 0.6</td>
+</tr>
+</tbody>
+</table>
+<p>The oracle is <strong>capacity-matched</strong>: the argmin rule under the cell's costs,
+followed by the same <code>K = 4,550</code> savings-capacity rule. This isolates cost
+misspecification from the capacity gap. The earlier unconstrained oracle was
+discarded in Amendment A2 because it conflated the 2% capacity gap (center:
+policy 0.009923 versus unconstrained oracle 0.007491) with cost misspecification.</p>
+<p>Part B is a secondary 3×3×3 re-optimized analysis. The policy is recomputed
+under each cell's costs with the same capacity rule; the capacity-aware
+baseline is re-tuned on validation under the cell's costs. The re-optimized
+policy is the capacity-matched oracle by construction, so its regret is zero;
+the meaningful Part B result is the policy-versus-baseline advantage.</p>
+<p>The grid is an uncertainty set, not a probability distribution over costs. The
+win rate is a descriptive robustness summary, not a posterior probability.</p>
+<h3>F. Pre-Registration and Amendments</h3>
+<p>G1a, G1b, G2, and G3 were pre-registered before execution. G1a and G1b reuse
+used test windows and are labeled <strong>exploratory</strong>. Two amendments are recorded:</p>
+<ul>
+<li><strong>A1 (G1a):</strong> the first design check applied the policy's savings rule to the
+threshold baseline; the baseline degenerated into an argmin policy. A1
+replaced it with the structure-preserving rule (highest <code>p</code>, overflow
+approved). The design check is preserved and is not a result.</li>
+<li><strong>A2 (G3):</strong> the first design check used an unconstrained oracle; its worst
+regret (110.56%) was dominated by the 2% capacity gap. A2 replaced it with the
+capacity-matched oracle. The design check is preserved and is not a result.</li>
+</ul>
+<p>The amendments are construct-validity corrections, not changes to the
+hypotheses, grids, or verdict rules. They are disclosed here because the
+reliability of the evidence includes the history of the evidence.</p>
+<hr />
+<h2>6. Results</h2>
+<h3>A. Fair-Baseline Correction</h3>
+<p>Table 1 restates the unconstrained result. The strongest 0.5 baseline is
+LGBM + 0.5 at 0.017798. The fair two-threshold baseline costs 0.009640, and the
+deployed policy costs 0.007491. The fair advantage is 22.29% [19.71%, 24.95%].
+The 57.91% figure against a 0.5 cut-off is inflated because a 0.5 cut-off is
+almost approve-all at a 1.1% base rate.</p>
+<p><strong>Table 1. Unconstrained cost per application.</strong></p>
+<table>
+<thead>
+<tr>
+  <th>Strategy</th>
+  <th style="text-align:right">Cost per application</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Approve-all</td>
+  <td style="text-align:right">0.018928</td>
+</tr>
+<tr>
+  <td>LGBM + 0.5 (V1 strongest 0.5 baseline)</td>
+  <td style="text-align:right">0.017798</td>
+</tr>
+<tr>
+  <td>Cost-optimal single threshold (validation-tuned)</td>
+  <td style="text-align:right">0.012512</td>
+</tr>
+<tr>
+  <td>Cost-optimal two-threshold (validation-tuned, best fair baseline)</td>
+  <td style="text-align:right">0.009640</td>
+</tr>
+<tr>
+  <td>Deployed policy (amount-conditioned, three actions)</td>
+  <td style="text-align:right"><strong>0.007491</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The classifier comparison is a non-finding. LightGBM, Logistic Regression, and
+Random Forest had cross-validated realized costs of 0.005852 ± 0.000300,
+0.005915 ± 0.000338, and 0.006515 ± 0.000579. The top gap was 1.07% relative,
+below the 5% noise band; Logistic Regression was selected by simplicity. The
+policy result is a policy result, not evidence that the classifier is superior.</p>
+<h3>B. G1a: Capacity</h3>
+<p>Table 2 reports the capacity curve. At 2% capacity, the policy costs 0.009923
+and the capacity-aware fair baseline costs 0.011891. The advantage is <strong>16.55%</strong>
+[14.09%, 19.10%]. The month-stratified CI is [14.12%, 18.95%]. A 200-point grid
+sensitivity gives 16.65% [14.18%, 19.22%], so the result is not a coarse-grid
+artifact.</p>
+<p><strong>Table 2. G1a capacity curve (1-month delay, frozen V1 test window).</strong></p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:right">K</th>
+  <th style="text-align:right">K frac</th>
+  <th style="text-align:right">Policy</th>
+  <th style="text-align:right">A: capacity-aware</th>
+  <th style="text-align:right">A advantage</th>
+  <th>A 95% CI</th>
+  <th style="text-align:right">B: frozen V2.1</th>
+  <th style="text-align:right">B advantage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">2,275</td>
+  <td style="text-align:right">1%</td>
+  <td style="text-align:right">0.010344</td>
+  <td style="text-align:right">0.012133</td>
+  <td style="text-align:right">14.74%</td>
+  <td>[12.23%, 17.21%]</td>
+  <td style="text-align:right">0.014540</td>
+  <td style="text-align:right">28.86%</td>
+</tr>
+<tr>
+  <td style="text-align:right">4,550</td>
+  <td style="text-align:right">2%</td>
+  <td style="text-align:right">0.009923</td>
+  <td style="text-align:right">0.011891</td>
+  <td style="text-align:right"><strong>16.55%</strong></td>
+  <td><strong>[14.09%, 19.10%]</strong></td>
+  <td style="text-align:right">0.012949</td>
+  <td style="text-align:right">23.37%</td>
+</tr>
+<tr>
+  <td style="text-align:right">11,375</td>
+  <td style="text-align:right">5%</td>
+  <td style="text-align:right">0.008346</td>
+  <td style="text-align:right">0.010702</td>
+  <td style="text-align:right">22.02%</td>
+  <td>[19.25%, 24.69%]</td>
+  <td style="text-align:right">0.010500</td>
+  <td style="text-align:right">20.52%</td>
+</tr>
+<tr>
+  <td style="text-align:right">22,750</td>
+  <td style="text-align:right">10%</td>
+  <td style="text-align:right">0.007491</td>
+  <td style="text-align:right">0.009769</td>
+  <td style="text-align:right">23.32%</td>
+  <td>[20.44%, 26.17%]</td>
+  <td style="text-align:right">0.009640</td>
+  <td style="text-align:right">22.29%</td>
+</tr>
+</tbody>
+</table>
+<p>Comparator A is stronger than the frozen V2.1 comparator at 1–2% capacity; at
+5–10% the frozen comparator is at least as strong because its unconstrained
+review band fits inside the capacity and A's 100-point grid is coarser. The
+primary endpoint is 2%, where A is the stronger test. At 10%, the policy's
+review band is 21,371 rows, below K, so capacity no longer binds.</p>
+<p><img src="figures/fig_capacity_delay_advantages.png" alt="Figure 1. Capacity-constrained fair-baseline advantage for G1a and G1b, with 95% row-bootstrap intervals." /></p>
+<p><em>Fig. 1. Capacity-constrained fair-baseline advantage for G1a (1-month delay, V1 test window) and G1b (2-month delay, H2 split). Points are relative advantages; bars are 95% paired-bootstrap intervals. The dotted line is the pre-registered 5% survival rule. Both panels are exploratory re-analyses.</em></p>
+<p>The advantage is <strong>tail-driven</strong>. The top 1% of rows by paired cost difference
+(2,275 rows) account for 99.0% of the positive difference. Those rows are 11.1%
+fraud (overall 1.3%) but are not higher-amount than average (mean 421.81 versus
+483.70). They contain 8.8% of all fraud cases and 0.9% of total amount. Positive
+differences total 654.04, negative differences total -206.33, and the net
+difference is 447.71 over 227,491 applications (0.001968 per application). The
+policy is not uniformly better; the claim is about net cost, concentrated in a
+small share of applications.</p>
+<h3>B.1 Label-Permutation Null (Post-Hoc)</h3>
+<p>To test whether the G1a advantage is an artifact of the alignment between fixed
+actions and observed labels, we shuffle fraud labels within each test month 500
+times (seed 42), holding the policy and baseline actions fixed. The observed
+advantage is 16.55%. The null distribution has mean <strong>4.35%</strong>, 95% interval
+[3.32%, 5.50%], and maximum 6.84%; the observed value is above all 500
+permutations (p = 0.002, the resolution floor). The null is <strong>not centered at
+zero</strong>: the action distributions and cost matrix produce a structural advantage
+under random labels. The relevant signal is the excess over the null, about
+<strong>12.2 percentage points</strong>. This rules out a simple label-alignment artifact for
+G1a; it is not a selective-label correction, and G1b is not tested because its
+per-row artifacts are not saved.</p>
+<h3>C. G1b: Two-Month Delay</h3>
+<p>Table 3 reports the delay curve. At 2% capacity, the policy costs 0.009367 and
+the capacity-aware fair baseline costs 0.011377. The advantage is <strong>17.67%</strong>
+[15.10%, 20.14%]; the month-stratified CI is [15.09%, 20.18%]. The H2
+reproduction checks pass exactly across 19 checks.</p>
+<p><strong>Table 3. G1b two-month delay curve (H2 split).</strong></p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:right">K</th>
+  <th style="text-align:right">K frac</th>
+  <th style="text-align:right">Policy</th>
+  <th style="text-align:right">A: capacity-aware</th>
+  <th style="text-align:right">A advantage</th>
+  <th>A 95% CI</th>
+  <th style="text-align:right">B: H2 fair</th>
+  <th style="text-align:right">B advantage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">2,471</td>
+  <td style="text-align:right">1%</td>
+  <td style="text-align:right">0.009842</td>
+  <td style="text-align:right">0.011728</td>
+  <td style="text-align:right">16.08%</td>
+  <td>[13.56%, 18.62%]</td>
+  <td style="text-align:right">0.014132</td>
+  <td style="text-align:right">30.35%</td>
+</tr>
+<tr>
+  <td style="text-align:right">4,941</td>
+  <td style="text-align:right">2%</td>
+  <td style="text-align:right">0.009367</td>
+  <td style="text-align:right">0.011377</td>
+  <td style="text-align:right"><strong>17.67%</strong></td>
+  <td><strong>[15.10%, 20.14%]</strong></td>
+  <td style="text-align:right">0.012671</td>
+  <td style="text-align:right">26.07%</td>
+</tr>
+<tr>
+  <td style="text-align:right">12,351</td>
+  <td style="text-align:right">5%</td>
+  <td style="text-align:right">0.008054</td>
+  <td style="text-align:right">0.009858</td>
+  <td style="text-align:right">18.30%</td>
+  <td>[15.55%, 20.85%]</td>
+  <td style="text-align:right">0.010277</td>
+  <td style="text-align:right">21.63%</td>
+</tr>
+<tr>
+  <td style="text-align:right">24,702</td>
+  <td style="text-align:right">10%</td>
+  <td style="text-align:right">0.007256</td>
+  <td style="text-align:right">0.009165</td>
+  <td style="text-align:right">20.83%</td>
+  <td>[18.21%, 23.32%]</td>
+  <td style="text-align:right">0.009043</td>
+  <td style="text-align:right">19.76%</td>
+</tr>
+</tbody>
+</table>
+<p>The G1b advantage is also tail-driven: the top 1% (2,471 rows) account for
+97.2% of the positive difference. Those rows are 17.4% fraud (overall 1.2%),
+with mean amount 478.61 versus 493.68; they contain 15.0% of all fraud cases
+and 1.0% of total amount. Positive differences total 843.72, negative
+differences total -347.27, and the net difference is 496.46 over 247,014
+applications (0.002010 per application). The split and classifier differ from
+V1, so this is a re-development check, not a like-for-like delay comparison.</p>
+<h3>D. G2: Temporal Dependence</h3>
+<p>Table 4 reports the block-length sensitivity for the G1a 2% endpoint. The
+published row CI is [14.09%, 19.10%]. The widest block interval is [14.13%,
+19.03%] at <code>L = 5,000</code>; the design effect is 1.009. The within-month permutation
+null does not reject random order: the minimum p-value is 0.1908. The
+lower-bound range across the grid is 0.18pp. The verdict is <strong>row adequate
+within month</strong>.</p>
+<p><strong>Table 4. G2 block-length sensitivity (G1a, 2% capacity).</strong></p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:right">L (rows)</th>
+  <th>95% block CI</th>
+  <th style="text-align:right">Width</th>
+  <th style="text-align:right">Design effect</th>
+  <th style="text-align:right">Permutation p</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">250</td>
+  <td>[14.26%, 19.05%]</td>
+  <td style="text-align:right">4.79%</td>
+  <td style="text-align:right">0.915</td>
+  <td style="text-align:right">0.6953</td>
+</tr>
+<tr>
+  <td style="text-align:right">500</td>
+  <td>[14.12%, 18.84%]</td>
+  <td style="text-align:right">4.72%</td>
+  <td style="text-align:right">0.955</td>
+  <td style="text-align:right">0.1968</td>
+</tr>
+<tr>
+  <td style="text-align:right">1,000</td>
+  <td>[14.23%, 18.92%]</td>
+  <td style="text-align:right">4.69%</td>
+  <td style="text-align:right">0.937</td>
+  <td style="text-align:right">0.4086</td>
+</tr>
+<tr>
+  <td style="text-align:right">2,275</td>
+  <td>[14.30%, 18.88%]</td>
+  <td style="text-align:right">4.59%</td>
+  <td style="text-align:right">0.908</td>
+  <td style="text-align:right">0.6054</td>
+</tr>
+<tr>
+  <td style="text-align:right">5,000</td>
+  <td>[14.13%, 19.03%]</td>
+  <td style="text-align:right">4.90%</td>
+  <td style="text-align:right">1.009</td>
+  <td style="text-align:right">0.1908</td>
+</tr>
+</tbody>
+</table>
+<p>The block bootstrap is stratified by month while the row bootstrap is global;
+design effects below 1.0 are therefore expected and are not evidence of
+negative dependence. The permutation null is the direct test of within-month
+order dependence. Month-level advantages are 17.31% (month 5) and 15.83%
+(month 6). The month-cluster range is [15.83%, 17.31%], but with two clusters
+it is diagnostic only. <strong>Between-month dependence is not identified.</strong> The G1b
+per-row artifacts are not saved, so G1b temporal dependence remains unverified.</p>
+<h3>E. G3: Cost Misspecification</h3>
+<p>Table 5 summarizes the cost frontier. Part A: the fixed policy beats the fixed
+baseline in <strong>125 of 125</strong> cells (100%), with mean advantage 16.25%. Its mean
+relative regret versus the capacity-matched oracle is 5.96%; the worst is
+<strong>22.51%</strong> at false-positive cost 0.05, review cost 0.01, and residual fraud
+loss 0.60. In that cell the policy costs 0.009479, the baseline costs 0.011398,
+and the capacity-matched oracle costs 0.007737; the policy is 16.84% cheaper
+than the baseline but 22.51% above the oracle. The mean absolute regret is
+0.000518 and the worst absolute regret is 0.001742 per application.</p>
+<p>Part B: the re-optimized policy wins <strong>27 of 27</strong> cells (100%), with mean
+advantage 18.19%. Its regret against the capacity-matched oracle is zero by
+construction. The verdict is <strong>conditional</strong>: the fixed deployment is
+cost-sensitive, but the rule class is robust. A high win rate does not erase
+the regret; a large regret does not erase the win rate. Both are reported.</p>
+<p><strong>Table 5. G3 cost-misspecification summary.</strong></p>
+<table>
+<thead>
+<tr>
+  <th>Summary</th>
+  <th style="text-align:right">Part A (fixed)</th>
+  <th style="text-align:right">Part B (re-optimized)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Win rate vs baseline</td>
+  <td style="text-align:right">100.00% (125/125)</td>
+  <td style="text-align:right">100.00% (27/27)</td>
+</tr>
+<tr>
+  <td>Mean relative regret vs oracle</td>
+  <td style="text-align:right">5.96%</td>
+  <td style="text-align:right">0.00%</td>
+</tr>
+<tr>
+  <td>Worst relative regret vs oracle</td>
+  <td style="text-align:right">22.51%</td>
+  <td style="text-align:right">0.00%</td>
+</tr>
+<tr>
+  <td>Mean absolute regret vs oracle</td>
+  <td style="text-align:right">0.000518</td>
+  <td style="text-align:right">0.000000</td>
+</tr>
+<tr>
+  <td>Worst absolute regret vs oracle</td>
+  <td style="text-align:right">0.001742</td>
+  <td style="text-align:right">0.000000</td>
+</tr>
+<tr>
+  <td>Mean advantage vs baseline</td>
+  <td style="text-align:right">16.25%</td>
+  <td style="text-align:right">18.19%</td>
+</tr>
+</tbody>
+</table>
+<p><img src="figures/fig_cost_frontier.png" alt="Figure 2. Fixed-policy relative regret versus the capacity-matched oracle across the G3 cost grid at review cost 0.02." /></p>
+<p><em>Fig. 2. Fixed-policy relative regret versus the capacity-matched oracle across the false-positive cost and residual fraud-loss grid at review cost 0.02. Cells are percentages. Negative finite-sample values are possible; the color scale is centered at zero. The fixed policy is furthest from the oracle when false-positive cost is underestimated (0.05) and residual fraud loss is high (0.60).</em></p>
+<p>The marginal regret is lowest at the assumed false-positive cost of 0.10
+(0.57%) and rises at 0.05 (18.55%) and 0.20 (3.79%). It falls slightly as the
+review cost rises (6.17% at 0.01 to 5.65% at 0.04) and rises as residual fraud
+loss rises (5.25% at 0.15 to 7.17% at 0.60). The deployment is most sensitive
+to underestimating the false-positive cost and to underestimating the residual
+fraud loss. The grid is an uncertainty set, not a probability distribution.</p>
+<h3>F. What Survives</h3>
+<table>
+<thead>
+<tr>
+  <th>Claim</th>
+  <th>Result</th>
+  <th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Fair-baseline advantage, unconstrained</td>
+  <td>22.29% [19.71%, 24.95%]</td>
+  <td>Measured; post-hoc; reused window</td>
+</tr>
+<tr>
+  <td>G1a advantage at 2% capacity</td>
+  <td>16.55% [14.09%, 19.10%]</td>
+  <td>Exploratory; tail-driven (99.0%)</td>
+</tr>
+<tr>
+  <td>G1a label-permutation null</td>
+  <td>Observed 16.55% vs null mean 4.35%; p = 0.002</td>
+  <td>Post-hoc; not a selective-label correction</td>
+</tr>
+<tr>
+  <td>G1b advantage at 2% capacity, 2-month delay</td>
+  <td>17.67% [15.10%, 20.14%]</td>
+  <td>Exploratory; different split; tail-driven (97.2%)</td>
+</tr>
+<tr>
+  <td>G1a interval under within-month dependence</td>
+  <td>Row CI adequate; widest block CI [14.13%, 19.03%]</td>
+  <td>Within-month only; between-month not identified</td>
+</tr>
+<tr>
+  <td>G3 fixed policy vs baseline</td>
+  <td>100% win rate; worst capacity-matched regret 22.51%</td>
+  <td>Conditional; fixed deployment cost-sensitive</td>
+</tr>
+<tr>
+  <td>G3 re-optimized rule class vs baseline</td>
+  <td>100% win rate</td>
+  <td>Rule class robust</td>
+</tr>
+</tbody>
+</table>
+<p>The claims are deliberately narrow. The paper reports what the design
+identifies, not what a more favorable framing would suggest.</p>
+<hr />
+<h2>7. Discussion</h2>
+<h3>A. Robustness Is Not Reliability</h3>
+<p>The original V1 result passed its operational checks. It had a calibrated
+classifier, a chronological split, a cost-sensitive policy, a sensitivity
+sweep, and a bootstrap interval. It still overstated the result by more than
+half because the comparator was weak. The correction from 57.91% to 22.29% is
+the central lesson: a result can survive stress tests and fail an evidence
+audit. Reliability is not robustness. Robustness asks whether the result changes
+under stress; reliability asks whether the result should have been believed in
+the first place.</p>
+<h3>B. The Tail, Not the Average</h3>
+<p>Both G1 results are tail-driven. The top 1% of applications account for 99.0%
+and 97.2% of the positive cost difference. The top rows are disproportionately
+fraudulent but not higher-amount than average. This is a claim about a
+concentrated net-cost reduction, not a broad-based average-case improvement. A
+team that cares about average cost per application should not read the result as
+a uniform gain. A team that cares about high-cost applications should read it as
+a targeted benefit. The distinction matters for deployment, monitoring, and
+communication.</p>
+<h3>C. Fixed Deployment Versus Rule Class</h3>
+<p>G3 separates two questions that are often conflated. The <strong>fixed</strong> policy,
+using the assumed costs, beats the fixed baseline in every cost cell but can be
+far from the capacity-matched oracle when the true costs differ. The
+<strong>re-optimized</strong> policy is the capacity-matched oracle by construction and beats
+the re-tuned baseline in every cell. The rule class is robust; the frozen
+deployment is cost-sensitive. The practical implication is not &quot;the policy is
+optimal everywhere.&quot; It is &quot;the policy is a good rule class, but the cost matrix
+must be estimated and monitored, because a fixed deployment can leave material
+value on the table.&quot;</p>
+<h3>D. Capacity and Delay</h3>
+<p>The unconstrained advantage is 22.29%. At 2% capacity it is 16.55%; on the
+2-month split it is 17.67%. Capacity reduces the advantage, as expected: the
+policy cannot review every application that the unconstrained argmin would
+send to review. The two-month result is a re-development check, not a
+like-for-like delay comparison, because the split and classifier differ. The
+fact that both results meet the 5% survival rule is encouraging, but it is not
+independent confirmation. The test windows were already used.</p>
+<h3>E. Dependence</h3>
+<p>The G2 result is a qualified pass. Within month, the row interval stands: the
+permutation null does not reject random order, the block intervals are close to
+the row interval, and autocorrelation is near zero. Between month, the data do
+not identify the dependence structure: two months are two clusters, and the
+month-cluster range is diagnostic only. The honest statement is &quot;the row
+interval is adequate within month; between-month dependence remains unverified.&quot;
+A paper that reported a nominal dependence-corrected interval from two months
+would be overclaiming.</p>
+<h3>F. Implications for Fintech Practice</h3>
+<p>The audit has four practical implications.</p>
+<ol>
+<li><strong>Compare against the best fair baseline, not the weakest threshold.</strong> At a
+low base rate, a 0.5 cut-off is almost approve-all. A policy that beats it
+may still be worse than a simple cost-optimal rule.</li>
+<li><strong>Represent capacity explicitly.</strong> Review is finite, and the allocation rule
+changes the comparison. A policy that assumes unlimited review is not a
+production policy.</li>
+<li><strong>Report the tail.</strong> Average cost can hide a concentrated benefit or a
+concentrated loss. The top-1% concentration and the positive/negative
+decomposition are part of the result, not an appendix.</li>
+<li><strong>Stress the cost matrix jointly.</strong> One-at-a-time sweeps can miss
+interactions. A fixed deployment can beat the baseline everywhere and still
+be far from the capacity-matched oracle in a plausible cost region.</li>
+</ol>
+<h3>G. What Would Change the Conclusion</h3>
+<p>The conclusions would change if a fresh, unused test window showed a fair
+advantage below 5% or an interval that includes zero; if a selective-label
+estimate showed that the observed labels reverse the ranking; if a second
+dataset showed no advantage; if a probability distribution over costs placed
+most mass in the fragile region; or if a richer baseline family beat the
+policy. These are stated as falsifiers, not as future work.</p>
+<hr />
+<h2>8. Threats to Validity</h2>
+<h3>A. Construct Validity</h3>
+<p>The paper studies <strong>account-opening</strong> fraud on BAF. The original course record
+described transactions; that wording is corrected here. The amount proxy is
+<code>proposed_credit_limit</code>, not a transaction amount. The cost matrix is an
+assumption, not a measured operational cost. The review action is modeled as a
+fixed cost plus a residual fraud loss; it does not model analyst time,
+queueing, or customer friction in full.</p>
+<h3>B. Internal Validity</h3>
+<p>The split is chronological, preprocessing is fit within the training window, and
+the test window is not used for tuning. The fair baselines are tuned on
+validation. The capacity-aware baseline is tuned under the same capacity
+fraction. The G1a/G1b pre-run checks reproduce the frozen point estimates
+exactly. The main internal threat is <strong>test-window reuse</strong>: G1a, G1b, G2, and
+G3 analyze windows that V1/V2/V2.1 already used. They are exploratory
+re-analyses, not independent confirmations. The comparator amendments A1 and A2
+are disclosed; both were construct-validity corrections made before the final
+runs, and the discarded design checks are preserved.</p>
+<h3>C. External Validity</h3>
+<p>BAF is a public synthetic benchmark. It is not production data, not a
+Philippine bank, and not GCash. The cost matrix is one assumption. The results
+should not be generalized to another institution, product, or time period
+without replication. The paper makes no external-validity claim.</p>
+<h3>D. Statistical Conclusion Validity</h3>
+<p>The primary intervals are paired row bootstraps. G2 finds the row interval
+adequate within month, but the row bootstrap is global and the block bootstrap
+is stratified; the design effect comparison requires that caveat. The
+month-stratified CI is a diagnostic. The G3 grid is an uncertainty set, not a
+probability distribution; the win rate is not a posterior. The tail
+concentration means the point estimate is sensitive to a small share of rows.
+A post-hoc label-permutation null for G1a lies above all 500 within-month
+shuffles (null mean 4.35%, max 6.84%, p = 0.002); it rules out a simple
+label-alignment artifact but does not model selective observation. Multiple
+analyses share one test window, and no multiplicity correction is claimed
+across G1-G3.</p>
+<h3>E. Label Validity</h3>
+<p>The delay is simulated at the month level. Censored labels are counted and
+excluded, never treated as negatives. The paper does not model selective
+observation: in a real review queue, only reviewed cases may receive an
+outcome. This is the largest unaddressed label threat. It is the next
+experiment (G4), not a solved problem.</p>
+<h3>F. Dependence and Cost Uncertainty</h3>
+<p>Between-month dependence is not identified from two months. The block length is
+measured in rows, not calendar time. The cost frontier uses a coarse grid; a
+finer grid or a probability distribution over costs could change the estimated
+win rate and regret. The capacity-matched oracle is a modeling choice; the
+unconstrained oracle was discarded because it conflated capacity with cost
+misspecification.</p>
+<hr />
+<h2>9. Conclusion and Future Work</h2>
+<p>This paper asked when a financial ML decision claim should be believed. The
+answer is not a single metric. It is a sequence of gates: the decision unit must
+match the data; labels must be represented honestly; time must run forward;
+probabilities must be calibrated; costs and capacity must be explicit; the
+advantage must survive operational stress; and the comparison must be fair and
+reproducible.</p>
+<p>The project's own correction is the clearest evidence for the framework. A
+57.91% headline against a 0.5 cut-off became a 22.29% advantage against the best
+fair baseline. At 2% capacity the advantage is 16.55%; on a 2-month split it is
+17.67%. Both are exploratory and tail-driven. The row interval is adequate
+within month; between-month dependence is not identified. The fixed policy
+beats the baseline in every cost cell but is cost-sensitive; the re-optimized
+rule class is robust. These are narrower claims than the original headline, and
+they are more defensible.</p>
+<p>Future work follows the remaining gates. <strong>G4</strong> will scope selective-label
+bias: if labels are observed only for reviewed cases, how biased is the measured
+advantage, and can an inverse-propensity or doubly robust estimator bound the
+bias? <strong>G5</strong> will test external validity on a second financial decision, only
+if the current line is complete. <strong>G6</strong> will turn the R1 construct table into a
+reusable checklist for account opening, credit, AML, and collections. The
+flagship project remains a research and measurement study, not a production
+fraud system.</p>
+<hr />
+<h2>References</h2>
+<p>[1] C. Elkan, &quot;The foundations of cost-sensitive learning,&quot; in <em>Proc. 17th Int. Joint Conf. Artificial Intelligence</em>, 2001, pp. 973–978.</p>
+<p>[2] O. Chapelle, &quot;Modeling delayed feedback in display advertising,&quot; in <em>Proc. 20th ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining</em>, 2014, pp. 1097–1105.</p>
+<p>[3] S. Jesus, J. Pombal, D. Alves, A. Cruz, P. Saleiro, R. Ribeiro, J. Gama, and P. Bizarro, &quot;Turning the tables: Biased, imbalanced, dynamic tabular datasets for ML evaluation,&quot; in <em>Proc. NeurIPS Datasets and Benchmarks Track</em>, 2022.</p>
+<p>[4] A. Dal Pozzolo, O. Caelen, R. A. Johnson, and G. Bontempi, &quot;Calibrating probability with an unbalanced class: An application to fraud detection,&quot; in <em>Proc. IEEE Symp. Computational Intelligence and Data Mining</em>, 2015, pp. 1–7.</p>
+<p>[5] H. Lakkaraju, J. Kleinberg, J. Leskovec, J. Ludwig, and S. Mullainathan, &quot;The selective labels problem: Evaluating algorithmic predictions in the presence of unobservable outcomes,&quot; in <em>Proc. 23rd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining</em>, 2017, pp. 221–230.</p>
+<p>[6] A. Swaminathan and T. Joachims, &quot;The self-normalized estimator for counterfactual learning,&quot; in <em>Advances in Neural Information Processing Systems</em>, vol. 28, 2015, pp. 3231–3239.</p>
+<p>[7] M. Dudík, J. Langford, and L. Li, &quot;Doubly robust policy evaluation and learning,&quot; in <em>Proc. 28th Int. Conf. Machine Learning</em>, 2011, pp. 1097–1104.</p>
+<p>[8] D. N. Politis and J. P. Romano, &quot;The stationary bootstrap,&quot; <em>Journal of the American Statistical Association</em>, vol. 89, no. 428, pp. 1303–1313, 1994.</p>
+<p>[9] S. Kaufman, S. Rosset, C. Perlich, and O. Stitelman, &quot;Leakage in data mining: Formulation, detection, and avoidance,&quot; <em>ACM Transactions on Knowledge Discovery from Data</em>, vol. 6, no. 4, pp. 1–21, 2012.</p>
+<p>[10] C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, &quot;On calibration of modern neural networks,&quot; in <em>Proc. 34th Int. Conf. Machine Learning</em>, 2017, pp. 1321–1330.</p>
+<p>[11] A. J. Vickers and E. B. Elkin, &quot;Decision curve analysis: A novel method for evaluating prediction models,&quot; <em>Medical Decision Making</em>, vol. 26, no. 6, pp. 565–574, 2006.</p>
+<p>[12] D. Sculley, G. Holt, D. Golovin, E. Davydov, T. Phillips, D. Ebner, V. Chaudhary, M. Young, J.-F. Crespo, and D. Dennison, &quot;Hidden technical debt in machine learning systems,&quot; in <em>Advances in Neural Information Processing Systems</em>, vol. 28, 2015, pp. 2503–2511.</p>
+<p>[13] Bangko Sentral ng Pilipinas, <em>Circular No. 1170: Guidelines on the Adoption of eKYC in the Philippine Financial System</em>, Manila, Philippines, 2023.</p>
+<p>[14] Bangko Sentral ng Pilipinas, <em>Circular No. 1213: Amendments to Regulations on Information Technology Risk Management to Implement Section 6 of the Anti-Financial Account Scamming Act (AFASA)</em>, Manila, Philippines, 2025.</p>
+<p>[15] Republic of the Philippines, <em>Republic Act No. 12010: Anti-Financial Account Scamming Act</em>, Manila, Philippines, 2024.</p>
+<p>[16] F. Pedregosa et al., &quot;Scikit-learn: Machine learning in Python,&quot; <em>Journal of Machine Learning Research</em>, vol. 12, pp. 2825–2830, 2011.</p>
+<p>[17] G. Ke et al., &quot;LightGBM: A highly efficient gradient boosting decision tree,&quot; in <em>Advances in Neural Information Processing Systems</em>, vol. 30, 2017, pp. 3146–3154.</p>
+<p>[18] B. Efron and R. J. Tibshirani, <em>An Introduction to the Bootstrap</em>. New York, NY, USA: Chapman &amp; Hall, 1993.</p>
+<hr />
+<h2>Appendix A — Claim Ledger</h2>
+<table>
+<thead>
+<tr>
+  <th>Claim</th>
+  <th>Label</th>
+  <th>Evidence</th>
+  <th>What would change it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Unconstrained fair advantage 22.29%</td>
+  <td>Observed</td>
+  <td><code>reports/ablation.json</code>; CI [19.71%, 24.95%]</td>
+  <td>Different validation window, cost matrix, or fair-baseline family</td>
+</tr>
+<tr>
+  <td>57.91% vs 0.5 cut-off</td>
+  <td>Observed, inflated</td>
+  <td><code>reports/decision_backtest.md</code></td>
+  <td>Do not lead with it; it measures threshold placement</td>
+</tr>
+<tr>
+  <td>G1a 16.55% at 2% capacity</td>
+  <td>Observed, exploratory</td>
+  <td><code>reports/v3/intermediate/g1a_capacity.json</code>; CI [14.09%, 19.10%]</td>
+  <td>Fresh test window; different capacity rule</td>
+</tr>
+<tr>
+  <td>G1a label-permutation null</td>
+  <td>Observed, post-hoc</td>
+  <td><code>reports/v3/intermediate/g1a_null.json</code>; null mean 4.35%, 95% [3.32%, 5.50%], max 6.84%; p = 0.002</td>
+  <td>G1b not tested; selective labels not modeled</td>
+</tr>
+<tr>
+  <td>G1b 17.67% at 2% capacity, 2-month delay</td>
+  <td>Observed, exploratory</td>
+  <td><code>reports/v3/intermediate/g1b_delay.json</code>; CI [15.10%, 20.14%]</td>
+  <td>Like-for-like delay split; fresh window</td>
+</tr>
+<tr>
+  <td>G2 row adequate within month</td>
+  <td>Inferred</td>
+  <td><code>reports/v3/intermediate/g2_temporal.json</code>; p_min 0.19</td>
+  <td>Day-level or multi-month dependence test</td>
+</tr>
+<tr>
+  <td>G2 between-month dependence</td>
+  <td>Not identified</td>
+  <td>Two months; month-cluster diagnostic</td>
+  <td>More time clusters</td>
+</tr>
+<tr>
+  <td>G3 fixed policy wins 100% of cost cells</td>
+  <td>Observed</td>
+  <td><code>reports/v3/intermediate/g3_cost_frontier.json</code></td>
+  <td>Different cost grid or baseline family</td>
+</tr>
+<tr>
+  <td>G3 worst capacity-matched regret 22.51%</td>
+  <td>Observed</td>
+  <td>Same</td>
+  <td>Different grid or oracle definition</td>
+</tr>
+<tr>
+  <td>G3 rule class robust</td>
+  <td>Inferred</td>
+  <td>Part B 100% win rate; policy is the oracle</td>
+  <td>Different baseline family</td>
+</tr>
+<tr>
+  <td>Fixed deployment is cost-robust</td>
+  <td>Not claimed</td>
+  <td>Worst regret 22.51%</td>
+  <td>A cost-robust redesign</td>
+</tr>
+<tr>
+  <td>Production readiness</td>
+  <td>Not claimed</td>
+  <td>No deployment or monitoring record</td>
+  <td>A production study</td>
+</tr>
+<tr>
+  <td>External validity</td>
+  <td>Not claimed</td>
+  <td>One synthetic benchmark</td>
+  <td>A second dataset and site</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Appendix B — Reproducibility</h2>
+<p><strong>Code and data.</strong> Python 3.11; fixed seed 42; BAF <code>Base.csv</code> under
+<code>data/original/</code>; frozen cost matrix <code>configs/costs.yaml</code>; chronological splits
+in <code>src/data/</code>. The BAF dataset is not redistributed.</p>
+<p><strong>Commands.</strong></p>
+<pre><code class="language-bash">python -m src.pipeline
+python -m src.v3.g1_capacity --run
+python -m src.v3.g1a_null              # post-hoc label-permutation null
+python -m src.v3.g1b_delay --run
+python -m src.v3.g2_temporal --run
+python -m src.v3.g3_cost_frontier --run
+pytest -q
+python scripts/check_paper_claims.py
+python scripts/make_paper_figures.py
+</code></pre>
+<p><strong>Artifacts.</strong> G1a <code>reports/v3/intermediate/g1a_capacity.json</code>; G1b
+<code>reports/v3/intermediate/g1b_delay.json</code>; G2
+<code>reports/v3/intermediate/g2_temporal.json</code>; G3
+<code>reports/v3/intermediate/g3_cost_frontier.json</code>; pre-registrations in
+<code>docs/specialization/</code>; research ledger <code>docs/research_ledger.md</code>.</p>
+<p><strong>Not reproducible from this repository alone.</strong> The exact commercial cost
+matrix of a real institution; proprietary application data; a production
+review queue; a like-for-like delay split for G1b.</p>
+<hr />
+<h2>Appendix C — R1–R7 Checklist</h2>
+<table>
+<thead>
+<tr>
+  <th>Gate</th>
+  <th>Check</th>
+  <th>G1a evidence</th>
+  <th>G1b evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>R1 Construct</td>
+  <td>Decision unit is an application, not a transaction</td>
+  <td>Yes</td>
+  <td>Yes</td>
+</tr>
+<tr>
+  <td>R2 Labels</td>
+  <td>Delay and censoring counted; selection not modeled</td>
+  <td>9.68% censored</td>
+  <td>20.50% censored</td>
+</tr>
+<tr>
+  <td>R3 Time</td>
+  <td>Chronological split; preprocessing within train</td>
+  <td>Yes</td>
+  <td>Yes</td>
+</tr>
+<tr>
+  <td>R4 Probability</td>
+  <td>ECE gate passed</td>
+  <td>0.0033</td>
+  <td>0.0035</td>
+</tr>
+<tr>
+  <td>R5 Decision</td>
+  <td>Actions, costs, capacity explicit</td>
+  <td>Yes</td>
+  <td>Yes</td>
+</tr>
+<tr>
+  <td>R6 Stress</td>
+  <td>Capacity, delay, dependence, cost</td>
+  <td>G1a, G2, G3</td>
+  <td>G1b</td>
+</tr>
+<tr>
+  <td>R7 Evidence</td>
+  <td>Fair baseline, interval, claim ledger, reproduction</td>
+  <td>Yes</td>
+  <td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>The checklist is not a score. A single failed gate blocks the claim. The
+project's history shows why: V1 passed several gates and still failed R7.</p>
+
+</main>
+</body>
+</html>

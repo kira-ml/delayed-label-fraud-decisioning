@@ -1,11 +1,12 @@
-# Decision Reliability for Financial ML
+# Decision Reliability for Financial Machine Learning (Financial ML)
 
 **Flagship project — delayed-label fraud decisioning case study**
 
 This is the flagship research project for the **Decision Reliability for
-Financial ML** specialization. It asks when a financial ML decision claim should
-be believed, using a cost-sensitive **account-opening** fraud policy on the Bank
-Account Fraud (BAF) dataset as the case study.
+Financial Machine Learning (Financial ML)** specialization. It asks when a
+financial ML decision claim should be believed, using a cost-sensitive
+**account-opening** fraud policy on the Bank Account Fraud (BAF) dataset as the
+case study.
 
 **Signature finding.** Against the best fair cost-optimal baseline, the policy
 reduces cost by **22.29%** (95% CI [19.71%, 24.95%]). The original V1 headline
@@ -30,6 +31,13 @@ cells. They are concentrated net-cost reductions, not broad-based improvements.
   regret; re-optimized rule class robust. **G4** (selective labels) is next.
 - The current 22.29% claim is **partially reliable**: R3–R5 pass with caveats;
   R1 is corrected in `ARCHIVE.md`; R2, R6, and R7 are partial.
+
+**Flagship paper:** [`paper/paper_imrad.md`](paper/paper_imrad.md) — the full
+research paper. A standalone HTML is at [`paper/paper.html`](paper/paper.html);
+build instructions for DOCX/PDF are in [`paper/README.md`](paper/README.md).
+
+**Architecture:** [`docs/flagship_architecture.md`](docs/flagship_architecture.md)
+— data flow, module contracts, audit lifecycle, and verification.
 
 **Start here**
 1. [`docs/decision_reliability_charter.md`](docs/decision_reliability_charter.md) — definition, R1–R7, evidence map, agenda.
@@ -111,10 +119,14 @@ not independent out-of-sample confirmations.
 ```bash
 python -m src.pipeline                     # course pipeline
 python -m src.v3.g1_capacity --run         # G1a capacity audit
+python -m src.v3.g1a_null                 # post-hoc label-permutation null
 python -m src.v3.g1b_delay --run           # G1b 2-month delay audit
 python -m src.v3.g2_temporal --run         # G2 dependence audit
 python -m src.v3.g3_cost_frontier --run    # G3 cost frontier
-pytest -q                                  # 101 passed
+pytest -q                                  # 105 passed
+python scripts/check_paper_claims.py       # paper-vs-JSON consistency
+python scripts/make_paper_figures.py       # paper figures
+python scripts/build_paper.py              # standalone HTML
 ```
 
 **Python 3.11 is required.** The pipeline uses a fixed seed (`42`), a frozen
@@ -130,7 +142,7 @@ reports/v3/                 flagship reports and result JSON
 docs/specialization/        frozen pre-registrations
 docs/research_ledger.md     protocol audit trail for every study
 docs/decision_reliability_charter.md
-paper/                      submitted course paper (preserved)
+paper/                      flagship paper, figures, and preserved course paper
 app/                        Streamlit decision demo
 COURSE_RECORD.md            submitted course record (preserved)
 ARCHIVE.md                  V1/V2 origin and construct correction
@@ -151,10 +163,12 @@ This flagship grew out of the **Introduction to Machine Learning** final group
 project at National University Philippines (instructor: Ken Oliver Caparros).
 The submitted course record is preserved at
 [`COURSE_RECORD.md`](COURSE_RECORD.md); the submitted paper is preserved at
-[`paper/paper_imrad.md`](paper/paper_imrad.md). Its transaction wording is
-superseded by [`ARCHIVE.md`](ARCHIVE.md), and its 57.91% headline is disclosed
-there as an inflated comparison. The flagship continuation is this repository;
-`onboarding-audit` is a separate applied product.
+[`paper/course/paper_imrad.md`](paper/course/paper_imrad.md). The flagship
+paper is [`paper/paper_imrad.md`](paper/paper_imrad.md). The course paper's
+transaction wording is superseded by [`ARCHIVE.md`](ARCHIVE.md), and its 57.91%
+headline is disclosed there as an inflated comparison. The flagship
+continuation is this repository; `onboarding-audit` is a separate applied
+product.
 
 ## Citation and license
 

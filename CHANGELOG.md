@@ -9,6 +9,9 @@
   for every study (`docs/research_ledger.md`).
 - G1a capacity fair-baseline audit (`src/v3/g1_capacity.py`;
   `reports/v3/g1_fair_baseline_stress.md`).
+- G1a post-hoc label-permutation null (`src/v3/g1a_null.py`;
+  `reports/v3/g1a_null_test.md`).
+- Flagship architecture (`docs/flagship_architecture.md`).
 - G1b 2-month delay fair-baseline audit (`src/v3/g1b_delay.py`;
   `reports/v3/g1b_delay.md`).
 - G2 temporal-dependence audit (`src/v3/g2_temporal.py`;
@@ -19,6 +22,11 @@
   (`docs/specialization/`).
 - MIT `LICENSE` and `CITATION.cff`.
 - `COURSE_RECORD.md`, preserving the submitted course record.
+- Flagship research paper (`paper/paper_imrad.md`), standalone HTML
+  (`paper/paper.html`), and figures (`paper/figures/`).
+- Paper reproducibility tooling: `scripts/make_paper_figures.py`,
+  `scripts/build_paper.py`, and `scripts/check_paper_claims.py`.
+- `paper/course/`, preserving the submitted course paper and drafts.
 
 ### Changed
 - `README.md` is now the flagship Decision Reliability for Financial ML
@@ -26,7 +34,7 @@
 - `ARCHIVE.md` reframed: the V1/V2 artifact is preserved, but the repository is
   not archived and is not replaced by `onboarding-audit`.
 - `PRODUCT.md` and `STRATEGIC_TODO.md` labeled as course-origin/personal notes.
-- Test suite expanded to **101 passing tests**.
+- Test suite expanded to **105 passing tests**.
 
 ## [2.1.0] — 2026-11-02
 

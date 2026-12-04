@@ -5,6 +5,7 @@
 > **Pre-registration:** [`docs/specialization/G1_fair_baseline_preregistration.md`](../../docs/specialization/G1_fair_baseline_preregistration.md)
 > **Scope:** Capacity only (G1a). The 2-month delay test (G1b) is conditional on G1a surviving.
 > **G1b:** executed; see [`g1b_delay.md`](g1b_delay.md).
+> **Post-hoc null:** see [`g1a_null_test.md`](g1a_null_test.md).
 
 ---
 

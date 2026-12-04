@@ -1,4 +1,4 @@
-# Decision Reliability for Financial ML — Flagship Project Charter
+# Decision Reliability for Financial Machine Learning (Financial ML) — Flagship Project Charter
 
 > **Repository:** `delayed-label-fraud-decisioning`  
 > **Document:** Flagship project charter  
@@ -696,8 +696,8 @@ framing without domain expertise, it is a prompt, not a method.
 ## 10. Boundaries and non-claims
 
 **What this project is.**
-- The **flagship project** of the Decision Reliability for Financial ML
-  specialization.
+- The **flagship project** of the Decision Reliability for Financial Machine
+  Learning (Financial ML) specialization.
 - A research and measurement study of decision reliability in financial ML.
 - A case study on a public, synthetic account-opening fraud benchmark.
 - A reusable audit protocol, claim ledger, and reproducibility package.
@@ -772,11 +772,13 @@ For a reviewer who wants the code:
 
 1. **R1–R7 — adopted 2026-12-04.** The gate names and verdict vocabulary are
    the canonical language for the specialization.
-2. **G1 — complete 2026-12-04.** G1a and G1b survived, both tail-driven and
-   exploratory. G2 (temporal dependence) is the next experiment.
-3. **Public naming.** "Decision Reliability for Financial ML" is the working
-   name. Alternatives: "Decision Reliability Lab," "Reliable Financial
-   Decisions." The name should not imply a product or a certification.
+2. **G1–G3 — complete.** G1a and G1b survived, both tail-driven and
+   exploratory; G2 found the row interval adequate within month; G3 is
+   conditional, with the rule class robust. G4 (selective labels) is next.
+3. **Public naming.** "Decision Reliability for Financial Machine Learning
+   (Financial ML)" is the working name; "Financial ML" is the shorthand.
+   Alternatives: "Decision Reliability Lab," "Reliable Financial Decisions."
+   The name should not imply a product or a certification.
 4. **Second dataset.** Defer until G1–G3 are complete. If deferred, state it as
    a limitation in the research note.
 5. **Paper strategy — D2 accepted.** Preserve the submitted course paper. Write

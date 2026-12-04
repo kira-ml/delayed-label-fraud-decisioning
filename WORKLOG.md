@@ -233,3 +233,42 @@ unchanged. The submitted course record and paper are preserved. Tests remain
 **101 passed**; the change is documentation and packaging only.
 
 **Next.** G4 — selective-label bias scoping.
+
+---
+
+## 2026-12-05 — Flagship research paper
+
+**Change.** Wrote the flagship paper
+[`paper/paper_imrad.md`](paper/paper_imrad.md) (~7,200 words, 18 references,
+5 tables, 2 figures). It is built around the corrected account-opening framing,
+the 22.29% fair-baseline result, G1a/G1b, G2, and G3, with the exploratory and
+tail-driven caveats. Preserved the submitted course paper and drafts under
+`paper/course/`. Added a standalone HTML (`paper/paper.html`), paper figures,
+a paper README, and three scripts: `make_paper_figures.py`,
+`build_paper.py`, and `check_paper_claims.py`.
+
+**Verification.** 28 paper-claim checks pass against the result JSONs; 105 tests
+pass; ruff clean; README/paper/docs links resolve. The paper cites all 18
+references and none is uncited.
+
+**Next.** G4 — selective-label bias scoping.
+
+---
+
+## 2026-12-05 — Rigor audit: null test, architecture, paper assets
+
+**Added.** G1a post-hoc label-permutation null (`src/v3/g1a_null.py`):
+500 within-month label shuffles with fixed actions; observed 16.55%, null mean
+4.35%, 95% [3.32%, 5.50%], max 6.84%, p = 0.002. The null is not centered at
+zero; the signal is the ~12.2pp excess over the null. This is a label-alignment
+diagnostic, not a selective-label correction.
+
+**Added.** `docs/flagship_architecture.md` (data flow, module contracts, audit
+lifecycle, verification), paper-assets tests, and 4 additional paper-claim
+checks (28 total). Full suite: **105 passed**.
+
+**Changed.** Primary specialization surfaces use **Decision Reliability for
+Financial Machine Learning (Financial ML)**. Course-record broken links were
+replaced with historical notes.
+
+**Next.** G4 — selective-label bias scoping.

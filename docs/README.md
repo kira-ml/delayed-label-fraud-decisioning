@@ -6,6 +6,9 @@ Reviewer/Instructor and Paper Team orders are the preserved course record.
 
 > Superseded and historical documents are in `docs/archive/`. The submitted
 > course record is preserved at [`../COURSE_RECORD.md`](../COURSE_RECORD.md).
+>
+> **Architecture:** [`flagship_architecture.md`](flagship_architecture.md) —
+> data flow, module contracts, audit lifecycle, and verification.
 
 ---
 
@@ -23,7 +26,8 @@ Reviewer/Instructor and Paper Team orders are the preserved course record.
 10. [`../ARCHIVE.md`](../ARCHIVE.md) — the account-opening construct correction
 11. [`../reports/ablation.md`](../reports/ablation.md) — the fair-baseline correction
 12. [`../reports/v2_falsification.md`](../reports/v2_falsification.md) — the stress-test audit trail
-13. [`../COURSE_RECORD.md`](../COURSE_RECORD.md) — the submitted course record, preserved
+13. [`../COURSE_RECORD.md`](../COURSE_RECORD.md) - the submitted course record, preserved
+14. [`../paper/paper_imrad.md`](../paper/paper_imrad.md) - the flagship research paper
 
 ---
 
@@ -91,6 +95,7 @@ Understand the built system before the plan.
 | Document | Purpose |
 |---|---|
 | [`decision_reliability_charter.md`](decision_reliability_charter.md) | Specialization charter: definition, R1–R7 audit, evidence map, V3 agenda |
+| [`flagship_architecture.md`](flagship_architecture.md) | As-built architecture: data flow, module contracts, audit lifecycle, verification |
 | [`research_ledger.md`](research_ledger.md) | Research-protocol audit trail: design, baseline, validity, result, decision, limits |
 | [`roadmap.md`](roadmap.md) | Gated execution plan for the unified decision pipeline |
 | [`TODO.md`](TODO.md) | Open work items for the current phase |
@@ -101,7 +106,16 @@ Understand the built system before the plan.
 |---|---|
 | [`../COURSE_RECORD.md`](../COURSE_RECORD.md) | Submitted Introduction to Machine Learning final project, preserved for audit |
 
-### Paper materials
+### Flagship paper
+
+| Document | Purpose |
+|---|---|
+| [`../paper/paper_imrad.md`](../paper/paper_imrad.md) | Full flagship research paper |
+| [`../paper/paper.html`](../paper/paper.html) | Standalone HTML rendering |
+| [`../paper/README.md`](../paper/README.md) | Build, figures, and paper-claims checks |
+| [`../paper/course/paper_imrad.md`](../paper/course/paper_imrad.md) | Submitted course paper, preserved historical version |
+
+### Paper materials (course record)
 
 | Document | Purpose |
 |---|---|

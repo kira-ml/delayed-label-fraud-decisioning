@@ -24,6 +24,7 @@ what decision it supports.
 | V2 H6 | Is direct cost materially confounded? | Action-stratum calibration | None | Block-stratum ECE 0.0600; bias ~2.1% | Bounded | **Killed** | Bias below 5% materiality |
 | V2.1 | Does the policy beat the best simple rule? | Frozen V1 test; validation-tuned fair baselines | Fair two-threshold | 22.29% [19.71%, 24.95%] | ADOPT (measured) | **Post-hoc** | Fair baseline added after V1; reused test window |
 | G1a | Does the fair-baseline advantage survive 2% capacity? | Frozen V1 test; pre-registered; capacity-aware baseline | Capacity-aware two-threshold | **16.55% [14.09%, 19.10%]** | **ADOPT within regime** | **Exploratory re-analysis** | Used test window; tail-driven; single dataset |
+| G1a-null | Is the G1a advantage a label-alignment artifact? | 500 within-month label permutations; fixed actions | G1a comparator A | 16.55% vs null mean 4.35%, max 6.84%; p = 0.002 | Not a label artifact | **Post-hoc diagnostic** | Not selective labels; G1b not tested |
 | G1b | Does it survive 2-month delay? | H2 split; pre-registered; capacity-aware baseline | Capacity-aware two-threshold | **17.67% [15.10%, 20.14%]** | **ADOPT secondary** | **Exploratory re-analysis** | Different split; retrained classifier; not like-for-like |
 | G2 | Does the G1a interval understate temporal dependence? | Within-month block bootstrap; permutation null | G1a comparator A | Row CI stands within month; widest block CI [14.13%, 19.03%]; p_min 0.19 | **Row adequate (within month)** | **Exploratory** | Between-month dependence not identified; two months |
 | G3 | Does the policy survive joint cost misspecification? | 5x5x5 fixed-rule grid; 3x3x3 re-optimized; capacity-matched oracle | G1a comparator A | 100% win rate; worst capacity-matched regret 22.51% | **Conditional; rule class robust** | **Exploratory** | Fixed actions; A2 oracle amendment; grid not a distribution |
@@ -97,6 +98,13 @@ selective-label bias, second dataset.
 **Derived:** 200-point sensitivity 16.65% [14.18%, 19.22%]; top 1% of rows by
 paired difference account for 99.0% of the positive difference. **Inferred:**
 the advantage is tail-driven, not broad-based.
+
+**Post-hoc label-permutation null.** 500 within-month label shuffles with fixed
+policy and baseline actions: observed 16.55%; null mean **4.35%**, 95%
+[3.32%, 5.50%], maximum 6.84%; observed above all permutations (p = 0.002).
+The null is not centered at zero, so the signal is the excess over the null
+(~12.2pp). This is a label-alignment diagnostic, not a selective-label
+correction; G1b is not tested.
 
 **Decision.** **ADOPT within the tested regime**, labeled exploratory because
 the V1 test window was already used. Do not claim independent confirmation,
@@ -380,7 +388,7 @@ amendment.
 | Negative / non-findings reported | Yes | Yes |
 | Reproducibility record | Code commit, seed, command | Code commit, seed, command |
 | Test-set reuse labeled | **Exploratory** | **Exploratory** |
-| Null / adversarial falsification | **Not run** | **Not run** |
+| Null / adversarial falsification | G1a label-permutation null (post-hoc); adversarial not run | Not run |
 | Selective-label bias | **Not modeled** | **Not modeled** |
 | External validity | **Not tested** | **Not tested** |
 

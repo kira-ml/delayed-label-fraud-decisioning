@@ -682,6 +682,9 @@ def write_report(result: dict, checks: dict) -> None:
     g1b_path = REPORT_PATH.parent / "g1b_delay.md"
     if g1b_path.exists():
         lines.append("> **G1b:** executed; see [`g1b_delay.md`](g1b_delay.md).")
+    null_path = REPORT_PATH.parent / "g1a_null_test.md"
+    if null_path.exists():
+        lines.append("> **Post-hoc null:** see [`g1a_null_test.md`](g1a_null_test.md).")
     lines.append("")
     lines.append("---")
     lines.append("")

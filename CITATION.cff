@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this project, please cite it as below."
-title: "Decision Reliability for Financial ML: Delayed-Label Fraud Decisioning Case Study"
+title: "Decision Reliability for Financial Machine Learning (Financial ML): Delayed-Label Fraud Decisioning Case Study"
 version: "3.0.0"
 date-released: 2026-12-05
 license: MIT

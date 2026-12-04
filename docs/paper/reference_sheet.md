@@ -1,5 +1,13 @@
 # Paper Reference Sheet
 
+> **Historical course reference sheet.** This sheet belongs to the submitted
+> Introduction to Machine Learning course paper. The flagship paper is
+> [`../paper/paper_imrad.md`](../paper/paper_imrad.md); its headline numbers are
+> checked against the result JSONs by
+> [`../scripts/check_paper_claims.py`](../scripts/check_paper_claims.py). The
+> 57.91% headline below is superseded by the 22.29% fair-baseline result and is
+> not the flagship paper's primary claim.
+
 One-page headline lookup for the paper team, followed by supporting tables.
 Every number and claim used in the paper must be traceable to this sheet.
 
