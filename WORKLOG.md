@@ -137,8 +137,10 @@ re-analyses**, because both test windows were already used. Added
 result, decision, and limits for V2, V2.1, G1a, and G1b. Material claims are
 labeled Observed / Derived / Inferred / Assumed. The charter is v0.5.
 
-**State.** G1 is complete. 88 tests pass; ruff clean. G1b result JSON records
-the code commit; a clean-code rerun is pending after the docs commit.
+**State.** G1 is complete. 88 tests pass; ruff clean. The clean-code rerun is
+committed: analysis `e9e4b69`, metadata `cb0997a`. `docs/research_ledger.md`
+now records the competing hypothesis, identification status, error costs,
+counter-metrics, reproduction, and the protocol-compliance table for G1a/G1b.
 
 **Next.**
 1. G2: block/cluster bootstrap for temporal dependence.
