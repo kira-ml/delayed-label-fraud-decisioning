@@ -1,7 +1,7 @@
 {
   "experiment": "G2",
   "status": "executed",
-  "generated_at": "2026-12-04T07:17:03.778487+00:00",
+  "generated_at": "2026-12-04T07:35:45.853034+00:00",
   "preregistration": "docs/specialization/G2_temporal_dependence_preregistration.md",
   "test_rows": 227491,
   "months": [
@@ -230,6 +230,6 @@
       0.002322545882272923
     ]
   },
-  "code_commit": "acaa14060dc6aa1a1943a97ecad6ca8884bfa4d3",
-  "code_dirty": true
+  "code_commit": "c9efbfa661d103c5c4aa601686da4d573fbdefac",
+  "code_dirty": false
 }
