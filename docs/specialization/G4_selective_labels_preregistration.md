@@ -207,7 +207,7 @@ estimators under the simulation.
 | Verdict | Condition |
 |---|---|
 | **Selection-correctable** | The best corrected estimator (IPW or AIPW) has absolute relative bias ≤ 5% in every scenario, and the naive bias is reduced by at least half in the review-heavy scenario. |
-| **Not identified** | The naive or best corrected estimator has absolute relative bias > 5% in any scenario. The G1a estimate is a full-label benchmark result, not an operational estimate. |
+| **Not identified** | The **best corrected estimator** has absolute relative bias > 5% in any scenario. The naive estimate is the uncorrected baseline, not a kill trigger by itself. The G1a estimate is then a full-label benchmark result, not an operational estimate. |
 | **Inconclusive** | A scenario has no overlap, the outcome model fails, or the simulation cannot be reproduced. |
 
 **No rescue rule.** A favorable scenario does not override a failing one. A
@@ -289,4 +289,4 @@ as high-variance, not as a success.
 
 | Date | Amendment | Reason | Results seen? |
 |---|---|---|---|
-| — | None at freeze | — | No |
+| A1 | 2026-12-05 | Verdict uses the best corrected estimator, not the naive estimate | The naive estimate is the bias being corrected; using it as a kill trigger would prevent a successful correction from being recognized. No G4 result had been seen. | No |
