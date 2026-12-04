@@ -1,7 +1,7 @@
 {
   "experiment": "G1a",
   "status": "executed",
-  "generated_at": "2026-12-04T06:01:21.616729+00:00",
+  "generated_at": "2026-12-04T06:05:22.023492+00:00",
   "preregistration": "docs/specialization/G1_fair_baseline_preregistration.md",
   "test_rows": 227491,
   "validation_rows": 278627,
@@ -448,7 +448,7 @@
     },
     "all_passed": true
   },
-  "code_commit": "cf185eafe64dcb3f51bd7f25b94886e41b3592c6",
+  "code_commit": "6935888c6405bb1efab4a4df0648586f858f193f",
   "code_dirty": false,
   "preregistration_commit": "77a8da8930c2db46198cf643ccf96d5eac3df3d1",
   "preregistration_dirty": false
