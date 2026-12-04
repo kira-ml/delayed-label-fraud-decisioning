@@ -118,3 +118,32 @@ annotated as not a result.
 3. Public-surface cleanup: remove remaining course-record placeholders and
    keep the flagship summary first.
 4. Do not describe the 16.55% as broad-based; use "tail-driven."
+
+---
+
+## 2026-12-04 — G1b final result; research protocol adopted
+
+**Result.** G1b (2-month delay, 2% capacity) **survived**: policy **0.009367**
+vs capacity-aware fair baseline **0.011377**; advantage **17.67%**
+[15.10%, 20.14%]; month-stratified CI [15.09%, 20.18%]. H2 reproduction is
+exact across 19 checks (policy 0.007289, LGBM+0.5 0.017386, advantage 58.08%,
+ECE 0.003476, split counts). Tail-driven: top 1% = 97.2% of the positive
+difference; top 1% are 17.4% fraud vs 1.2% overall; positive 843.72, negative
+-347.27, net 496.46 (0.002010/application).
+
+**Protocol.** G1a and G1b are now labeled **pre-registered exploratory
+re-analyses**, because both test windows were already used. Added
+`docs/research_ledger.md` with the design, estimand, baseline, validity,
+result, decision, and limits for V2, V2.1, G1a, and G1b. Material claims are
+labeled Observed / Derived / Inferred / Assumed. The charter is v0.5.
+
+**State.** G1 is complete. 88 tests pass; ruff clean. G1b result JSON records
+the code commit; a clean-code rerun is pending after the docs commit.
+
+**Next.**
+1. G2: block/cluster bootstrap for temporal dependence.
+2. Public-surface cleanup: remaining course-record placeholders.
+3. Specialization note: consolidate G1a/G1b with the exploratory caveat.
+
+**Do not claim.** A like-for-like delay comparison, independent confirmation,
+broad-based improvement, production readiness, or external validity.

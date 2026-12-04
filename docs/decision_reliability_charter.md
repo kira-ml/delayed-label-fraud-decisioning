@@ -2,8 +2,9 @@
 
 > **Repository:** `delayed-label-fraud-decisioning`  
 > **Document:** Flagship project charter  
-> **Status:** Adopted v0.4 — flagship project; R1–R7 approved; G1a survived
-> (tail-driven); G1b pending. Not a validated standard.  
+> **Status:** Adopted v0.5 — flagship project; R1–R7 approved; G1a and G1b
+> survived (tail-driven, exploratory re-analyses); G2 next. Not a validated
+> standard.  
 > **Date:** 2026-12-04  
 > **Owner:** Ken Ira Lacson Talingting  
 > **Scope:** Flagship research project. The applied product is a separate
@@ -12,10 +13,15 @@
 > **At a glance.** This repository is the **flagship project** of a
 > specialization on decision reliability in financial ML. It defines seven audit
 > gates (R1–R7), maps the existing V1/V2/V2.1 evidence to them, and has executed
-> G1a: at 2% review capacity the policy beats a capacity-aware fair baseline by
-> **16.55%** [14.09%, 19.10%]. The advantage is **tail-driven** (top 1% = 99.0%
-> of the positive difference). G1b (2-month delay) is pending. The 22.29% claim
-> remains **partially reliable**, not fully reliable.
+> G1a and G1b:
+>
+> - **G1a (capacity):** **16.55%** [14.09%, 19.10%] at 2% review capacity.
+> - **G1b (2-month delay):** **17.67%** [15.10%, 20.14%] at 2% capacity.
+>
+> Both are **tail-driven** (top 1% = 99.0% / 97.2% of the positive difference)
+> and both are **exploratory re-analyses**, because the test windows were
+> already used. The 22.29% claim remains **partially reliable**, not fully
+> reliable.
 
 ---
 
@@ -53,6 +59,24 @@ history.
 below the pre-registered threshold, the thesis narrows from "the policy is
 reliable" to "here is where it stops being reliable." That is still a result,
 but the positioning changes.
+
+### 0.1 Research protocol
+
+The project follows the **research-protocol** standard:
+
+- Pre-register the hypothesis, endpoint, baseline, and kill criterion before
+  the confirmatory run.
+- No test-set reuse without labeling the result **exploratory**.
+- Record every study in [`research_ledger.md`](research_ledger.md) with its
+  design, estimand, baseline, validity argument, result, decision, and limits.
+- Label every material claim **Observed**, **Derived**, **Inferred**, or
+  **Assumed**.
+- Report negative results and non-findings.
+- State what would change the decision.
+
+G1a and G1b are **pre-registered exploratory re-analyses**: the hypotheses and
+kills were frozen before execution, but the test windows had already been used
+by V1/V2/V2.1. They are not independent out-of-sample confirmations.
 
 ---
 
@@ -296,9 +320,11 @@ fair cost-optimal baseline that V2.1 later showed to be the real competitor.
 Those verdicts are evidence about the *policy vs a naive rule*, not about the
 *policy vs the best simple rule*. H3–H6 are classifier, drift, fairness, and
 calibration diagnostics; they do not substitute for a fair-baseline comparison.
-This was the first open question in §7 (G1). **G1a answered the capacity half:**
-at 2% capacity the policy beats the capacity-aware fair baseline by **16.55%**
-[14.09%, 19.10%], tail-driven. G1b (2-month delay) is still open.
+This was the first open question in §7 (G1). **G1a and G1b answered both
+halves:** at 2% capacity the policy beats the capacity-aware fair baseline by
+**16.55%** [14.09%, 19.10%] on the V1 window, and by **17.67%**
+[15.10%, 20.14%] on the 2-month H2 split. Both are tail-driven and both are
+exploratory re-analyses.
 
 ### R7 — Evidence validity
 
@@ -330,6 +356,10 @@ of rows by paired difference = 99.0% of the positive difference), so the claim
 is a concentrated net-cost reduction, not a broad-based improvement. This
 strengthens R7 for capacity but does not remove the reused-test-window caveat.
 
+G1b repeated the test on the H2 2-month split: **17.67%** [15.10%, 20.14%],
+survived, tail-driven (97.2%). It is a re-development check, not a like-for-like
+delay comparison.
+
 ---
 
 ## 5. Case study: what the audit found here
@@ -341,6 +371,8 @@ strengthens R7 for capacity but does not remove the reused-test-window caveat.
 | V1 | Does a cost-sensitive policy beat a static 0.5 cut-off? | 57.91% lower cost | The decision unit and the comparator |
 | V2 | Does the advantage survive operational stress? | Six verdicts: 3 survived, 1 fragile, 2 killed | Both baseline-relative stress tests (H1, H2) used the naive comparator |
 | V2.1 | Does it beat the best simple rule? | **22.29%** lower cost | The fair baseline was post-hoc; dependence is understated |
+| G1a | Does the fair advantage survive 2% capacity? | **16.55%** [14.09%, 19.10%] | Exploratory re-analysis; tail-driven (99.0%) |
+| G1b | Does it survive 2-month delay? | **17.67%** [15.10%, 20.14%] | Different split; retrained classifier; exploratory; tail-driven (97.2%) |
 
 ### 5.2 The headline correction
 
@@ -393,6 +425,14 @@ The test window is reused, so this is a pre-registered re-analysis, not an
 independent confirmation. G1b (2-month delay) is pending. Full report:
 [`reports/v3/g1_fair_baseline_stress.md`](../reports/v3/g1_fair_baseline_stress.md).
 
+**G1b (2-month delay).** On the H2 split (train 0–1, validation 2–3, test 4–5),
+the policy beats the capacity-aware fair baseline by **17.67%**
+[15.10%, 20.14%] at 2% capacity. The result is tail-driven (top 1% = 97.2% of
+the positive difference). The split and classifier differ from V1, so this is a
+re-development check, not a like-for-like delay comparison. The H2 reproduction
+checks pass exactly. Full report:
+[`reports/v3/g1b_delay.md`](../reports/v3/g1b_delay.md).
+
 ---
 
 ## 6. Evidence map and claim ledger
@@ -408,7 +448,7 @@ Status vocabulary: **Measured**, **Pre-registered**, **Post-hoc**,
 | Advantage vs LGBM + 0.5 survives 2% review capacity | Pre-registered | `h1_capacity.json`; 44.25% vs LGBM + 0.5 | Re-run against the fair baseline; capacity below 2% |
 | Advantage at 2% capacity vs the capacity-aware fair baseline | Measured; pre-registered re-analysis; **tail-driven** | `reports/v3/g1_fair_baseline_stress.md`; 16.55% [14.09%, 19.10%]; 200-point sensitivity 16.65% [14.18%, 19.22%]; top 1% = 99.0% of positive difference | A different capacity, baseline grid, or fresh test window |
 | Advantage at 2% capacity vs the frozen V2.1 baseline | Supporting; tail-driven | 23.37% [20.89%, 25.93%] | Weaker than the capacity-aware comparator at 2%; do not lead with it |
-| Advantage at 2-month delay vs the capacity-aware fair baseline | **Not yet tested** | G1 pre-registration; G1b pending | A G1b result |
+| Advantage at 2-month delay vs the capacity-aware fair baseline | **Exploratory, survived; tail-driven** | `reports/v3/g1b_delay.md`; 17.67% [15.10%, 20.14%]; top 1% = 97.2%; different split | A like-for-like delay test or a fresh test window |
 | Advantage vs LGBM + 0.5 survives two-month delay | Pre-registered, different split | `h2_delay_2m.json`; 58.08% vs LGBM + 0.5 | A like-for-like delay test; fair-baseline comparison |
 | Drift exists but is concentrated in low-importance features | Pre-registered | `h4_drift.json`; max PSI 3.94, 9/28 features | Drift in a top-importance feature that changes decisions |
 | Block-rate disparity is a non-finding; review-rate disparity is larger | Pre-registered + post-hoc note | `h5_fairness.json`; 2.26pp | A different fairness metric, threshold, or decision rule |
@@ -419,27 +459,31 @@ Status vocabulary: **Measured**, **Pre-registered**, **Post-hoc**,
 **Rule.** No new claim enters this table without a source file, an interval
 where applicable, and a stated reversal condition.
 
-**Current verdict.** The 22.29% claim is **partially reliable**. G1a adds a
-survived capacity result: **16.55%** [14.09%, 19.10%] at 2% capacity, but the
-advantage is **tail-driven** (top 1% = 99.0% of the positive difference) and the
-test window is reused. R3–R5 pass with caveats; R1 is corrected in the archive
-but the submitted wording remains; R2, R6, and R7 are partial. The result is
-reportable with those caveats, not as a general or production result.
+**Current verdict.** The 22.29% claim is **partially reliable**. G1a and G1b
+add survived capacity results — **16.55%** [14.09%, 19.10%] at 2% capacity and
+**17.67%** [15.10%, 20.14%] at 2-month delay — but both are **tail-driven**
+(top 1% = 99.0% / 97.2% of the positive difference) and both are **exploratory
+re-analyses** on used test windows. R3–R5 pass with caveats; R1 is corrected in
+the archive but the submitted wording remains; R2, R6, and R7 are partial. The
+result is reportable with those caveats, not as a general or production result.
 
 ---
 
 ## 7. Gaps and the V3 agenda
 
 The agenda is ordered by **credibility gained per unit of work**, not by
-novelty. G1 is the only experiment that is currently authorized. The others are
+novelty. G1 is complete; G2 is the next authorized experiment. The others are
 scoped but gated.
 
 ### G1 — Does the fair-baseline advantage survive the stress tests? (Priority 1)
 
-**Status:** G1a executed 2026-12-04: **survived** at 2% capacity (16.55%
-[14.09%, 19.10%]), **tail-driven**. G1b (2-month delay) is pending.
+**Status:** G1a and G1b executed 2026-12-04. Both **survived** and both are
+**tail-driven exploratory re-analyses**: G1a **16.55%** [14.09%, 19.10%] at 2%
+capacity;
+G1b **17.67%** [15.10%, 20.14%] at 2-month delay and 2% capacity.
 Pre-registration: [`specialization/G1_fair_baseline_preregistration.md`](specialization/G1_fair_baseline_preregistration.md).
-Final report: [`../reports/v3/g1_fair_baseline_stress.md`](../reports/v3/g1_fair_baseline_stress.md).
+Reports: [`../reports/v3/g1_fair_baseline_stress.md`](../reports/v3/g1_fair_baseline_stress.md)
+and [`../reports/v3/g1b_delay.md`](../reports/v3/g1b_delay.md).
 
 **Question.** Re-run the baseline-relative V2 stress tests (H1 capacity and H2
 delay) with the fair cost-optimal two-threshold baseline as the comparator, not
@@ -566,7 +610,7 @@ framing without domain expertise, it is a prompt, not a method.
 | Window | Workstream | Deliverable | Gate |
 |---|---|---|---|
 | **Dec 4–10** | Charter, G1 pre-registration, public-surface alignment | This charter; G1 pre-registration; README/ARCHIVE labels that distinguish the course record from the specialization track | Owner approval of R1–R7 and G1 |
-| **Dec 11–31** | G1: fair-baseline stress test | G1a report (capacity): **survived, 16.55%, tail-driven**. G1b delay pending | G1a kill criterion not triggered; G1b conditional |
+| **Dec 11-31** | G1: fair-baseline stress test | G1a + G1b reports: both survived, **16.55% / 17.67%**, tail-driven, exploratory | Both kill criteria not triggered; G1 complete |
 | **Jan 1–20** | G2: uncertainty under dependence | Block/cluster bootstrap comparison; updated intervals | The widest defensible interval is reported |
 | **Jan 21–31** | G3 scoping, G4 decision | Cost-frontier design; selective-label scoping note; go/no-go for G4 | A written scope, not an implementation |
 | **Feb 1–15** | Consolidation | A 6–8 page specialization research note; one external reader | The reader can state the thesis, the correction, and the main limitation |
@@ -594,8 +638,8 @@ framing without domain expertise, it is a prompt, not a method.
 | Second dataset shows no advantage | External validity is a limitation, not a result |
 | A new cost matrix or split is proposed | It is a new experiment with its own pre-registration; the old result is not overwritten |
 
-**Review dates:** 2026-12-10 (public surface), 2026-12-31 (G1b),
-2027-01-20 (G2), 2027-02-15 (note).
+**Review dates:** 2026-12-10 (public surface), 2027-01-20 (G2),
+2027-02-15 (note).
 
 ---
 
@@ -617,6 +661,8 @@ framing without domain expertise, it is a prompt, not a method.
 - Not a causal claim about the effect of a deployed policy.
 - Not a claim that 22.29% will replicate on another dataset, cost matrix, or
   time window.
+- Not a like-for-like delay comparison; G1b uses a different split and a
+  retrained classifier.
 
 **The cost matrix is an assumption.** Every cost number is a modeling choice,
 not a measured operational cost. The sensitivity sweep bounds the dependence; it
@@ -649,13 +695,15 @@ work. Cross-link only after both public surfaces are consistent.
 For a reviewer with ten minutes:
 
 1. This charter (§0–§5).
-2. [`specialization/G1_fair_baseline_preregistration.md`](specialization/G1_fair_baseline_preregistration.md) — the frozen next experiment.
-3. [`../ARCHIVE.md`](../ARCHIVE.md) — the construct correction.
-4. [`../reports/ablation.md`](../reports/ablation.md) — the fair-baseline correction.
-5. [`../reports/v2_falsification.md`](../reports/v2_falsification.md) — the stress-test audit trail.
-6. [`v2/findings.md`](v2/findings.md) — the consolidated numbers.
-7. [`evaluation_protocol.md`](evaluation_protocol.md) — the pre-registered protocol.
-8. [`../README.md`](../README.md) — the course record, clearly labeled.
+2. [`research_ledger.md`](research_ledger.md) — the protocol audit trail.
+3. [`specialization/G1_fair_baseline_preregistration.md`](specialization/G1_fair_baseline_preregistration.md) — the frozen G1 design and Amendment A1.
+4. [`../reports/v3/g1_fair_baseline_stress.md`](../reports/v3/g1_fair_baseline_stress.md) — G1a capacity result.
+5. [`../reports/v3/g1b_delay.md`](../reports/v3/g1b_delay.md) — G1b 2-month delay result.
+6. [`../ARCHIVE.md`](../ARCHIVE.md) — the construct correction.
+7. [`../reports/ablation.md`](../reports/ablation.md) — the fair-baseline correction.
+8. [`../reports/v2_falsification.md`](../reports/v2_falsification.md) — the stress-test audit trail.
+9. [`evaluation_protocol.md`](evaluation_protocol.md) — the pre-registered protocol.
+10. [`../README.md`](../README.md) — the flagship summary and course record.
 
 For a reviewer who wants the code:
 
@@ -670,8 +718,8 @@ For a reviewer who wants the code:
 
 1. **R1–R7 — adopted 2026-12-04.** The gate names and verdict vocabulary are
    the canonical language for the specialization.
-2. **G1 — approved and pre-registered 2026-12-04.** It is the first experiment:
-   the missing link between V2 and V2.1 and the cheapest credible extension.
+2. **G1 — complete 2026-12-04.** G1a and G1b survived, both tail-driven and
+   exploratory. G2 (temporal dependence) is the next experiment.
 3. **Public naming.** "Decision Reliability for Financial ML" is the working
    name. Alternatives: "Decision Reliability Lab," "Reliable Financial
    Decisions." The name should not imply a product or a certification.
@@ -763,3 +811,4 @@ version of the charter.
 | 0.2 | 2026-12-04 | R1–R7 adopted; G1 pre-registered; status updated | Owner approval of the recommended path |
 | 0.3 | 2026-12-04 | Flagship project positioning; title and status updated | Owner designated this repository as the specialization flagship |
 | 0.4 | 2026-12-04 | G1a result added; claim ledger updated; tail-driven caveat; A1 amendment | G1a executed: survived 16.55% at 2% capacity, tail-driven |
+| 0.5 | 2026-12-04 | G1b result added; exploratory labels; research ledger and protocol reference | G1 complete; both G1 results survived and are tail-driven |

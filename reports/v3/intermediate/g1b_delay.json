@@ -1,0 +1,533 @@
+{
+  "experiment": "G1b",
+  "status": "executed",
+  "generated_at": "2026-12-04T06:36:14.511485+00:00",
+  "preregistration": "docs/specialization/G1_fair_baseline_preregistration.md",
+  "delay_months": 2,
+  "test_rows": 247014,
+  "validation_rows": 287915,
+  "split": {
+    "train": [
+      0,
+      1
+    ],
+    "validation": [
+      2,
+      3
+    ],
+    "test": [
+      4,
+      5
+    ],
+    "censored": [
+      6,
+      7
+    ]
+  },
+  "cost_matrix": {
+    "fraud_loss": 1.0,
+    "false_positive_cost": 0.1,
+    "review_cost": 0.02,
+    "residual_fraud_loss": 0.3,
+    "amount_scaled": true,
+    "fraud_loss_rate": 0.0019187869
+  },
+  "capacity_fractions": [
+    0.01,
+    0.02,
+    0.05,
+    0.1
+  ],
+  "primary_fraction": 0.02,
+  "advantage_threshold": 0.05,
+  "grid_size": 100,
+  "bootstrap": {
+    "n_boot": 2000,
+    "seed": 42
+  },
+  "selected_algorithm": "logistic_regression",
+  "pre_run_checks": {
+    "val_cost_logistic_regression": {
+      "expected": 0.006286748876477432,
+      "actual": 0.006286748876477432,
+      "passed": true
+    },
+    "val_cost_random_forest": {
+      "expected": 0.006783350277866731,
+      "actual": 0.006783350277866731,
+      "passed": true
+    },
+    "val_cost_lightgbm": {
+      "expected": 0.006105125918767693,
+      "actual": 0.006105125918767693,
+      "passed": true
+    },
+    "selected_algorithm": {
+      "expected": "logistic_regression",
+      "actual": "logistic_regression",
+      "passed": true
+    },
+    "policy_cost": {
+      "expected": 0.007288948034374572,
+      "actual": 0.007288948034374572,
+      "passed": true
+    },
+    "baseline_Random": {
+      "expected": 0.047043387240731295,
+      "actual": 0.047043387240731295,
+      "passed": true
+    },
+    "baseline_Approve-all": {
+      "expected": 0.018502271698656758,
+      "actual": 0.018502271698656758,
+      "passed": true
+    },
+    "baseline_Block-all": {
+      "expected": 0.09884095638303901,
+      "actual": 0.09884095638303901,
+      "passed": true
+    },
+    "baseline_LR+0.5": {
+      "expected": 0.018227889160015224,
+      "actual": 0.018227889160015224,
+      "passed": true
+    },
+    "baseline_RF+0.5": {
+      "expected": 0.018475083951605985,
+      "actual": 0.018475083951605985,
+      "passed": true
+    },
+    "baseline_LGBM+0.5": {
+      "expected": 0.01738587430450096,
+      "actual": 0.01738587430450096,
+      "passed": true
+    },
+    "strongest_baseline": {
+      "expected": "LGBM+0.5",
+      "actual": "LGBM+0.5",
+      "passed": true
+    },
+    "h2_advantage": {
+      "expected": 0.5807545880803034,
+      "actual": 0.5807545880803034,
+      "passed": true
+    },
+    "ece_val": {
+      "expected": 0.0034758591058133134,
+      "actual": 0.0034758591058133134,
+      "passed": true
+    },
+    "brier_val": {
+      "expected": 0.008426198344992818,
+      "actual": 0.008426198344992818,
+      "passed": true
+    },
+    "split_n_train": {
+      "expected": 260060,
+      "actual": 260060,
+      "passed": true
+    },
+    "split_n_val": {
+      "expected": 287915,
+      "actual": 287915,
+      "passed": true
+    },
+    "split_n_test": {
+      "expected": 247014,
+      "actual": 247014,
+      "passed": true
+    },
+    "split_n_censored": {
+      "expected": 205011,
+      "actual": 205011,
+      "passed": true
+    },
+    "all_passed": true
+  },
+  "tuned_comparator_a": {
+    "0.01": {
+      "t_lo": 0.060809700491452054,
+      "t_hi": 0.07583074529851568,
+      "validation_cost": 0.010112788281982006,
+      "i_lo": 276281,
+      "i_hi": 279189,
+      "review_band_size": 2908,
+      "reviewed_size": 2880,
+      "K_val": 2880,
+      "n_val": 287915,
+      "n_grid": 100,
+      "n_candidates": 101,
+      "n_pairs": 5050
+    },
+    "0.02": {
+      "t_lo": 0.060809700491452054,
+      "t_hi": 0.09956983012431306,
+      "validation_cost": 0.009583591681266783,
+      "i_lo": 276281,
+      "i_hi": 282097,
+      "review_band_size": 5816,
+      "reviewed_size": 5759,
+      "K_val": 5759,
+      "n_val": 287915,
+      "n_grid": 100,
+      "n_candidates": 101,
+      "n_pairs": 5050
+    },
+    "0.05": {
+      "t_lo": 0.043655012997850774,
+      "t_hi": 0.14821276580531031,
+      "validation_cost": 0.008291297436876134,
+      "i_lo": 270464,
+      "i_hi": 285005,
+      "review_band_size": 14541,
+      "reviewed_size": 14396,
+      "K_val": 14396,
+      "n_val": 287915,
+      "n_grid": 100,
+      "n_candidates": 101,
+      "n_pairs": 5050
+    },
+    "0.1": {
+      "t_lo": 0.027474423138121686,
+      "t_hi": 0.7560364070408213,
+      "validation_cost": 0.007568339290611321,
+      "i_lo": 258831,
+      "i_hi": 287914,
+      "review_band_size": 29083,
+      "reviewed_size": 28792,
+      "K_val": 28792,
+      "n_val": 287915,
+      "n_grid": 100,
+      "n_candidates": 101,
+      "n_pairs": 5050
+    }
+  },
+  "comparator_b_thresholds": {
+    "t_lo": 0.023665268661052376,
+    "t_hi": 0.26886356151283414,
+    "validation_cost": 0.007367339313188262
+  },
+  "results": [
+    {
+      "K": 2471,
+      "K_frac": 0.01,
+      "policy": {
+        "cost": 0.00984238865151773,
+        "counts": {
+          "approve": 236527,
+          "review": 2471,
+          "block": 8016
+        },
+        "review_utilization": 1.0
+      },
+      "comparator_a": {
+        "cost": 0.011728357892293553,
+        "advantage": 0.16080420277889482,
+        "counts": {
+          "approve": 236774,
+          "review": 2471,
+          "block": 7769
+        },
+        "review_utilization": 1.0,
+        "t_lo": 0.060809700491452054,
+        "t_hi": 0.07583074529851568,
+        "validation_cost": 0.010112788281982006,
+        "validation_band_size": 2908,
+        "validation_reviewed_size": 2880,
+        "K_val": 2880,
+        "ci_95": [
+          0.13556617233621598,
+          0.18622711344184398
+        ],
+        "ci_95_month_stratified": [
+          0.13601417003634358,
+          0.18637421032699633
+        ],
+        "cost_difference_ci_95": [
+          0.0015457128955931622,
+          0.002239845017348205
+        ],
+        "excludes_zero": true
+      },
+      "comparator_b": {
+        "cost": 0.01413154122382942,
+        "advantage": 0.30351626226579403,
+        "counts": {
+          "approve": 244039,
+          "review": 2471,
+          "block": 504
+        },
+        "review_utilization": 1.0,
+        "t_lo": 0.023665268661052376,
+        "t_hi": 0.26886356151283414,
+        "validation_cost": 0.007367339313188262,
+        "ci_95": [
+          0.2737769928645236,
+          0.33015949722156496
+        ],
+        "ci_95_month_stratified": [
+          0.2733551705585974,
+          0.33082331700514356
+        ],
+        "cost_difference_ci_95": [
+          0.003727448908753048,
+          0.004842399394830853
+        ],
+        "excludes_zero": true
+      },
+      "comparator_c_lgbm_05": {
+        "cost": 0.01738587430450096,
+        "advantage": 0.433885896151356
+      }
+    },
+    {
+      "K": 4941,
+      "K_frac": 0.02,
+      "policy": {
+        "cost": 0.009367146389338254,
+        "counts": {
+          "approve": 235838,
+          "review": 4941,
+          "block": 6235
+        },
+        "review_utilization": 1.0
+      },
+      "comparator_a": {
+        "cost": 0.011376983795926547,
+        "advantage": 0.17665819365128232,
+        "counts": {
+          "approve": 236944,
+          "review": 4941,
+          "block": 5129
+        },
+        "review_utilization": 1.0,
+        "t_lo": 0.060809700491452054,
+        "t_hi": 0.09956983012431306,
+        "validation_cost": 0.009583591681266783,
+        "validation_band_size": 5816,
+        "validation_reviewed_size": 5759,
+        "K_val": 5759,
+        "ci_95": [
+          0.15097518607183344,
+          0.20140459073826555
+        ],
+        "ci_95_month_stratified": [
+          0.15089439499424123,
+          0.20183755012488477
+        ],
+        "cost_difference_ci_95": [
+          0.0016629206729731917,
+          0.002354394814779729
+        ],
+        "excludes_zero": true
+      },
+      "comparator_b": {
+        "cost": 0.012670750984519096,
+        "advantage": 0.2607268187353006,
+        "counts": {
+          "approve": 241569,
+          "review": 4941,
+          "block": 504
+        },
+        "review_utilization": 1.0,
+        "t_lo": 0.023665268661052376,
+        "t_hi": 0.26886356151283414,
+        "validation_cost": 0.007367339313188262,
+        "ci_95": [
+          0.2314503397164267,
+          0.287468689545187
+        ],
+        "ci_95_month_stratified": [
+          0.23168461547210967,
+          0.28736889852386904
+        ],
+        "cost_difference_ci_95": [
+          0.002835705217827129,
+          0.0037551844966263017
+        ],
+        "excludes_zero": true
+      },
+      "comparator_c_lgbm_05": {
+        "cost": 0.01738587430450096,
+        "advantage": 0.46122086095415804
+      }
+    },
+    {
+      "K": 12351,
+      "K_frac": 0.05,
+      "policy": {
+        "cost": 0.008053846192904047,
+        "counts": {
+          "approve": 231865,
+          "review": 12351,
+          "block": 2798
+        },
+        "review_utilization": 1.0
+      },
+      "comparator_a": {
+        "cost": 0.009858344777004546,
+        "advantage": 0.18304275463256775,
+        "counts": {
+          "approve": 232193,
+          "review": 12351,
+          "block": 2470
+        },
+        "review_utilization": 1.0,
+        "t_lo": 0.043655012997850774,
+        "t_hi": 0.14821276580531031,
+        "validation_cost": 0.008291297436876134,
+        "validation_band_size": 14541,
+        "validation_reviewed_size": 14396,
+        "K_val": 14396,
+        "ci_95": [
+          0.15546261408552067,
+          0.20854455802408325
+        ],
+        "ci_95_month_stratified": [
+          0.15702241959735969,
+          0.20985617089964292
+        ],
+        "cost_difference_ci_95": [
+          0.001495668589249495,
+          0.0021071710061351784
+        ],
+        "excludes_zero": true
+      },
+      "comparator_b": {
+        "cost": 0.01027662177138543,
+        "advantage": 0.21629438427621744,
+        "counts": {
+          "approve": 234159,
+          "review": 12351,
+          "block": 504
+        },
+        "review_utilization": 1.0,
+        "t_lo": 0.023665268661052376,
+        "t_hi": 0.26886356151283414,
+        "validation_cost": 0.007367339313188262,
+        "ci_95": [
+          0.18843003769324707,
+          0.24326857856095527
+        ],
+        "ci_95_month_stratified": [
+          0.18970171205848624,
+          0.24340041137068646
+        ],
+        "cost_difference_ci_95": [
+          0.0018707178873527408,
+          0.0025749614988850836
+        ],
+        "excludes_zero": true
+      },
+      "comparator_c_lgbm_05": {
+        "cost": 0.01738587430450096,
+        "advantage": 0.536759207397524
+      }
+    },
+    {
+      "K": 24702,
+      "K_frac": 0.1,
+      "policy": {
+        "cost": 0.0072557097260195795,
+        "counts": {
+          "approve": 220999,
+          "review": 24702,
+          "block": 1313
+        },
+        "review_utilization": 1.0
+      },
+      "comparator_a": {
+        "cost": 0.009164599608706392,
+        "advantage": 0.20828950136276134,
+        "counts": {
+          "approve": 222311,
+          "review": 24702,
+          "block": 1
+        },
+        "review_utilization": 1.0,
+        "t_lo": 0.027474423138121686,
+        "t_hi": 0.7560364070408213,
+        "validation_cost": 0.007568339290611321,
+        "validation_band_size": 29083,
+        "validation_reviewed_size": 28792,
+        "K_val": 28792,
+        "ci_95": [
+          0.1820889113587403,
+          0.23319398871782387
+        ],
+        "ci_95_month_stratified": [
+          0.18186474614323334,
+          0.23397323156699562
+        ],
+        "cost_difference_ci_95": [
+          0.0016129677465203393,
+          0.0022054132592006902
+        ],
+        "excludes_zero": true
+      },
+      "comparator_b": {
+        "cost": 0.009042914135247396,
+        "advantage": 0.19763589286573735,
+        "counts": {
+          "approve": 221808,
+          "review": 24702,
+          "block": 504
+        },
+        "review_utilization": 1.0,
+        "t_lo": 0.023665268661052376,
+        "t_hi": 0.26886356151283414,
+        "validation_cost": 0.007367339313188262,
+        "ci_95": [
+          0.17121414022351159,
+          0.22329047299390806
+        ],
+        "ci_95_month_stratified": [
+          0.17136083539015903,
+          0.22279984489160773
+        ],
+        "cost_difference_ci_95": [
+          0.0014897935011508395,
+          0.002077301079369079
+        ],
+        "excludes_zero": true
+      },
+      "comparator_c_lgbm_05": {
+        "cost": 0.01738587430450096,
+        "advantage": 0.582666387727123
+      }
+    }
+  ],
+  "verdict": "survived",
+  "verdict_reason": "The policy's advantage over the capacity-aware fair baseline is at least 5% at K = 2% on the 2-month split, and the 95% CI excludes zero.",
+  "primary_endpoint": {
+    "K": 4941,
+    "K_frac": 0.02,
+    "policy_cost": 0.009367146389338254,
+    "comparator_a_cost": 0.011376983795926547,
+    "comparator_a_advantage": 0.17665819365128232,
+    "comparator_a_ci_95": [
+      0.15097518607183344,
+      0.20140459073826555
+    ],
+    "comparator_b_cost": 0.012670750984519096,
+    "comparator_b_advantage": 0.2607268187353006,
+    "comparator_b_ci_95": [
+      0.2314503397164267,
+      0.287468689545187
+    ]
+  },
+  "concentration": {
+    "top1pct_rows": 2471,
+    "top1pct_share_of_positive_difference": 0.9717443374828596,
+    "positive_total": 843.724686531,
+    "negative_total": -347.26670938000007,
+    "top1pct_fraud_rate": 0.1736139214892756,
+    "overall_fraud_rate": 0.01159043616960982,
+    "top1pct_mean_amount": 478.61189801699715,
+    "overall_mean_amount": 493.6847709036735,
+    "top1pct_share_of_all_fraud": 0.14984282221446035,
+    "top1pct_share_of_total_amount": 0.009698061576725309
+  },
+  "code_commit": "e8a290d3ee4cdf13265218061759d521757259a6",
+  "code_dirty": true
+}

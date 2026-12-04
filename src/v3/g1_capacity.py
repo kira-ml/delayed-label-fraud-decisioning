@@ -665,7 +665,10 @@ def write_report(result: dict, checks: dict) -> None:
     lines: list[str] = []
     lines.append("# G1 — Fair-Baseline Stress Test")
     lines.append("")
-    lines.append("> **Status:** Executed pre-registered re-analysis (Amendment A1)")
+    lines.append(
+        "> **Status:** Executed pre-registered exploratory re-analysis "
+        "(Amendment A1; V1 test window reused)"
+    )
     lines.append("> **Date:** 2026-12-04")
     lines.append(
         "> **Pre-registration:** "
@@ -676,6 +679,9 @@ def write_report(result: dict, checks: dict) -> None:
         "> **Scope:** Capacity only (G1a). The 2-month delay test "
         "(G1b) is conditional on G1a surviving."
     )
+    g1b_path = REPORT_PATH.parent / "g1b_delay.md"
+    if g1b_path.exists():
+        lines.append("> **G1b:** executed; see [`g1b_delay.md`](g1b_delay.md).")
     lines.append("")
     lines.append("---")
     lines.append("")
@@ -1020,7 +1026,7 @@ def write_report(result: dict, checks: dict) -> None:
     )
     lines.append(
         f"| Advantage at 2% capacity vs the capacity-aware fair "
-        f"baseline | {verdict.capitalize()}; tail-driven | This report; "
+        f"baseline | Exploratory, {verdict}; tail-driven | This report; "
         f"{_fmt_pct(primary['comparator_a_advantage'])} "
         f"{_fmt_ci(primary['comparator_a_ci_95'])}; {tail} |"
     )

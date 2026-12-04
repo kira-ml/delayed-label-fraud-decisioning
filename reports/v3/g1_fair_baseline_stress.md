@@ -1,9 +1,10 @@
 # G1 — Fair-Baseline Stress Test
 
-> **Status:** Executed pre-registered re-analysis (Amendment A1)
+> **Status:** Executed pre-registered exploratory re-analysis (Amendment A1; V1 test window reused)
 > **Date:** 2026-12-04
 > **Pre-registration:** [`docs/specialization/G1_fair_baseline_preregistration.md`](../../docs/specialization/G1_fair_baseline_preregistration.md)
 > **Scope:** Capacity only (G1a). The 2-month delay test (G1b) is conditional on G1a surviving.
+> **G1b:** executed; see [`g1b_delay.md`](g1b_delay.md).
 
 ---
 
@@ -133,7 +134,7 @@ This is a **tail-risk claim** about a small number of applications with large re
 | Claim | Status | Evidence |
 |---|---|---|
 | Policy beats the best fair baseline by 22.29% (unconstrained) | Unchanged | `reports/ablation.md` |
-| Advantage at 2% capacity vs the capacity-aware fair baseline | Survived; tail-driven | This report; 16.55% [14.09%, 19.10%]; top 1% = 99.0% of positive difference |
+| Advantage at 2% capacity vs the capacity-aware fair baseline | Exploratory, survived; tail-driven | This report; 16.55% [14.09%, 19.10%]; top 1% = 99.0% of positive difference |
 | V2 H1/H2 are about LGBM + 0.5, not the fair baseline | Confirmed | `docs/decision_reliability_charter.md` R6 |
 | Grid sensitivity (200-point) | Secondary pass | `reports/v3/intermediate/g1a_grid_sensitivity.json`; 16.65% [14.18%, 19.22%] |
 
