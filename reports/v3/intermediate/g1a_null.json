@@ -1,7 +1,7 @@
 {
   "experiment": "G1a post-hoc label-permutation null",
   "status": "post-hoc diagnostic; not pre-registered",
-  "generated_at": "2026-12-04T16:56:25.413051+00:00",
+  "generated_at": "2026-12-04T17:05:16.664500+00:00",
   "test_rows": 227491,
   "K": 4550,
   "n_permutations": 500,
@@ -15,5 +15,5 @@
   "null_max": 0.06835350412492368,
   "p_value": 0.001996007984031936,
   "observed_above_null_max": true,
-  "code_commit": "2a5fd1582bb1da59d0b2efcfa66ba8f4bb5bbdc3"
+  "code_commit": "8d043882d050551f6ee3be0294cda8fa6c011cb5"
 }
