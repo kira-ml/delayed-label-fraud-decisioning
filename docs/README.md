@@ -30,11 +30,13 @@ The research layer that sits above the course record.
 2. [`research_ledger.md`](research_ledger.md) — protocol audit trail for every study
 3. [`specialization/G1_fair_baseline_preregistration.md`](specialization/G1_fair_baseline_preregistration.md) — the frozen G1 design and Amendment A1
 4. [`specialization/G2_temporal_dependence_preregistration.md`](specialization/G2_temporal_dependence_preregistration.md) — the frozen G2 dependence audit
-5. [`../reports/v3/g1_fair_baseline_stress.md`](../reports/v3/g1_fair_baseline_stress.md) — G1a capacity result
-6. [`../reports/v3/g1b_delay.md`](../reports/v3/g1b_delay.md) — G1b 2-month delay result
-7. [`../ARCHIVE.md`](../ARCHIVE.md) — the account-opening construct correction
-8. [`../reports/ablation.md`](../reports/ablation.md) — the fair-baseline correction
-9. [`../reports/v2_falsification.md`](../reports/v2_falsification.md) — the stress-test audit trail
+5. [`specialization/G3_cost_frontier_preregistration.md`](specialization/G3_cost_frontier_preregistration.md) — the frozen G3 cost frontier
+6. [`../reports/v3/g1_fair_baseline_stress.md`](../reports/v3/g1_fair_baseline_stress.md) — G1a capacity result
+7. [`../reports/v3/g1b_delay.md`](../reports/v3/g1b_delay.md) — G1b 2-month delay result
+8. [`../reports/v3/g2_temporal_dependence.md`](../reports/v3/g2_temporal_dependence.md) — G2 dependence audit
+9. [`../ARCHIVE.md`](../ARCHIVE.md) — the account-opening construct correction
+10. [`../reports/ablation.md`](../reports/ablation.md) — the fair-baseline correction
+11. [`../reports/v2_falsification.md`](../reports/v2_falsification.md) — the stress-test audit trail
 
 ---
 

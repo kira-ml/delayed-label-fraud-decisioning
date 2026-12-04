@@ -554,6 +554,9 @@ the block length.
 
 ### G3 — Where is the cost-misspecification frontier? (Priority 2)
 
+**Status:** Pre-registered 2026-12-04. See
+[`specialization/G3_cost_frontier_preregistration.md`](specialization/G3_cost_frontier_preregistration.md).
+
 **Question.** For which cost vectors does the deployed policy remain the best
 action rule?
 
