@@ -43,6 +43,18 @@ unconstrained setting to a capacity-constrained operating point.
 **Smallest effect that changes the decision.** 5% relative advantage with a 95%
 CI excluding zero; below that, the claim is narrowed to a boundary condition.
 
+**Competing hypothesis.** The 22.29% fair-baseline advantage is an artifact of
+unconstrained review; at 2% capacity the capacity-aware baseline erases it
+(<5% or CI includes zero).
+
+**Cost of errors (Assumed).** False positive 0.1; missed fraud =
+`amount × 0.0019187869`; review 0.02 + 0.3 × p residual. The cost matrix is an
+assumption, not a measured operational cost.
+
+**Identification.** Not a causal estimand. Identification is by a frozen
+temporal split, a pre-registered comparator, and no test-window tuning; it is
+not randomization.
+
 **Design.**
 - Frozen V1 test window: 227,491 applications, months 5–6.
 - Frozen LR classifier; no retraining; no test-score recomputation.
@@ -67,10 +79,16 @@ CI excluding zero; below that, the claim is narrowed to a boundary condition.
 reproduced only to validate the code, not to support the claim.
 
 **Metrics.** Realized cost per application; relative advantage; 95% paired
-bootstrap CI; month-stratified CI; top-1% concentration.
+bootstrap CI; month-stratified CI; top-1% concentration. Counter-metrics:
+action distribution, review utilization, net/positive/negative cost difference.
 
 **Tests.** Pre-run checks exact (V1 0.007491; V2.1 0.009640 / 22.29%; H1
 44.25%); 200-point grid sensitivity; unit tests; brute-force tuner cross-check.
+**Not tested in G1a:** target-shuffle null, adversarial validation,
+selective-label bias, second dataset.
+
+**Reproduction.** `python -m src.v3.g1_capacity --run`; seed 42; Python 3.11;
+`g1a_capacity.json` records the code commit and pre-registration commit.
 
 **Result.** **Observed:** policy 0.009923; comparator A 0.011891; advantage
 **16.55%** [14.09%, 19.10%]; month-stratified CI [14.12%, 18.95%].
@@ -106,6 +124,17 @@ H2 test window at `K = 2%`.
 **Smallest effect that changes the decision.** 5% relative advantage with a 95%
 CI excluding zero.
 
+**Competing hypothesis.** The capacity-constrained advantage is specific to the
+1-month regime; under a 2-month delay it falls below 5%.
+
+**Cost of errors (Assumed).** Same frozen cost matrix as G1a: false positive
+0.1; missed fraud = `amount × 0.0019187869`; review 0.02 + 0.3 × p residual.
+The matrix is an assumption.
+
+**Identification.** Not a causal estimand. Identification is by the H2
+temporal split and a pre-registered comparator; it is not randomization, and
+the split/classifier differ from V1.
+
 **Design.**
 - H2 split: train 0–1, validation 2–3, test 4–5; censored 6–7.
 - H2-selected LR config `C=10.0`, `max_iter=1000`; reused, not re-opened.
@@ -130,11 +159,17 @@ reference `reports/v2/intermediate/h2_delay_2m.json`.
 baseline is supporting only.
 
 **Metrics.** Realized cost per application; relative advantage; 95% paired
-bootstrap CI; month-stratified CI; top-1% concentration.
+bootstrap CI; month-stratified CI; top-1% concentration. Counter-metrics:
+action distribution, review utilization, net/positive/negative cost difference.
 
 **Tests.** H2 reproduction exact: policy 0.007289, strongest baseline 0.017386,
 advantage 58.08%, ECE 0.003476, split counts all match. Unit tests and the G1a
 brute-force tuner cross-check apply to the shared capacity code.
+**Not tested in G1b:** target-shuffle null, adversarial validation,
+selective-label bias, second dataset, a like-for-like delay split.
+
+**Reproduction.** `python -m src.v3.g1b_delay --run`; seed 42; Python 3.11;
+`g1b_delay.json` records the code commit.
 
 **Result.** **Observed:** policy 0.009367; comparator A 0.011377; advantage
 **17.67%** [15.10%, 20.14%]; month-stratified CI [15.09%, 20.18%].
@@ -187,7 +222,31 @@ synthetic dataset and cost matrix; tuning uncertainty; temporal dependence.
 
 ---
 
-## 6. What would change the decisions
+## 6. Protocol compliance — G1
+
+| Protocol requirement | G1a | G1b |
+|---|---|---|
+| Decision and estimand stated | Yes | Yes |
+| Competing hypothesis stated | Yes | Yes |
+| Data provenance and split | Frozen V1 test | H2 split; reproduction exact |
+| Leakage / construct audit | R1 corrected; temporal split | H2 split; temporal |
+| Pre-registration before execution | Yes (with A1 amendment) | Yes (§3.8) |
+| Baseline is the strongest fair simple rule | Capacity-aware two-threshold | Capacity-aware two-threshold |
+| Primary metric and counter-metrics | Cost, CI, concentration, actions | Cost, CI, concentration, actions |
+| Interval reported | Row and month-stratified | Row and month-stratified |
+| Negative / non-findings reported | Yes | Yes |
+| Reproducibility record | Code commit, seed, command | Code commit, seed, command |
+| Test-set reuse labeled | **Exploratory** | **Exploratory** |
+| Null / adversarial falsification | **Not run** | **Not run** |
+| Selective-label bias | **Not modeled** | **Not modeled** |
+| External validity | **Not tested** | **Not tested** |
+
+The missing rows are limitations, not claims. G2 addresses temporal dependence;
+a null test and selective-label study remain candidates.
+
+---
+
+## 7. What would change the decisions
 
 | Trigger | Consequence |
 |---|---|
@@ -200,7 +259,7 @@ synthetic dataset and cost matrix; tuning uncertainty; temporal dependence.
 
 ---
 
-## 7. Standing protocol rules
+## 8. Standing protocol rules
 
 1. Pre-register the hypothesis, endpoint, baseline, and kill criterion before
    running the confirmatory test.
