@@ -1,0 +1,148 @@
+# Decisions
+
+> Material, hard-to-reverse decisions for this repository. Each entry states the
+> options, the decision, the assumptions, and the condition that would reverse
+> it. Results belong in reports; decisions belong here.
+
+---
+
+## D1 — Reposition the repository as the research layer of "Decision Reliability for Financial ML"
+
+**Date:** 2026-12-04  
+**Status:** Accepted  
+**Owner:** Ken Ira Lacson Talingting
+
+**Context.** The course project was submitted and is preserved. The repository
+was archived as `v2.1.0` on 2026-11-19 after the construct correction (BAF is
+account-opening, not transaction data). `onboarding-audit` is a separate applied
+product. The strongest material in this repository is its own correction: the
+headline falls from 57.91% to 22.29% when the baseline is made fair.
+
+**Options.**
+
+| Option | What it means | Why not |
+|---|---|---|
+| A. Leave as archive | Keep v2.1.0 as the final state | Abandons the correction as a research asset |
+| B. Rewrite as a product | Build an app like `onboarding-audit` | Duplicates the product; loses the research identity |
+| C. Add a research layer | Preserve the course record; add definitions, an audit protocol, and a bounded agenda | **Chosen** |
+
+**Decision.** Adopt option C. The repository becomes the research and
+measurement layer of the specialization. The submitted paper, frozen split,
+cost matrix, and V1/V2/V2.1 results are preserved as evidence, not rewritten.
+
+**Consequences.**
+- New claims must pass the R1–R7 audit in
+  [`docs/decision_reliability_charter.md`](docs/decision_reliability_charter.md).
+- The first authorized experiment is G1: re-run the capacity and delay stress
+  tests against the fair cost-optimal baseline.
+- The public surface must distinguish the course record from the specialization
+  track before new analysis is promoted.
+- No production, GCash, or external-validity claim is permitted.
+
+**Assumptions.**
+- The course artifact is submitted and should not be silently revised.
+- `onboarding-audit` remains a separate product.
+- The BAF construct correction is accepted.
+
+**Review.** 2026-12-10 (charter and public surface), 2026-12-31 (G1).
+
+**Reversal.** If G1 collapses the fair-baseline advantage below the
+pre-registered threshold, the thesis narrows to a boundary result. If the owner's
+goals shift to product work, this repository stays a research case study and the
+product remains `onboarding-audit`.
+
+---
+
+## D2 — Preserve the submitted course paper; add a specialization note
+
+**Date:** 2026-12-04  
+**Status:** Accepted
+
+**Context.** `paper/paper_imrad.md` is the submitted course artifact. It still
+uses transaction wording that `ARCHIVE.md` supersedes. Rewriting it would erase
+the record of what was submitted and create an inconsistency with the graded
+version.
+
+**Decision.** Preserve `paper/paper_imrad.md` as the course record. Any
+specialization paper is a new file (working title:
+`paper/decision_reliability_note.md`) that cites the course paper as the V1/V2
+record and leads with the fair-baseline correction.
+
+**Consequences.**
+- The README must label the course paper and the specialization note
+  separately.
+- The specialization note must not silently reuse the 57.91% headline.
+- The course paper's transaction wording is labeled "superseded by
+  `ARCHIVE.md`," not edited away.
+
+**Review.** When the specialization note is drafted (target 2027-02-15).
+
+**Reversal.** If the course artifact is not actually submitted or graded, the
+owner may choose to correct it in place instead.
+
+---
+
+## D3 — Adopt R1–R7 and freeze G1 as the first specialization experiment
+
+**Date:** 2026-12-04  
+**Status:** Accepted
+
+**Context.** The charter defined seven audit gates and a first experiment (G1:
+re-run the capacity and delay stress tests against the fair cost-optimal
+baseline). The owner approved the recommended path.
+
+**Decision.** Adopt R1–R7 as the audit vocabulary. Freeze
+[`docs/specialization/G1_fair_baseline_preregistration.md`](docs/specialization/G1_fair_baseline_preregistration.md)
+before execution. G1a (capacity at K = 2%) is confirmatory; G1b (2-month delay)
+is conditional on G1a surviving; G1c (frozen V2.1 baseline under capacity) is
+supporting; G1d is a reproduction check.
+
+**Consequences.**
+- No G1 test result may be inspected before the pre-registration is committed.
+- The capacity-aware fair baseline is the primary comparator; the frozen V2.1
+  baseline and LGBM + 0.5 are supporting/comparison only.
+- A pass at K = 5% or 10% cannot rescue a failure at K = 2%.
+- The result is a pre-registered re-analysis of a used test window, not an
+  independent confirmation.
+- The README headline does not change until the G1 report and claim ledger are
+  written.
+
+**Review.** 2026-12-31 (G1a report), 2027-01-20 (G2).
+
+**Reversal.** If the capacity-aware baseline tuning is degenerate or the
+pre-run reproduction checks fail, G1 is inconclusive and the code is fixed
+before execution. If G1a is killed, the thesis narrows to a capacity boundary;
+G1b is not run.
+
+---
+
+## D4 — Designate this repository the flagship project of Decision Reliability for Financial ML
+
+**Date:** 2026-12-04  
+**Status:** Accepted  
+**Owner:** Ken Ira Lacson Talingting
+
+**Context.** The specialization is Decision Reliability for Financial ML. The
+repository already contains the V1/V2/V2.1 case study, the R1–R7 audit, and the
+frozen G1 experiment. `onboarding-audit` is a separate applied product for the
+portfolio.
+
+**Decision.** This repository is the **flagship project** of the specialization.
+It owns the definition, the audit protocol, the case study, the claim ledger,
+and the research line. `onboarding-audit` remains a separate applied product and
+does not replace or subsume the flagship.
+
+**Consequences.**
+- The public README leads with the flagship identity and the fair-baseline
+  result, then labels the submitted course record below it.
+- The charter is titled and scoped as the flagship charter.
+- New work is prioritized by its contribution to the flagship research line
+  (R1–R7 and G1–G6), not by product features.
+- The two repositories share method but do not share claims; neither claims the
+  other's work.
+
+**Review.** 2026-12-31 (G1a), 2027-02-15 (specialization note).
+
+**Reversal.** If the owner later decides the flagship should be a different
+repository, this decision is superseded by a new entry; the research artifacts
+remain valid.

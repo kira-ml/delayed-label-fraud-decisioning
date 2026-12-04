@@ -1,15 +1,51 @@
-# Delayed-Label Fraud Decisioning
+# Decision Reliability for Financial ML
 
-A cost-sensitive fraud decision pipeline on the Bank Account Fraud (BAF)
-dataset, evaluated under a delayed, censored, and biased label regime.
+**Flagship project — delayed-label fraud decisioning case study**
 
-> **Course:** Introduction to Machine Learning - Final Group Project  
+This is the flagship research project for the **Decision Reliability for
+Financial ML** specialization. It asks when a financial ML decision claim should
+be believed, using a cost-sensitive **account-opening** fraud policy on the Bank
+Account Fraud (BAF) dataset as the case study.
+
+**Signature finding.** The V1 headline — **57.91%** lower cost than a 0.5
+cut-off — falls to **22.29%** (95% CI [19.71%, 24.95%]) against the best fair
+cost-optimal baseline. Most of the original gap was threshold placement, not
+modeling. **Robustness is not reliability:** a result can survive operational
+stress tests and still fail the evidence audit.
+
+**Current status (2026-12-04).**
+- The R1–R7 audit protocol is adopted.
+- The current 22.29% claim is **partially reliable**: R3–R5 pass with caveats;
+  R1 is corrected in `ARCHIVE.md`; R2, R6, and R7 are partial.
+- G1 is pre-registered: re-run the capacity and delay stress tests against the
+  capacity-aware fair baseline.
+
+**Start here**
+1. [`docs/decision_reliability_charter.md`](docs/decision_reliability_charter.md) — definition, R1–R7, evidence map, agenda.
+2. [`docs/specialization/G1_fair_baseline_preregistration.md`](docs/specialization/G1_fair_baseline_preregistration.md) — the frozen next experiment.
+3. [`reports/ablation.md`](reports/ablation.md) — the fair-baseline correction.
+4. [`reports/v2_falsification.md`](reports/v2_falsification.md) — the stress-test audit trail.
+5. [`ARCHIVE.md`](ARCHIVE.md) — the account-opening construct correction.
+
+**What this is not.** Not a production fraud system, not a claim about GCash or
+any bank's data, and not a validated benchmark. BAF is a public synthetic
+account-opening benchmark; the cost matrix is an assumption.
+
+---
+
+> **Course record (submitted).** The remainder of this README is the original
+> Introduction to Machine Learning final project, preserved as the submitted
+> record. Its transaction wording is **superseded** by
+> [`ARCHIVE.md`](ARCHIVE.md): BAF is account-opening data, not transaction
+> authorization data. The 57.91% figure is disclosed as an inflated comparison;
+> the defensible result is 22.29% vs the best fair baseline.
+
+> **Course:** Introduction to Machine Learning — Final Group Project  
 > **Institution:** National University Philippines  
 > **Instructor:** Ken Oliver Caparros  
 > **Lead Author:** Ken Ira Lacson Talingting  
-> **Co-Authors:** [Group member names]
-
----
+> **Group:** Course group project; the V2/V2.1 extension and this flagship
+> framing are the lead author's work.
 
 ## Course Context
 

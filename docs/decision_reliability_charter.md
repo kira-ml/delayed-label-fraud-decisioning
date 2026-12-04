@@ -1,0 +1,735 @@
+# Decision Reliability for Financial ML — Flagship Project Charter
+
+> **Repository:** `delayed-label-fraud-decisioning`  
+> **Document:** Flagship project charter  
+> **Status:** Adopted v0.3 — flagship project; R1–R7 approved; G1 pre-registered. Not a validated standard.  
+> **Date:** 2026-12-04  
+> **Owner:** Ken Ira Lacson Talingting  
+> **Scope:** Flagship research project. The applied product is a separate
+> repository (`onboarding-audit`).
+
+> **At a glance.** This repository is the **flagship project** of a
+> specialization on decision reliability in financial ML. It defines seven audit
+> gates (R1–R7), maps the existing V1/V2/V2.1 evidence to them, and pre-registers
+> one next experiment: re-run the capacity and delay stress tests against the
+> fair cost-optimal baseline. The current 22.29% claim is **partially reliable**,
+> not fully reliable.
+
+---
+
+## 0. Decision record
+
+**Decision.** Reposition this repository from a completed course project into
+the **flagship project** of a specialization: **Decision Reliability for
+Financial ML**. The submitted course artifact is preserved. New claims must pass
+the audit protocol in §4 before they are reported.
+
+**Why.** The course project answered a narrow question: does a cost-sensitive
+policy beat a naive baseline? The stronger question is: *when should anyone
+believe that comparison?* This repository already contains the evidence for the
+stronger question. Its own headline fell from **57.91%** to **22.29%** when the
+baseline was made fair, and its decision unit was misdescribed as a transaction
+for two versions. Those are reliability failures, not modeling failures. They
+are the most interesting thing the project produced.
+
+**Options considered.**
+
+| Option | What it means | Why not |
+|---|---|---|
+| A. Leave as archive | Keep v2.1.0 as the final state | Abandons the strongest material: the correction itself |
+| B. Rewrite as a product | Turn this into an app like `onboarding-audit` | Duplicates the product and loses the research identity |
+| C. Add a research layer | Preserve the course record; add definitions, an audit protocol, and a bounded research agenda | **Chosen** |
+
+**What changes.** Framing, claims, roadmap, and the public reading order.
+
+**What does not change.** The submitted paper, the frozen split, the cost
+matrix, and the V1/V2/V2.1 results. They are evidence, not drafts to be
+rewritten. Corrections are added as labels and notes, not by silently editing
+history.
+
+**Reversal.** If the fair-baseline stress test in §7 collapses the advantage
+below the pre-registered threshold, the thesis narrows from "the policy is
+reliable" to "here is where it stops being reliable." That is still a result,
+but the positioning changes.
+
+---
+
+## 1. The question
+
+Financial ML systems are usually evaluated as predictors. They are deployed as
+**decision rules**. The gap between the two is where reliability is lost.
+
+A model can have good discrimination, pass calibration, and still support a bad
+decision because:
+
+- the label arrives after the decision;
+- the label is observed only for cases the incumbent policy chose to
+  investigate;
+- the cost of an error is asymmetric, unknown, or changes with the amount;
+- review capacity is finite;
+- the population drifts, and the policy's own decisions change the future data;
+- the comparator was weak, so the measured advantage was mostly a threshold
+  artifact.
+
+The project has studied delay, asymmetric costs, capacity, and drift. It did
+not model selective labels or feedback. The V2.1 correction exposed the weak
+comparator. The specialization starts from the comparator because it is the one
+the project can prove with its own record.
+
+**The central claim of this charter:**
+
+> A result can survive every operational stress test and still fail the
+> evidence audit. Reliability is not robustness. Robustness asks whether the
+> result changes under stress. Reliability asks whether the result should have
+> been believed in the first place.
+
+---
+
+## 2. Definition
+
+**Decision reliability** is the property that a decision policy's measured
+advantage survives an adversarial audit of:
+
+1. the **decision construct** — the unit, action set, and population match the
+   data-generating process;
+2. the **labels** — delay, censoring, selection, and noise are represented or
+   bounded;
+3. the **time order** — features are point-in-time and the split is
+   chronological;
+4. the **probability** — the score means what the policy assumes it means;
+5. the **decision model** — costs, actions, and capacity are explicit and
+   stress-tested;
+6. the **operating stress** — delay, capacity, drift, retraining, and subgroup
+   variation are tested;
+7. the **evidence** — the baseline is the strongest fair one, the uncertainty
+   is appropriate, and the claim is reproducible.
+
+A claim is **reliable** when it passes all seven gates. A policy is reliable
+*relative to a claim*: the same policy can be reliable for "lower cost than
+approve-all" and unreliable for "lower cost than the best cost-optimal rule."
+
+Reliability is therefore a **profile**, not a scalar. It is reported as a set
+of gate verdicts with evidence, not as a single score.
+
+### 2.1 Three layers
+
+| Layer | Question | Typical failure |
+|---|---|---|
+| Prediction reliability | Is `p` calibrated and discriminative? | Good AUC, wrong probabilities |
+| Decision reliability | Does the policy minimize cost under the operating constraints? | Right probabilities, wrong action set or cost model |
+| Evidence reliability | Would the measured advantage survive a fair comparison and a re-run? | Right policy, weak baseline, optimistic interval |
+
+The course project spent most of its effort on the first two. The
+specialization makes the third the primary object.
+
+### 2.2 What reliability is not
+
+- It is not accuracy, AUC, F1, or calibration alone.
+- It is not "the model generalizes" in the abstract.
+- It is not a compliance certification or a production-readiness claim.
+- It is not a guarantee that the policy is optimal; it is a judgment that the
+  evidence for the policy is adequate for the stated decision.
+
+---
+
+## 3. Why this is a specialization
+
+The same seven questions recur across financial ML:
+
+| Domain | Decision | Delayed / selective label | Asymmetric cost |
+|---|---|---|---|
+| Account opening | approve / review / reject | fraud discovered after onboarding | false rejection vs fraud loss |
+| Credit underwriting | approve / price / decline | default observed after months | lost margin vs default loss |
+| Transaction fraud | approve / challenge / block | chargeback after weeks | friction vs fraud loss |
+| AML | escalate / close | investigation outcome after review | analyst cost vs regulatory penalty |
+| Collections | contact / restructure / write off | recovery after treatment | contact cost vs loss given default |
+
+The transferable skill is not a model class. It is the ability to **audit a
+decision claim**: find the construct error, the leak, the weak baseline, the
+censored label, the cost assumption, and the interval that ignores dependence.
+
+This is distinct from MLOps (how to serve a model) and from model-risk
+compliance (how to document a model for a regulator). It sits between them: the
+measurement science that makes either activity meaningful.
+
+---
+
+## 4. The reliability audit protocol (R1–R7)
+
+The gates are sequential in presentation but **conjunctive in verdict**. A
+failure at any gate blocks the claim, regardless of the others. R7 can
+invalidate a result that passed R1–R6; that is exactly what happened here.
+
+| Gate | Core question | Minimum test | Failure mode |
+|---|---|---|---|
+| **R1 Construct** | Does the decision unit match the data? | Written construct table: unit, action set, population, time | Evaluating a transaction policy on account-opening data |
+| **R2 Labels** | Are labels observed, delayed, censored, or selected? | Observation diagram + censoring count + selection assumption | Treating unobserved fraud as legitimate |
+| **R3 Time** | Is every feature available at decision time? | Chronological split + point-in-time feature audit | Random split, target leakage, future aggregate |
+| **R4 Probability** | Does `p` mean `P(fraud)` where it is used? | Reliability curve + ECE gate | Uncalibrated score fed into expected cost |
+| **R5 Decision** | Are actions, costs, and capacity explicit? | Cost matrix + argmin rule + sensitivity sweep | Hidden threshold, omitted review action, untested cost |
+| **R6 Stress** | Does the advantage survive plausible operating shifts? | Pre-registered delay, capacity, drift, retraining, subgroup tests | One-shot result presented as robust |
+| **R7 Evidence** | Is the comparator the strongest fair one? | Fair baseline + interval + claim ledger + reproduction | Beating a 0.5 cut-off on a 1% base rate |
+
+### R1 — Construct validity
+
+**Question.** Is the decision unit the one the data actually measures?
+
+**Minimum test.** A one-page construct table: unit of analysis, action set,
+population, decision time, label time, and the mapping to the dataset. Every
+column must be defensible from the data card, not from the project narrative.
+
+**Failure mode.** A policy that is internally coherent but answers a different
+decision than the one claimed. The numbers can be correct and the framing
+wrong.
+
+**This project.** **Fail, then corrected.** BAF is one million online
+**account-opening** applications, not transaction authorizations. The V1
+narrative and the submitted paper describe transactions and use
+`proposed_credit_limit` as a transaction-amount proxy. `ARCHIVE.md` records the
+correction: the result is valid as an account-opening cost-sensitive policy
+study. The submitted artifact is preserved; the correction is the record.
+
+### R2 — Label validity
+
+**Question.** Who gets a label, when, and why?
+
+**Minimum test.** An observation diagram with four states: observed on time,
+observed late, censored, never observed. Report the count and rate of each. If
+labels are selective, state the selection mechanism and its direction of bias.
+
+**Failure mode.** Treating censored or unreviewed cases as negatives; measuring
+on a label set that the incumbent policy selected.
+
+**This project.** **Partial.** The one-month delay is simulated
+(`label_month = month + 1`), and the 9.68% censored month is counted and
+excluded, not labeled negative. The two-month regime raises censoring to 20.50%
+and still reports it. **Not modeled:** labels are observed by time, not by
+action. In a real review queue, only investigated cases may receive an outcome.
+That selection is the largest open label gap; it is scoped in §7 (G4), not
+claimed as solved.
+
+### R3 — Temporal validity
+
+**Question.** Is the past the only thing the model sees?
+
+**Minimum test.** A chronological split with no shuffling; preprocessing fit on
+the training window; a feature-availability audit for every column; one
+documented use of the test window.
+
+**Failure mode.** A random split on temporal data, a future aggregate, or
+preprocessing fit on the full dataset. The result looks better because the
+model has seen the future.
+
+**This project.** **Pass with caveat.** Train months 0–2, validation 3–4, test
+5–6, censored 7. No shuffling. Preprocessing is fit within each training fold.
+The test window was used once for the V1 policy. V2.1 reuses the same test
+window to evaluate fair baselines tuned on validation; that is an evaluation,
+not tuning, but it is still a second look at the same window and is recorded
+as a caveat, not hidden.
+
+### R4 — Probability validity
+
+**Question.** Does `p` mean what the expected-cost rule assumes?
+
+**Minimum test.** A reliability curve and ECE on the window where decisions are
+made. If a calibration step is applied, it must be fit before the evaluation
+window and documented. Check calibration by relevant stratum, not only in
+aggregate.
+
+**Failure mode.** A ranking score used as a probability; good aggregate ECE
+that hides a badly calibrated high-risk stratum.
+
+**This project.** **Pass with caveat.** Validation ECE is **0.0033** (gate
+< 0.05); no calibration step is applied. The aggregate gate passes. The
+stratified check (H6) found a block-stratum ECE of **0.0600**, above the gate,
+but bounded the resulting cost bias at roughly **2.1%** — below the 5%
+materiality threshold. Aggregate calibration is not stratified calibration;
+the caveat stays visible.
+
+### R5 — Decision validity
+
+**Question.** Are the actions, costs, and capacity the real ones?
+
+**Minimum test.** A frozen cost matrix with a source or an explicit assumption
+for every entry; the argmin rule as the source of truth; a sensitivity sweep
+over every cost parameter; a capacity constraint if review is finite.
+
+**Failure mode.** A threshold chosen to make a metric look good; a review action
+omitted because it is inconvenient; a cost matrix treated as ground truth.
+
+**This project.** **Pass with caveat.** Three actions (approve, review, block),
+an explicit expected-cost rule, amount-conditioned fraud loss, and a 2×
+one-at-a-time sensitivity sweep. Minimum advantage vs the strongest 0.5
+baseline is 47.76% at `review_cost=0.04`. Capacity is implemented and tested in
+V2 (H1). Caveats: the cost matrix is an assumption, not an estimate; the amount
+is a proxy (`proposed_credit_limit`); the sweep is one-at-a-time, not a joint
+cost-uncertainty set.
+
+### R6 — Stress validity
+
+**Question.** Does the advantage survive the conditions the measurement did not
+control?
+
+**Minimum test.** Pre-register hypotheses, thresholds, and kill criteria before
+the tests run. Report every verdict, including non-findings. Do not add tests
+after seeing the result.
+
+**Failure mode.** A single split presented as robust; a stress test run only
+against the weak comparator; a non-finding reported as a success.
+
+**This project.** **Partial.** Six hypotheses were pre-registered and reported:
+
+| Test | Verdict | Key result | Comparator |
+|---|---|---|---|
+| Review capacity | Survived | 44.25% at 2% capacity (K = 4,550) | LGBM + 0.5 |
+| Two-month delay | Survived | 58.08% on a separate split | LGBM + 0.5 |
+| Rolling retraining | Confirmed, fragile | LR selected both steps; LGBM–LR gap 4.25% / 4.17% | Classifier comparison |
+| Feature drift | Survived | Max PSI 3.94; 9/28 features drift | Diagnostic; no baseline |
+| Group disparity | Killed | Max block-rate disparity 2.26pp < 5pp | Diagnostic; no baseline |
+| Stratified calibration | Killed | Block-stratum ECE 0.0600; bias ~2.1% | Diagnostic; no baseline |
+
+The **comparator column is the problem.** The baseline-relative tests — H1
+capacity and H2 delay — were run against the naive 0.5 cut-off, not against the
+fair cost-optimal baseline that V2.1 later showed to be the real competitor.
+Those verdicts are evidence about the *policy vs a naive rule*, not about the
+*policy vs the best simple rule*. H3–H6 are classifier, drift, fairness, and
+calibration diagnostics; they do not substitute for a fair-baseline comparison.
+This is the first open question in §7 (G1), not a solved result.
+
+### R7 — Evidence validity
+
+**Question.** Is the measured advantage an artifact of the comparison?
+
+**Minimum test.** The strongest fair baseline, tuned only on validation,
+applied unchanged to test. A paired interval that respects the dependence
+structure. A claim ledger with measured, pre-registered, post-hoc,
+non-finding, and limitation labels. A reproduction command.
+
+**Failure mode.** Beating a 0.5 cut-off on a 1% base rate; choosing the
+baseline after seeing the result; a row bootstrap that understates temporal
+dependence; a headline that survives in the README after the analysis
+contradicts it.
+
+**This project.** **Partial.** V2.1 added the fair cost-optimal single- and
+two-threshold baselines, tuned on validation and applied to test. The result is
+**22.29%** lower cost per application than the best fair baseline, 95% CI
+**[19.71%, 24.95%]**, above the 5% effect-size threshold. The 57.91% figure
+against a 0.5 cut-off is disclosed as inflated. Caveats: the fair baseline was
+added **post-hoc**, after the V1 headline; the paired bootstrap resamples rows
+and likely understates temporal dependence (the month-stratified CI is a
+partial check); multiple analyses share one test window; and there is no
+correction for the number of comparisons across V2 and V2.1.
+
+---
+
+## 5. Case study: what the audit found here
+
+### 5.1 The sequence
+
+| Version | Question | Headline | What it missed |
+|---|---|---|---|
+| V1 | Does a cost-sensitive policy beat a static 0.5 cut-off? | 57.91% lower cost | The decision unit and the comparator |
+| V2 | Does the advantage survive operational stress? | Six verdicts: 3 survived, 1 fragile, 2 killed | Both baseline-relative stress tests (H1, H2) used the naive comparator |
+| V2.1 | Does it beat the best simple rule? | **22.29%** lower cost | The fair baseline was post-hoc; dependence is understated |
+
+### 5.2 The headline correction
+
+| Strategy | Cost / application |
+|---|---:|
+| Approve-all | 0.018928 |
+| LGBM + static 0.5 (V1's strongest 0.5 baseline) | 0.017798 |
+| Cost-optimal single threshold (validation-tuned) | 0.012512 |
+| Cost-optimal two-threshold (validation-tuned, best fair baseline) | 0.009640 |
+| **Deployed policy (amount-conditioned, three actions)** | **0.007491** |
+
+The gain decomposes sequentially, not additively:
+
+| Step | Cost / application | Reduction vs previous step |
+|---|---:|---:|
+| Approve-all | 0.018928 | — |
+| + cost-optimal single threshold | 0.012512 | 33.89% |
+| + review action (two thresholds) | 0.009640 | 22.96% |
+| + amount-conditioned loss (deployed) | 0.007491 | 22.29% |
+
+The final reduction is the product of the steps, not their sum. Most of the
+57.91% headline was threshold placement, not modeling.
+
+### 5.3 The lesson
+
+The project ran operational stress tests, and reported the failures. It still
+overstated its result by more than half. The failure was not in the classifier,
+the split, or the calibration. It was in the **comparison**.
+
+That is the specialization's founding example: **robustness is not
+reliability.** A policy can survive delay, capacity, drift, and retraining
+checks against a weak comparator and still fail the evidence audit.
+
+### 5.4 The open question
+
+The baseline-relative V2 stress verdicts (H1 capacity and H2 delay) are stated
+against LGBM + 0.5. The fair baseline costs 0.009640, not 0.017798. The
+fair-baseline advantage under capacity, delay, and retraining is **unknown**. It
+cannot be inferred from the existing numbers, because capacity changes the
+review allocation for both the policy and the baseline. This is the first
+experiment of the specialization (G1).
+
+---
+
+## 6. Evidence map and claim ledger
+
+Status vocabulary: **Measured**, **Pre-registered**, **Post-hoc**,
+**Non-finding**, **Limitation**, **Superseded**.
+
+| Claim | Status | Evidence | What would change it |
+|---|---|---|---|
+| Policy beats the best fair cost-optimal threshold by 22.29% | Measured; fair baseline added post-hoc | `reports/ablation.md`; CI [19.71%, 24.95%] | A different validation window, cost matrix, or fair-baseline definition |
+| Policy beats a 0.5 cut-off by 57.91% | Measured, inflated comparison | `reports/decision_backtest.md`; CI [53.95%, 62.13%] | Do not lead with it; it mostly measures threshold placement |
+| Classifier choice is a non-finding | Pre-registered noise band | `reports/model_comparison.md`; top gap 1.07% < 5% | A gap above 5% that survives the same folds |
+| Advantage vs LGBM + 0.5 survives 2% review capacity | Pre-registered | `h1_capacity.json`; 44.25% vs LGBM + 0.5 | Re-run against the fair baseline; capacity below 2% |
+| Advantage vs LGBM + 0.5 survives two-month delay | Pre-registered, different split | `h2_delay_2m.json`; 58.08% vs LGBM + 0.5 | A like-for-like delay test; fair-baseline comparison |
+| Drift exists but is concentrated in low-importance features | Pre-registered | `h4_drift.json`; max PSI 3.94, 9/28 features | Drift in a top-importance feature that changes decisions |
+| Block-rate disparity is a non-finding; review-rate disparity is larger | Pre-registered + post-hoc note | `h5_fairness.json`; 2.26pp | A different fairness metric, threshold, or decision rule |
+| Block-stratum calibration fails, but the bias is bounded | Pre-registered | `h6_stratified_calibration.json`; ~2.1% | A materiality check above 5% |
+| BAF is transaction authorization data | **Superseded** | `ARCHIVE.md` | Corrected to account-opening |
+| The system is production-ready | **Not claimed** | — | A deployment, monitoring, and incident record that does not exist |
+
+**Rule.** No new claim enters this table without a source file, an interval
+where applicable, and a stated reversal condition.
+
+**Current verdict.** The 22.29% claim is **partially reliable**. It passes R3,
+R4, and R5 with caveats; R1 is corrected in the archive but the submitted
+wording remains; R2, R6, and R7 are partial. It is reportable with those
+caveats, not as a general or production result.
+
+---
+
+## 7. Gaps and the V3 agenda
+
+The agenda is ordered by **credibility gained per unit of work**, not by
+novelty. G1 is the only experiment that is currently authorized. The others are
+scoped but gated.
+
+### G1 — Does the fair-baseline advantage survive the stress tests? (Priority 1)
+
+**Status:** Pre-registered 2026-12-04. See
+[`specialization/G1_fair_baseline_preregistration.md`](specialization/G1_fair_baseline_preregistration.md).
+
+**Question.** Re-run the baseline-relative V2 stress tests (H1 capacity and H2
+delay) with the fair cost-optimal two-threshold baseline as the comparator, not
+the 0.5 cut-off. H3–H6 are diagnostics; H3 can be repeated as a secondary check.
+
+**Why it matters.** This is the missing link between V2 and V2.1. If the
+22.29% advantage collapses under capacity or delay, the current claim is a
+boundary result, not a robust one. If it survives, the specialization has a
+much stronger empirical base.
+
+**Design sketch.**
+- Freeze the existing split, cost matrix, and classifier.
+- Define one capacity-allocation rule for both the policy and the baseline
+  (e.g., rank by expected cost saving; the same rule for both).
+- Evaluate at K = 1%, 2%, 5%, 10% of the test window.
+- Repeat the delay test on a like-for-like split if the data permit; otherwise
+  report the existing different-split result as a limitation.
+- Pre-register the hypotheses and kill criteria before running.
+
+**Kill criterion.** If the fair-baseline advantage at 2% capacity is below 5%
+relative or the 95% CI includes zero, report a boundary condition. Do not
+re-tune the policy to recover the result.
+
+**Effort.** Moderate. The policy, baseline, and capacity code exist; the new
+work is the joint allocation rule and the re-run.
+
+### G2 — Is the uncertainty honest under temporal dependence? (Priority 1)
+
+**Question.** Does the paired row bootstrap understate the uncertainty of the
+advantage?
+
+**Why it matters.** The current CI treats rows as independent. Fraud and drift
+are clustered in time. An interval that is too narrow is a reliability defect
+even if the point estimate is right.
+
+**Design sketch.** Compare the row bootstrap with a month-block bootstrap, a
+cluster bootstrap by month, and (if feasible) a wild bootstrap. Report the
+widest defensible interval, not the narrowest.
+
+**Kill criterion.** If the block interval includes zero, the claim is
+downgraded. Report the method that was pre-registered, not the one that looks
+best.
+
+**Effort.** Low to moderate. The resampling code exists; the design choice is
+the block length.
+
+### G3 — Where is the cost-misspecification frontier? (Priority 2)
+
+**Question.** For which cost vectors does the deployed policy remain the best
+action rule?
+
+**Why it matters.** The 2× one-at-a-time sweep tests robustness to one
+parameter. Real cost uncertainty is joint. A policy that is optimal only in a
+narrow corner of cost space is not reliable for a team that does not know its
+costs.
+
+**Design sketch.** Build a joint grid or a cost-uncertainty set over
+`false_positive_cost`, `review_cost`, and `residual_fraud_loss`; compute the
+regret of the deployed policy relative to the oracle for each cell; report the
+region where it wins and the region where a simple rule wins.
+
+**Kill criterion.** If the winning region is smaller than the plausible cost
+range, the policy is a conditional recommendation, not a general one.
+
+**Effort.** Moderate. Mostly computation and a regret map.
+
+### G4 — How much does selective labeling bias the estimate? (Priority 2, scoping)
+
+**Question.** If labels are observed only for reviewed or investigated cases,
+how biased is the measured policy advantage?
+
+**Why it matters.** The current delay simulation observes labels by time, not
+by action. Real review queues are selective. This is the largest gap between
+the project and a real fraud operation.
+
+**Design sketch.** A simulation study: vary the observation propensity by
+action and risk stratum; compare the naive estimate with an inverse-propensity
+or doubly robust estimate; report the bias direction and magnitude. Do not
+implement a new production policy.
+
+**Kill criterion.** If the bias exceeds the 5% materiality threshold, the
+current estimate is labeled "not identified under selective labels" and the
+project does not claim operational validity.
+
+**Effort.** High. This is a research extension, not a re-run. Keep it scoped
+until G1 and G2 are done.
+
+### G5 — Does the result transfer to a second financial decision? (Priority 3, gated)
+
+**Question.** Does the same audit protocol produce a useful result on a second
+dataset or decision (e.g., credit default, loan approval)?
+
+**Why it matters.** External validity. One synthetic benchmark and one cost
+matrix cannot establish a general method.
+
+**Gate.** Start only if G1–G3 are complete and the owner has capacity. A
+second dataset is a new project, not a quick addition.
+
+**Kill criterion.** If the second case requires a different audit protocol, the
+protocol is not yet a method; report that as the finding.
+
+### G6 — What is the construct-validity check for other financial decisions? (Priority 3)
+
+**Question.** Can R1 be operationalized as a reusable checklist for account
+opening, credit, AML, and collections?
+
+**Why it matters.** R1 was the project's first failure and the easiest to fix
+retrospectively. A reusable construct table would make the audit transferable.
+
+**Design sketch.** A one-page template per domain, with unit, action set,
+population, decision time, label time, and cost source. Test it on two public
+dataset descriptions.
+
+**Kill criterion.** If the template cannot distinguish a valid from an invalid
+framing without domain expertise, it is a prompt, not a method.
+
+**Effort.** Low. A writing artifact, not an experiment.
+
+---
+
+## 8. 90-day plan
+
+| Window | Workstream | Deliverable | Gate |
+|---|---|---|---|
+| **Dec 4–10** | Charter, G1 pre-registration, public-surface alignment | This charter; G1 pre-registration; README/ARCHIVE labels that distinguish the course record from the specialization track | Owner approval of R1–R7 and G1 |
+| **Dec 11–31** | G1: fair-baseline stress test | Pre-registration; joint capacity rule; report with fair-baseline capacity and delay results | The kill criterion in G1 is met or the result is reported as a boundary condition |
+| **Jan 1–20** | G2: uncertainty under dependence | Block/cluster bootstrap comparison; updated intervals | The widest defensible interval is reported |
+| **Jan 21–31** | G3 scoping, G4 decision | Cost-frontier design; selective-label scoping note; go/no-go for G4 | A written scope, not an implementation |
+| **Feb 1–15** | Consolidation | A 6–8 page specialization research note; one external reader | The reader can state the thesis, the correction, and the main limitation |
+| **Feb 16–28** | Optional G5 | Second-case design or a written decision to defer | Only if G1–G3 are complete |
+
+**Kill criteria for the plan.**
+- If G1 produces a boundary condition, do not add G4 or G5; consolidate the
+  boundary result first.
+- If the public-surface labels are still contradictory on 2026-12-10, stop new
+  analysis and fix the labels.
+- If the specialization note cannot be read in 10 minutes by 2026-02-15, ship a
+  4-page note instead of expanding scope.
+
+---
+
+## 9. What would change the thesis
+
+| Trigger | Consequence |
+|---|---|
+| Fair-baseline advantage at 2% capacity < 5% or CI includes zero | The thesis becomes "the policy is reliable only without capacity constraints"; the 22.29% claim is narrowed |
+| Block bootstrap interval includes zero | The 22.29% claim is downgraded to "point estimate only" |
+| Cost-frontier winning region is narrow | The policy is a conditional recommendation, not a general one |
+| Selective-label bias exceeds 5% | The current estimate is "not identified" under realistic review; the project stops claiming operational validity |
+| Second dataset shows no advantage | External validity is a limitation, not a result |
+| A new cost matrix or split is proposed | It is a new experiment with its own pre-registration; the old result is not overwritten |
+
+**Review dates:** 2026-12-10 (charter/public surface), 2026-12-31 (G1),
+2027-01-20 (G2), 2027-02-15 (note).
+
+---
+
+## 10. Boundaries and non-claims
+
+**What this project is.**
+- The **flagship project** of the Decision Reliability for Financial ML
+  specialization.
+- A research and measurement study of decision reliability in financial ML.
+- A case study on a public, synthetic account-opening fraud benchmark.
+- A reusable audit protocol, claim ledger, and reproducibility package.
+
+**What it is not.**
+- Not a production fraud system.
+- Not a claim about GCash, any Philippine bank, or any proprietary data.
+- Not a validated benchmark or a regulatory certification.
+- Not evidence that the classifier is superior; the classifier comparison is a
+  non-finding.
+- Not a causal claim about the effect of a deployed policy.
+- Not a claim that 22.29% will replicate on another dataset, cost matrix, or
+  time window.
+
+**The cost matrix is an assumption.** Every cost number is a modeling choice,
+not a measured operational cost. The sensitivity sweep bounds the dependence; it
+does not remove it.
+
+**BAF is a public synthetic benchmark.** It is useful for method development
+and reproducibility. It is not a production sample.
+
+---
+
+## 11. Relationship to `onboarding-audit`
+
+`onboarding-audit` is a separate applied product. This repository is the
+**flagship research project**. The division is deliberate:
+
+| This flagship repository | `onboarding-audit` |
+|---|---|
+| Definitions, audit protocol, falsification | Run ledger, audit trail, memo generation |
+| Case study and claim ledger | Durable application and demo |
+| "Is the claim reliable?" | "Can a team run the audit and keep the record?" |
+| Research note and reports | Product UI and API |
+
+Shared method, different artifacts. Neither repository should claim the other's
+work. Cross-link only after both public surfaces are consistent.
+
+---
+
+## 12. Reading order
+
+For a reviewer with ten minutes:
+
+1. This charter (§0–§5).
+2. [`specialization/G1_fair_baseline_preregistration.md`](specialization/G1_fair_baseline_preregistration.md) — the frozen next experiment.
+3. [`../ARCHIVE.md`](../ARCHIVE.md) — the construct correction.
+4. [`../reports/ablation.md`](../reports/ablation.md) — the fair-baseline correction.
+5. [`../reports/v2_falsification.md`](../reports/v2_falsification.md) — the stress-test audit trail.
+6. [`v2/findings.md`](v2/findings.md) — the consolidated numbers.
+7. [`evaluation_protocol.md`](evaluation_protocol.md) — the pre-registered protocol.
+8. [`../README.md`](../README.md) — the course record, clearly labeled.
+
+For a reviewer who wants the code:
+
+1. `src/policy/decide.py` — the argmin rule.
+2. `src/evaluation/baselines.py` — the fair baselines.
+3. `src/evaluation/backtest.py` — the realized-cost evaluation.
+4. `tests/` — the reproducibility and policy tests.
+
+---
+
+## 13. Open decisions for the owner
+
+1. **R1–R7 — adopted 2026-12-04.** The gate names and verdict vocabulary are
+   the canonical language for the specialization.
+2. **G1 — approved and pre-registered 2026-12-04.** It is the first experiment:
+   the missing link between V2 and V2.1 and the cheapest credible extension.
+3. **Public naming.** "Decision Reliability for Financial ML" is the working
+   name. Alternatives: "Decision Reliability Lab," "Reliable Financial
+   Decisions." The name should not imply a product or a certification.
+4. **Second dataset.** Defer until G1–G3 are complete. If deferred, state it as
+   a limitation in the research note.
+5. **Paper strategy — D2 accepted.** Preserve the submitted course paper. Write
+   a new specialization note rather than rewriting history. The note can cite the
+   course paper as the V1/V2 record.
+
+---
+
+## Appendix A — One-page audit checklist
+
+Use this before reporting any financial ML decision result.
+
+**Construct**
+- [ ] Unit of analysis stated (application, transaction, account, borrower).
+- [ ] Action set stated (approve / review / reject; approve / challenge / block).
+- [ ] Population and time window stated.
+- [ ] Decision time and label time stated.
+- [ ] Dataset construct matches the claim.
+
+**Labels**
+- [ ] Observed, delayed, censored, and never-observed counts reported.
+- [ ] Censored cases are not treated as negatives.
+- [ ] Selection mechanism stated; direction of bias stated.
+- [ ] Label noise or adjudication process described.
+
+**Time**
+- [ ] Chronological split; no shuffling.
+- [ ] Preprocessing fit on the training window only.
+- [ ] Every feature is available at decision time.
+- [ ] Test window used once for the primary claim.
+
+**Probability**
+- [ ] Calibration curve and ECE on the decision window.
+- [ ] Calibration checked by relevant stratum.
+- [ ] Any calibration step fit before the evaluation window.
+
+**Decision**
+- [ ] Cost matrix explicit; every entry has a source or an assumption.
+- [ ] Argmin rule is the source of truth; thresholds are diagnostic.
+- [ ] Review action and capacity represented.
+- [ ] Sensitivity sweep over every cost parameter.
+
+**Stress**
+- [ ] Hypotheses and kill criteria pre-registered.
+- [ ] Delay, capacity, drift, retraining, and subgroup tests reported.
+- [ ] Every verdict reported, including non-findings.
+- [ ] Stress tests use the fair comparator, not only the naive one.
+
+**Evidence**
+- [ ] Strongest fair baseline, tuned only on validation.
+- [ ] Interval respects the dependence structure.
+- [ ] Claim ledger with measured / pre-registered / post-hoc / non-finding /
+      limitation labels.
+- [ ] One-command reproduction.
+- [ ] Headline matches the fair comparison.
+
+---
+
+## Appendix B — Glossary
+
+| Term | Meaning in this project |
+|---|---|
+| **Decision policy** | The mapping from a score and contextual inputs to an action. The object of study. |
+| **Selective labels** | Labels observed only for a subset chosen by the incumbent policy or the review process. |
+| **Censoring** | A label that has not arrived by the evaluation cutoff; not the same as a negative. |
+| **Delayed label** | A label that arrives after the decision time; usable only after `label_time`. |
+| **Calibration** | The match between predicted probabilities and observed frequencies. |
+| **Fair baseline** | The strongest simple rule a competent team could deploy, tuned only on validation. |
+| **Realized cost** | The cost actually incurred by the actions on the evaluation window, under the frozen cost matrix. |
+| **Regret** | The difference between the deployed policy's cost and the best action's cost for the same case. |
+| **Claim ledger** | A table that labels every claim by evidence status and states what would change it. |
+| **Decision reliability** | The property that a decision claim survives the R1–R7 audit. |
+
+---
+
+## Change control
+
+This charter is versioned. A change to the definition, the gates, or the
+priority order requires a new entry here and a date. Results do not change the
+charter retroactively; they change the claim ledger and, if necessary, the next
+version of the charter.
+
+| Version | Date | Change | Reason |
+|---|---|---|---|
+| 0.1 | 2026-12-04 | Initial draft | Reposition the repo as the research layer of the specialization |
+| 0.2 | 2026-12-04 | R1–R7 adopted; G1 pre-registered; status updated | Owner approval of the recommended path |
+| 0.3 | 2026-12-04 | Flagship project positioning; title and status updated | Owner designated this repository as the specialization flagship |

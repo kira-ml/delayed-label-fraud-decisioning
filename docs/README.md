@@ -22,6 +22,18 @@ Everything else is depth. Stop after those four if you only have 30 minutes.
 
 ---
 
+## Reading Order — Specialization
+
+The research layer that sits above the course record.
+
+1. [`decision_reliability_charter.md`](decision_reliability_charter.md) — definition, R1–R7 audit, evidence map, and the next experiment
+2. [`specialization/G1_fair_baseline_preregistration.md`](specialization/G1_fair_baseline_preregistration.md) — the frozen G1 design
+3. [`../ARCHIVE.md`](../ARCHIVE.md) — the account-opening construct correction
+4. [`../reports/ablation.md`](../reports/ablation.md) — the fair-baseline correction
+5. [`../reports/v2_falsification.md`](../reports/v2_falsification.md) — the stress-test audit trail
+
+---
+
 ## Reading Order — Paper Team
 
 Four files in [`paper/`](paper/). Open them in this order.
@@ -71,6 +83,7 @@ Understand the built system before the plan.
 
 | Document | Purpose |
 |---|---|
+| [`decision_reliability_charter.md`](decision_reliability_charter.md) | Specialization charter: definition, R1–R7 audit, evidence map, V3 agenda |
 | [`roadmap.md`](roadmap.md) | Gated execution plan for the unified decision pipeline |
 | [`TODO.md`](TODO.md) | Open work items for the current phase |
 
