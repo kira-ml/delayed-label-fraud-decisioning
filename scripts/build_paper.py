@@ -97,7 +97,7 @@ HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Decision Reliability for Financial ML</title>
+<title>Decision Reliability for Financial Machine Learning (Financial ML)</title>
 <style>{css}</style>
 </head>
 <body>
