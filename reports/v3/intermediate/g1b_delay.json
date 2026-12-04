@@ -1,7 +1,7 @@
 {
   "experiment": "G1b",
   "status": "executed",
-  "generated_at": "2026-12-04T06:36:14.511485+00:00",
+  "generated_at": "2026-12-04T06:47:30.002757+00:00",
   "preregistration": "docs/specialization/G1_fair_baseline_preregistration.md",
   "delay_months": 2,
   "test_rows": 247014,
@@ -528,6 +528,6 @@
     "top1pct_share_of_all_fraud": 0.14984282221446035,
     "top1pct_share_of_total_amount": 0.009698061576725309
   },
-  "code_commit": "e8a290d3ee4cdf13265218061759d521757259a6",
-  "code_dirty": true
+  "code_commit": "e9e4b699fc9485e6c2559a46fdf0b4c5cdadc070",
+  "code_dirty": false
 }
