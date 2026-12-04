@@ -1,5 +1,6 @@
 """End-to-end: all pipeline artifacts exist and match the documented schema."""
 from pathlib import Path
+
 import pandas as pd
 import pytest
 

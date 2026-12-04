@@ -4,7 +4,9 @@ import pandas as pd
 import pytest
 
 from src.models.preprocess import (
-    build_preprocessor, get_feature_columns, get_numeric_categorical,
+    build_preprocessor,
+    get_feature_columns,
+    get_numeric_categorical,
 )
 
 

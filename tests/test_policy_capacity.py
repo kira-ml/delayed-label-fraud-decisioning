@@ -5,7 +5,6 @@ See docs/v2/protocols/decision_policy_capacity.md §5.
 from __future__ import annotations
 
 import numpy as np
-import pytest
 
 from src.policy.decide_capacity import apply_capacity
 

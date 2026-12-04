@@ -1,8 +1,8 @@
 """Saved model behavior tests."""
+import joblib
 import numpy as np
 import pandas as pd
 import pytest
-import joblib
 
 from src.models.preprocess import get_feature_columns
 

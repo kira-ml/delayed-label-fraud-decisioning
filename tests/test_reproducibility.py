@@ -1,7 +1,6 @@
 """Reproducibility: same seed produces same predictions."""
 import numpy as np
 import pandas as pd
-import pytest
 from sklearn.ensemble import RandomForestClassifier
 
 from src.common import SEED

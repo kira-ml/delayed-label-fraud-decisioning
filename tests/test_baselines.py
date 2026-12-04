@@ -1,4 +1,5 @@
 """Unit tests for the fair baselines and threshold oracles."""
+
 import numpy as np
 import pytest
 
@@ -44,7 +45,7 @@ def test_two_threshold_actions():
 
 
 def test_components_match_backtest():
-    p, y, amounts = _synthetic(30)
+    _p, y, amounts = _synthetic(30)
     c_app, c_rev, c_blk = realized_cost_components(y, COSTS, amounts)
     for action, expected in (
         ("approve", c_app),
@@ -59,7 +60,7 @@ def test_components_match_backtest():
 
 def test_best_single_threshold_matches_bruteforce():
     p, y, amounts = _synthetic(80)
-    t, cost = best_single_threshold(p, y, COSTS, amounts, n_grid=10_000)
+    _t, cost = best_single_threshold(p, y, COSTS, amounts, n_grid=10_000)
 
     best = np.inf
     for candidate in np.append(np.unique(p), np.inf):

@@ -13,11 +13,13 @@ import numpy as np
 import pandas as pd
 
 from src.common import load_costs
+from src.evaluation.backtest import realized_cost
 from src.models.preprocess import (
-    build_preprocessor, get_feature_columns, get_numeric_categorical,
+    build_preprocessor,
+    get_feature_columns,
+    get_numeric_categorical,
 )
 from src.models.train_compare import ALGORITHMS, RESULTS_PATH, make_model
-from src.evaluation.backtest import realized_cost
 
 
 def _to_array(X):
@@ -75,7 +77,7 @@ def main() -> None:
 
     strongest_alg, strongest_rc = min(rows, key=lambda kv: kv[1])
     print(f"Strongest classifier + 0.5: {strongest_alg} ({strongest_rc:.6f})")
-    print(f"Currently reported strongest (LR+0.5): 0.018737")
+    print("Currently reported strongest (LR+0.5): 0.018737")
     if abs(strongest_rc - 0.018737) < 1e-6:
         print("-> UNCHANGED. LR+0.5 remains the strongest baseline.")
     else:

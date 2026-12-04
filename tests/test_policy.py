@@ -1,5 +1,5 @@
 import numpy as np
-import pytest
+
 from src.policy.decide import choose_actions
 
 DEFAULT_COSTS = {
@@ -51,16 +51,15 @@ def test_edge_case_b_argmin_correct_when_thresholds_cross():
     # p_block  = (0.05 - 0.10) / 0.35 = -0.143
     # Threshold rule is degenerate; argmin must still produce valid actions.
     p = np.linspace(0.0, 1.0, 101)
-    actions, chosen, (c_app, c_rev, c_blk) = choose_actions(p, costs)
+    _actions, chosen, (c_app, c_rev, c_blk) = choose_actions(p, costs)
     # Every chosen cost equals the min of the three
     assert np.allclose(chosen, np.minimum(np.minimum(c_app, c_rev), c_blk))
 
 
 def test_edge_case_c_chosen_cost_is_always_minimum():
     for p_val in [0.0, 0.0286, 0.1, 0.2, 0.5, 1.0]:
-        actions, chosen, (c_app, c_rev, c_blk) = choose_actions([p_val], DEFAULT_COSTS)
+        _actions, chosen, (c_app, c_rev, c_blk) = choose_actions([p_val], DEFAULT_COSTS)
         assert chosen[0] == min(c_app[0], c_rev[0], c_blk[0])
-
 
 
 def test_amount_scaled_pushes_large_transactions_to_stricter_actions():

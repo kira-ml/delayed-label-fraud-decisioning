@@ -1,9 +1,9 @@
 """Schema and integrity tests for pipeline data artifacts."""
+
 import pandas as pd
 import pytest
-from pathlib import Path
 
-from src.common import FEATURE_EXCLUDE, CATEGORICAL_COLS
+from src.common import CATEGORICAL_COLS, FEATURE_EXCLUDE
 
 
 @pytest.fixture(scope="module")
