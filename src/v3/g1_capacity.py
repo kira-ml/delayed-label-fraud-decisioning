@@ -21,7 +21,6 @@ import json
 import math
 import subprocess
 from datetime import datetime, timezone
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -67,7 +66,7 @@ EXPECTED = {
 
 def ceil_capacity(fraction: float, n: int) -> int:
     """Pre-registered capacity rule: K = ceil(fraction * n)."""
-    return int(math.ceil(float(fraction) * int(n)))
+    return math.ceil(float(fraction) * int(n))
 
 
 def _counts(actions: np.ndarray) -> dict[str, int]:
@@ -154,8 +153,7 @@ def capacity_aware_two_threshold(
             )
             cost = total / n
             key = (cost, band, int(i_lo), int(i_hi))
-            if key < best:
-                best = key
+            best = min(best, key)
 
     cost, band, i_lo, i_hi = best
     t_lo = float(ps[i_lo]) if i_lo > 0 else float("-inf")
@@ -177,7 +175,7 @@ def capacity_aware_two_threshold(
         "K_val": int(K),
         "n_val": int(n),
         "n_grid": int(n_grid),
-        "n_candidates": int(len(cut_points)),
+        "n_candidates": len(cut_points),
         "n_pairs": int(n_pairs),
     }
 
@@ -302,7 +300,7 @@ def _concentration(policy_per_row: np.ndarray, baseline_per_row: np.ndarray) -> 
             "positive_total": float(positive.sum()),
             "negative_total": float(diff[diff < 0].sum()),
         }
-    k = max(1, int(math.ceil(0.01 * len(diff))))
+    k = max(1, math.ceil(0.01 * len(diff)))
     top = np.sort(diff)[-k:]
     top_positive = float(top[top > 0].sum())
     return {
@@ -468,7 +466,7 @@ def run_g1a(costs: dict, df: pd.DataFrame) -> dict:
     return {
         "experiment": "G1a",
         "status": "executed",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(timezone.utc).isoformat(),  # noqa: UP017
         "preregistration": ("docs/specialization/G1_fair_baseline_preregistration.md"),
         "test_rows": int(n),
         "validation_rows": int(n_val),
@@ -756,7 +754,7 @@ def write_report(result: dict, checks: dict) -> None:
 def _git_head() -> str | None:
     try:
         return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-    except Exception:
+    except (subprocess.CalledProcessError, FileNotFoundError, OSError):
         return None
 
 
@@ -767,7 +765,7 @@ def _git_last_commit(path: str) -> str | None:
             text=True,
         ).strip()
         return out or None
-    except Exception:
+    except (subprocess.CalledProcessError, FileNotFoundError, OSError):
         return None
 
 
@@ -778,7 +776,7 @@ def _git_dirty(path: str | None = None) -> bool | None:
             cmd.extend(["--", path])
         out = subprocess.check_output(cmd, text=True).strip()
         return bool(out)
-    except Exception:
+    except (subprocess.CalledProcessError, FileNotFoundError, OSError):
         return None
 
 

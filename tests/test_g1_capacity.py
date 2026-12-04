@@ -7,6 +7,11 @@ from __future__ import annotations
 
 import numpy as np
 
+from src.evaluation.backtest import realized_cost
+from src.evaluation.baselines import (
+    _candidate_indices,
+    realized_cost_components,
+)
 from src.policy.decide_capacity import apply_capacity, apply_capacity_to_actions
 from src.v3.g1_capacity import capacity_aware_two_threshold, ceil_capacity
 
@@ -92,7 +97,6 @@ def test_thresholds_reproduce_selected_band():
     p, y, amounts = _synthetic(seed=3)
     res = capacity_aware_two_threshold(p, y, _costs(), amounts, K=15, n_grid=12)
     order = np.argsort(p, kind="stable")
-    ps = p[order]
     expected = np.full(len(p), "approve", dtype=object)
     expected[order[res["i_lo"] : res["i_hi"]]] = "review"
     expected[order[res["i_hi"] :]] = "block"
@@ -101,3 +105,40 @@ def test_thresholds_reproduce_selected_band():
 
     actual = actions_two_threshold(p, res["t_lo"], res["t_hi"])
     assert np.array_equal(actual, expected)
+
+
+def test_optimized_tuning_matches_bruteforce():
+    """The prefix-sum/partition tuner must match a naive full evaluation."""
+    p, y, amounts = _synthetic(n=40, seed=11)
+    costs = _costs()
+    K = 5
+    n_grid = 7
+
+    result = capacity_aware_two_threshold(p, y, costs, amounts, K=K, n_grid=n_grid)
+
+    c_app, c_rev, c_blk = realized_cost_components(y, costs, amounts)
+    order = np.argsort(p, kind="stable")
+    cuts = _candidate_indices(len(p), n_grid)
+    brute_best = None
+    for i_lo in cuts:
+        for i_hi in cuts:
+            if i_hi <= i_lo:
+                continue
+            actions = np.full(len(p), "approve", dtype=object)
+            actions[order[i_lo:i_hi]] = "review"
+            actions[order[i_hi:]] = "block"
+            capped = apply_capacity_to_actions(actions, c_app, c_rev, c_blk, K)
+            cost = float(realized_cost(capped, y, costs, amounts=amounts).mean())
+            if brute_best is None or cost < brute_best:
+                brute_best = cost
+
+    assert brute_best is not None
+    assert np.isclose(result["validation_cost"], brute_best, atol=1e-12)
+
+
+def test_tuning_respects_capacity_zero():
+    p, y, amounts = _synthetic(n=40, seed=5)
+    result = capacity_aware_two_threshold(p, y, _costs(), amounts, K=0, n_grid=6)
+    assert result["K_val"] == 0
+    assert result["i_lo"] < result["i_hi"]
+    assert np.isfinite(result["validation_cost"])
