@@ -145,7 +145,7 @@ exploratory and states what is not identified.
 ```bash
 pytest -q                              # 111 tests
 ruff check src/v3 scripts tests
-python scripts/check_paper_claims.py   # 33 paper-claim checks
+python scripts/check_paper_claims.py   # 39 paper-claim checks
 python scripts/make_paper_figures.py
 python scripts/build_paper.py
 python scripts/build_paper_typst.py
