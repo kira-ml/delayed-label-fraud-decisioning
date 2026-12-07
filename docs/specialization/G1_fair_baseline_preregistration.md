@@ -289,6 +289,14 @@ If H-G1a survives:
   re-development check, not a like-for-like delay comparison. Report that
   caveat in every table.
 
+**Correction added 2026-12-07.** The two-month delay is **not identified** by
+this design. The split uses months 0–5, which are observed under both one- and
+two-month delays; the censored months 6–7 are never used. A row-set check
+confirms identical IDs and labels under both delays. G1b is therefore an
+**earlier-split sensitivity**, not a delay manipulation. The "2-month delay"
+language in this section is historical; the corrected interpretation is in
+`reports/v3/correction_audit.md`.
+
 ### 3.9 Uncertainty
 
 **Primary interval.** Paired bootstrap over test rows:
