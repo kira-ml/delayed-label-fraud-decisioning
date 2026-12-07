@@ -284,6 +284,15 @@ def run_g4(inputs: dict) -> dict:
             )
         )
     max_corrected_bias = float(max(corrected))
+    worst_corrected_bias = float(
+        max(
+            max(
+                abs(result["summary"]["ipw"]["relative_bias"]),
+                abs(result["summary"]["aipw"]["relative_bias"]),
+            )
+            for result in scenario_results.values()
+        )
+    )
 
     s3 = scenario_results["S3_review_heavy"]["summary"]
     naive_abs = abs(s3["naive"]["relative_bias"])
@@ -324,9 +333,17 @@ def run_g4(inputs: dict) -> dict:
         "truth": inputs["truth"],
         "scenarios": scenario_results,
         "max_corrected_relative_bias": max_corrected_bias,
+        "worst_corrected_relative_bias": worst_corrected_bias,
         "naive_bias_reduction_review_heavy": float(reduction),
         "verdict": verdict,
         "verdict_reason": reason,
+        "corrected_interpretation": "known_propensity_identity",
+        "correction_note": (
+            "Under known propensities and positivity, IPW is design-unbiased "
+            "and AIPW is consistent; the recovery is an identity, not a "
+            "real-queue validation. The worst corrected relative bias is "
+            f"{100 * worst_corrected_bias:.2f}%."
+        ),
         "code_commit": _git_head(),
     }
 
@@ -343,11 +360,21 @@ def write_report(result: dict, checks: dict) -> None:
         "> **Status:** Executed pre-registered simulation. Exploratory "
         "re-analysis of the G1a window."
     )
-    lines.append("> **Date:** 2026-12-05")
+    lines.append("> **Date:** 2026-12-05; corrected 2026-12-07")
     lines.append(
         "> **Pre-registration:** "
         "[`docs/specialization/G4_selective_labels_preregistration.md`]"
         "(../../docs/specialization/G4_selective_labels_preregistration.md)"
+    )
+    lines.append("")
+    lines.append(
+        "> **CORRECTION 2026-12-07.** Under **known** propensities and "
+        "positivity, IPW is design-unbiased and AIPW is consistent; the recovery "
+        "is an **identity**, not an empirical test of a real correction. The "
+        "empirical contribution is the naive bias magnitude. The worst corrected "
+        f"relative bias is **{_fmt_pct(result['worst_corrected_relative_bias'])}**. "
+        "Real-queue validity is **not established**. See "
+        "[`correction_audit.md`](correction_audit.md)."
     )
     lines.append("")
     lines.append("---")
@@ -355,13 +382,22 @@ def write_report(result: dict, checks: dict) -> None:
     lines.append("## Verdict")
     lines.append("")
     lines.append(
-        f"**{result['verdict'].upper().replace('_', ' ')}.** {result['verdict_reason']}"
+        f"**Pre-registered verdict: "
+        f"{result['verdict'].upper().replace('_', ' ')}.** "
+        f"{result['verdict_reason']}"
+    )
+    lines.append("")
+    lines.append(
+        f"**Corrected interpretation: "
+        f"{result['corrected_interpretation'].upper().replace('_', ' ')}.** "
+        f"{result['correction_note']}"
     )
     lines.append("")
     lines.append(
         f"Full-label truth: **{_fmt_pct(result['truth'])}**. "
         f"Maximum best-corrected relative bias: "
-        f"**{_fmt_pct(result['max_corrected_relative_bias'])}**."
+        f"**{_fmt_pct(result['max_corrected_relative_bias'])}**; worst corrected "
+        f"relative bias: **{_fmt_pct(result['worst_corrected_relative_bias'])}**."
     )
     lines.append("")
     lines.append("---")
@@ -414,9 +450,12 @@ def write_report(result: dict, checks: dict) -> None:
         lines.append(
             "Under the pre-registered observation mechanisms, inverse "
             "propensity weighting and AIPW reduce the selection bias below the "
-            "5% threshold. This is evidence that the bias is correctable when "
-            "the propensities are known and overlap holds; it is not evidence "
-            "that a real review queue has known propensities."
+            "5% threshold. With **known** propensities and positivity, this "
+            "recovery is an **identity** (IPW is design-unbiased; AIPW is "
+            "consistent); it is not evidence that a real review queue has known "
+            "propensities, correct overlap, or a correctly specified outcome "
+            "model. The empirical result is the direction and magnitude of the "
+            "**naive** bias."
         )
     else:
         lines.append(

@@ -1,28 +1,20 @@
 # G4 — Selective-Label Bias Scoping
 
-
-> **Historical body.** The body retains the original "selection-correctable" verdict. The correction above supersedes the interpretation; the arithmetic is unchanged.
-
-> **CORRECTED 2026-12-07.** Under **known** propensities and positivity, the
-> IPW/AIPW estimators recover the full-label truth by construction; the
-> simulation quantifies the **naive bias**, not the performance of a correction
-> in a real queue. The verdict used the **best** of IPW and AIPW per scenario;
-> the worst corrected estimator is also within the 5% threshold, but the
-> "selection-correctable" language overstates what a known-propensity identity
-> establishes. Real-queue validity remains **not established**. See
-> [`correction_audit.md`](correction_audit.md).
->
 > **Status:** Executed pre-registered simulation. Exploratory re-analysis of the G1a window.
-> **Date:** 2026-12-05
+> **Date:** 2026-12-05; corrected 2026-12-07
 > **Pre-registration:** [`docs/specialization/G4_selective_labels_preregistration.md`](../../docs/specialization/G4_selective_labels_preregistration.md)
+
+> **CORRECTION 2026-12-07.** Under **known** propensities and positivity, IPW is design-unbiased and AIPW is consistent; the recovery is an **identity**, not an empirical test of a real correction. The empirical contribution is the naive bias magnitude. The worst corrected relative bias is **1.15%**. Real-queue validity is **not established**. See [`correction_audit.md`](correction_audit.md).
 
 ---
 
 ## Verdict
 
-**SELECTION CORRECTABLE.** The best corrected estimator is within 5% relative bias in every scenario, and the naive bias is reduced by at least half in the review-heavy scenario.
+**Pre-registered verdict: SELECTION CORRECTABLE.** The best corrected estimator is within 5% relative bias in every scenario, and the naive bias is reduced by at least half in the review-heavy scenario.
 
-Full-label truth: **16.55%**. Maximum best-corrected relative bias: **0.98%**.
+**Corrected interpretation: KNOWN PROPENSITY IDENTITY.** Under known propensities and positivity, IPW is design-unbiased and AIPW is consistent; the recovery is an identity, not a real-queue validation. The worst corrected relative bias is 1.15%.
+
+Full-label truth: **16.55%**. Maximum best-corrected relative bias: **0.98%**; worst corrected relative bias: **1.15%**.
 
 ---
 
@@ -54,7 +46,7 @@ Bias is the mean estimate minus the full-label truth. Positive means the estimat
 
 ## Interpretation
 
-Under the pre-registered observation mechanisms, inverse propensity weighting and AIPW reduce the selection bias below the 5% threshold. This is evidence that the bias is correctable when the propensities are known and overlap holds; it is not evidence that a real review queue has known propensities.
+Under the pre-registered observation mechanisms, inverse propensity weighting and AIPW reduce the selection bias below the 5% threshold. With **known** propensities and positivity, this recovery is an **identity** (IPW is design-unbiased; AIPW is consistent); it is not evidence that a real review queue has known propensities, correct overlap, or a correctly specified outcome model. The empirical result is the direction and magnitude of the **naive** bias.
 
 The selection problem is structural: the observed set is chosen by the incumbent review process, and the candidate and baseline action distributions differ on that set. A real deployment needs logged review decisions, estimated propensities with overlap diagnostics, and a selective-label estimator before the claim can be called operational.
 
