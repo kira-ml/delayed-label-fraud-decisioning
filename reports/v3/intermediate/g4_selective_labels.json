@@ -1,0 +1,183 @@
+{
+  "experiment": "G4 selective-label scoping",
+  "status": "executed pre-registered simulation",
+  "generated_at": "2026-12-07T13:22:32.641009+00:00",
+  "preregistration": "docs/specialization/G4_selective_labels_preregistration.md",
+  "test_rows": 227491,
+  "K": 4550,
+  "replicates": 100,
+  "seed": 42,
+  "risk_threshold": 0.03145187798092301,
+  "high_risk_quantile": 0.9,
+  "truth": 0.16550517043327614,
+  "scenarios": {
+    "S1_action_mixed": {
+      "label": "Action-mixed",
+      "propensity_min": 0.2,
+      "propensity_max": 0.9,
+      "summary": {
+        "naive": {
+          "mean": 0.2122497370056848,
+          "bias": 0.04674456657240866,
+          "relative_bias": 0.28243568735669117,
+          "rmse": 0.04710046604610145,
+          "sd": 0.005808335852146045,
+          "min": 0.19576940441956087,
+          "max": 0.22576814765205547
+        },
+        "ipw": {
+          "mean": 0.16604774112494647,
+          "bias": 0.0005425706916703243,
+          "relative_bias": 0.0032782703419471913,
+          "rmse": 0.006693216242432072,
+          "sd": 0.006704797070008674,
+          "min": 0.14639123275091623,
+          "max": 0.1842585286300113
+        },
+        "aipw": {
+          "mean": 0.1655362975832257,
+          "bias": 3.1127149949544686e-05,
+          "relative_bias": 0.000188073580227475,
+          "rmse": 0.006366730122939336,
+          "sd": 0.0063987280584929225,
+          "min": 0.14744843344107186,
+          "max": 0.1847538800643042
+        },
+        "observed_share": 0.26692633994311865
+      }
+    },
+    "S2_risk_mixed": {
+      "label": "Risk-mixed",
+      "propensity_min": 0.6,
+      "propensity_max": 0.8,
+      "summary": {
+        "naive": {
+          "mean": 0.18513124546024762,
+          "bias": 0.019626075026971473,
+          "relative_bias": 0.11858285137311633,
+          "rmse": 0.020849151074223575,
+          "sd": 0.007071373471913168,
+          "min": 0.16455383714244534,
+          "max": 0.20422602384140723
+        },
+        "ipw": {
+          "mean": 0.16581683233447986,
+          "bias": 0.0003116619012037136,
+          "relative_bias": 0.0018830946512898275,
+          "rmse": 0.006757049688589868,
+          "sd": 0.00678386286023496,
+          "min": 0.14594132298717302,
+          "max": 0.184000194970889
+        },
+        "aipw": {
+          "mean": 0.16575271051000875,
+          "bias": 0.0002475400767326108,
+          "relative_bias": 0.0014956637069680385,
+          "rmse": 0.006718182593794088,
+          "sd": 0.0067474425588379214,
+          "min": 0.14600898899633094,
+          "max": 0.18381879894601277
+        },
+        "observed_share": 0.614083326373351
+      }
+    },
+    "S3_review_heavy": {
+      "label": "Review-heavy",
+      "propensity_min": 0.05,
+      "propensity_max": 0.95,
+      "summary": {
+        "naive": {
+          "mean": 0.2283463062013636,
+          "bias": 0.06284113576808745,
+          "relative_bias": 0.3796928857483762,
+          "rmse": 0.06297888905487516,
+          "sd": 0.00418415988008285,
+          "min": 0.21856032907993447,
+          "max": 0.23606333429966628
+        },
+        "ipw": {
+          "mean": 0.16712363208116277,
+          "bias": 0.001618461647886621,
+          "relative_bias": 0.009778918952499481,
+          "rmse": 0.011469317769621517,
+          "sd": 0.011411753288874473,
+          "min": 0.13884234378075053,
+          "max": 0.18971790233923042
+        },
+        "aipw": {
+          "mean": 0.16728880387096584,
+          "bias": 0.0017836334376896967,
+          "relative_bias": 0.010776904630956973,
+          "rmse": 0.012299836723017238,
+          "sd": 0.01223113410885213,
+          "min": 0.1349605640374195,
+          "max": 0.19209357797365312
+        },
+        "observed_share": 0.13532399083919805
+      }
+    },
+    "S4_compound": {
+      "label": "Compound",
+      "propensity_min": 0.1,
+      "propensity_max": 0.95,
+      "summary": {
+        "naive": {
+          "mean": 0.23133569438061102,
+          "bias": 0.06583052394733488,
+          "relative_bias": 0.3977550899165089,
+          "rmse": 0.06603966195390376,
+          "sd": 0.005278034127185486,
+          "min": 0.2156440125088925,
+          "max": 0.24386396580656022
+        },
+        "ipw": {
+          "mean": 0.1671342091399951,
+          "bias": 0.0016290387067189604,
+          "relative_bias": 0.009842826676981139,
+          "rmse": 0.007552285822589652,
+          "sd": 0.007411651626760714,
+          "min": 0.15139386262366714,
+          "max": 0.19032446905613676
+        },
+        "aipw": {
+          "mean": 0.16740715813191479,
+          "bias": 0.0019019876986386408,
+          "relative_bias": 0.011492013776122072,
+          "rmse": 0.007779648864517326,
+          "sd": 0.007581568509221108,
+          "min": 0.1492145025590221,
+          "max": 0.1932791758908197
+        },
+        "observed_share": 0.17497720788954285
+      }
+    }
+  },
+  "max_corrected_relative_bias": 0.009842826676981139,
+  "naive_bias_reduction_review_heavy": 0.9742451878358869,
+  "verdict": "selection_correctable",
+  "verdict_reason": "The best corrected estimator is within 5% relative bias in every scenario, and the naive bias is reduced by at least half in the review-heavy scenario.",
+  "code_commit": "9f9b6cd38201e74f0b59ef2b7f52bfcec6f104fa",
+  "pre_run_checks": {
+    "policy_cost": {
+      "expected": 0.009923,
+      "actual": 0.009923042168107752,
+      "passed": true
+    },
+    "baseline_cost": {
+      "expected": 0.011891,
+      "actual": 0.01189107687253122,
+      "passed": true
+    },
+    "truth": {
+      "expected": 0.16550517043327614,
+      "actual": 0.16550517043327614,
+      "passed": true
+    },
+    "null_observation": {
+      "expected": 0.16550517043327614,
+      "actual": 0.16550517043327614,
+      "passed": true
+    },
+    "all_passed": true
+  }
+}
