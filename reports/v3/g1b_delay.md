@@ -1,5 +1,17 @@
-# G1b — 2-Month Delay Fair-Baseline Stress Test
+# G1b — Earlier-Split Fair-Baseline Re-Development Check
 
+
+> **Historical body.** The body retains the original "2-month split" wording for audit continuity. The identification correction above supersedes it; the result is an earlier-split sensitivity.
+
+> **CORRECTED 2026-12-07.** The "2-month delay" is **not identified**: the H2
+> split (train 0–1, validation 2–3, test 4–5) uses the same rows and labels
+> under one- and two-month delays; the censored months 6–7 are never used. This
+> report is an **earlier-split re-development check**, not a delay
+> manipulation. See [`correction_audit.md`](correction_audit.md). The headline
+> concentration used the signed top 1%; the pre-registered absolute top 1% is
+> 25.6% fraud, higher-amount, and accounts for 127.8% of the net difference;
+> the other 99% are net worse by 0.000559/application.
+>
 > **Status:** Executed pre-registered exploratory re-analysis on the H2 split (test window reused)
 > **Date:** 2026-12-04
 > **Pre-registration:** [`docs/specialization/G1_fair_baseline_preregistration.md`](../../docs/specialization/G1_fair_baseline_preregistration.md)

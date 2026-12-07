@@ -272,3 +272,50 @@ Financial Machine Learning (Financial ML)**. Course-record broken links were
 replaced with historical notes.
 
 **Next.** G4 — selective-label bias scoping.
+
+---
+
+## 2026-12-07 — Independent red-team audit and correction
+
+**Found.** A red-team review of the reports, code, JSON artifacts, and paper
+identified four material interpretation defects:
+
+1. The G1a/G1b concentration diagnostic used the **signed** top 1%, not the
+   pre-registered **absolute** top 1%. The absolute tail is 24.1% fraud and
+   higher-amount (G1a), accounts for 107.2% of the net difference, and the rest
+   of the population is net worse by 0.000141/application.
+2. The original pre-registered G1a comparator gave **0.00%** at 1%, 2%, and 5%
+   and a `killed` verdict. A1 was adopted after that null design check; the
+   final 16.55% is post-design-check exploratory. A capacity-filling diagnostic
+   gives 11.27%.
+3. The "2-month delay" is **not identified**: the H2 split uses the same rows
+   and labels under one- and two-month delays. The 17.67% is an earlier-split
+   sensitivity.
+4. G3's A2 oracle is post-hoc; G4's known-propensity correction is an identity.
+
+**Changed.** Added `src/v3/correction_audit.py`,
+`reports/v3/correction_audit.md`, `reports/v3/intermediate/correction_audit.json`,
+`docs/red_team_audit.md`, `tests/test_correction_audit.py`, and
+`paper/figures/fig_tail_decomposition.png`. Rewrote the README headline,
+charter status/verdict, research-ledger rows, paper abstract/results/discussion/
+threats/conclusion/appendices, claim checker, and paper assets. G5 (second
+financial decision) is **deferred** until the boundary result is consolidated.
+The original reports carry correction banners; the frozen arithmetic is
+unchanged.
+
+**Verification.** `pytest -q` -> **111 passed**; `ruff check` clean;
+`scripts/check_paper_claims.py` -> **39 checks passed**; paper rebuilt at
+**15 pages**.
+
+**Verdict.** The 22.29% claim is **not reliable under the conjunctive R1–R7
+rule**. It is a documented boundary result: a concentrated net-cost tail effect
+on a frozen synthetic benchmark, under a frozen cost matrix, with a
+post-design-check comparator, a non-identified delay claim, and a
+known-propensity selective-label identity.
+
+**Next.**
+1. Consolidate the boundary result: publish the correction and the reliability
+   profile.
+2. If a fresh dataset is added later, pre-register G5 as a new experiment with
+   its own comparator and delay design.
+3. Do not describe the 22.29% as broad, confirmatory, delay-robust, or reliable.

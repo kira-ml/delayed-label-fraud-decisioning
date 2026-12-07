@@ -1,0 +1,526 @@
+{
+  "audit": "correction_audit",
+  "generated_at": "2026-12-07T13:50:00.899754+00:00",
+  "code_commit": "5796edf4fccb99a2fe48ab29428e04b1877a4be4",
+  "seed": 42,
+  "unconstrained": {
+    "n": 227491,
+    "policy_cost": 0.0074911340788031185,
+    "baseline_cost": 0.009639753278129687,
+    "advantage": 0.22289151364498877,
+    "net_difference": 488.791530274,
+    "positive_difference": 738.014732863,
+    "negative_difference": -249.22320258900004,
+    "net_per_row": 0.002148619199326567,
+    "overall_fraud_rate": 0.012576321700638706,
+    "overall_mean_amount": 483.7045421577117,
+    "tails": {
+      "signed": {
+        "0.001": {
+          "rows": 228,
+          "tail_difference": 542.2147328630001,
+          "share_of_positive_difference": 0.7346936432550232,
+          "share_of_net_difference": 1.1092964981595586,
+          "out_of_tail_net": -53.423202589000084,
+          "out_of_tail_net_per_row": -0.00023483655436478844,
+          "tail_fraud_rate": 1.0,
+          "tail_mean_amount": 1456.8859649122808,
+          "tail_share_of_all_fraud": 0.07969241523942677,
+          "tail_share_of_total_amount": 0.003018672658270388
+        },
+        "0.005": {
+          "rows": 1138,
+          "tail_difference": 595.514732863,
+          "share_of_positive_difference": 0.8069144237172664,
+          "share_of_net_difference": 1.2183409408284438,
+          "out_of_tail_net": -106.72320258899992,
+          "out_of_tail_net_per_row": -0.0004691315374630202,
+          "tail_fraud_rate": 0.3031634446397188,
+          "tail_mean_amount": 569.9384885764499,
+          "tail_share_of_all_fraud": 0.12058720727018525,
+          "tail_share_of_total_amount": 0.005894213503409672
+        },
+        "0.010": {
+          "rows": 2275,
+          "tail_difference": 618.254732863,
+          "share_of_positive_difference": 0.83772681673249,
+          "share_of_net_difference": 1.26486384188455,
+          "out_of_tail_net": -129.46320258899993,
+          "out_of_tail_net_per_row": -0.00056909153588054,
+          "tail_fraud_rate": 0.15164835164835164,
+          "tail_mean_amount": 402.0659340659341,
+          "tail_share_of_all_fraud": 0.12058720727018525,
+          "tail_share_of_total_amount": 0.00831255044260446
+        },
+        "0.050": {
+          "rows": 11375,
+          "tail_difference": 738.0147328630002,
+          "share_of_positive_difference": 1.0000000000000002,
+          "share_of_net_difference": 1.5098762706655209,
+          "out_of_tail_net": -249.22320258900015,
+          "out_of_tail_net_per_row": -0.0010955299444329672,
+          "tail_fraud_rate": 0.03323076923076923,
+          "tail_mean_amount": 332.6487912087912,
+          "tail_share_of_all_fraud": 0.13212163579168124,
+          "tail_share_of_total_amount": 0.03438689556003298
+        },
+        "0.100": {
+          "rows": 22750,
+          "tail_difference": 738.0147328630002,
+          "share_of_positive_difference": 1.0000000000000002,
+          "share_of_net_difference": 1.5098762706655209,
+          "out_of_tail_net": -249.22320258900015,
+          "out_of_tail_net_per_row": -0.0010955299444329672,
+          "tail_fraud_rate": 0.02136263736263736,
+          "tail_mean_amount": 392.5125274725275,
+          "tail_share_of_all_fraud": 0.16987067458930444,
+          "tail_share_of_total_amount": 0.08115037628217706
+        }
+      },
+      "absolute": {
+        "0.001": {
+          "rows": 228,
+          "tail_difference": 529.7234301440001,
+          "share_of_positive_difference": 0.7177680967004955,
+          "share_of_net_difference": 1.0837410170488326,
+          "out_of_tail_net": -40.93189987000005,
+          "out_of_tail_net_per_row": -0.00017992755700225527,
+          "tail_fraud_rate": 1.0,
+          "tail_mean_amount": 1415.701754385965,
+          "tail_share_of_all_fraud": 0.07969241523942677,
+          "tail_share_of_total_amount": 0.002933338834441749
+        },
+        "0.005": {
+          "rows": 1138,
+          "tail_difference": 506.5767369140001,
+          "share_of_positive_difference": 0.6864046398488871,
+          "share_of_net_difference": 1.0363860777825473,
+          "out_of_tail_net": -17.78520664000007,
+          "out_of_tail_net_per_row": -7.817982531177088e-05,
+          "tail_fraud_rate": 0.7170474516695958,
+          "tail_mean_amount": 768.2688927943761,
+          "tail_share_of_all_fraud": 0.28521495980426426,
+          "tail_share_of_total_amount": 0.007945315104913801
+        },
+        "0.010": {
+          "rows": 2275,
+          "tail_difference": 503.37153027400007,
+          "share_of_positive_difference": 0.6820616281212404,
+          "share_of_net_difference": 1.0298286674317514,
+          "out_of_tail_net": -14.580000000000041,
+          "out_of_tail_net_per_row": -6.409044753418834e-05,
+          "tail_fraud_rate": 0.370989010989011,
+          "tail_mean_amount": 786.821978021978,
+          "tail_share_of_all_fraud": 0.2950017476406851,
+          "tail_share_of_total_amount": 0.01626722591371033
+        },
+        "0.050": {
+          "rows": 11375,
+          "tail_difference": 493.49153027400007,
+          "share_of_positive_difference": 0.6686743614989709,
+          "share_of_net_difference": 1.0096155512297142,
+          "out_of_tail_net": -4.7000000000000455,
+          "out_of_tail_net_per_row": -2.0660157984272107e-05,
+          "tail_fraud_rate": 0.0741978021978022,
+          "tail_mean_amount": 820.0228571428571,
+          "tail_share_of_all_fraud": 0.2950017476406851,
+          "tail_share_of_total_amount": 0.08476820325408133
+        },
+        "0.100": {
+          "rows": 22750,
+          "tail_difference": 488.7915302740001,
+          "share_of_positive_difference": 0.6623059249478913,
+          "share_of_net_difference": 1.0000000000000002,
+          "out_of_tail_net": -5.684341886080802e-14,
+          "out_of_tail_net_per_row": -2.4987106681498613e-19,
+          "tail_fraud_rate": 0.03934065934065934,
+          "tail_mean_amount": 738.48,
+          "tail_share_of_all_fraud": 0.31282768262845156,
+          "tail_share_of_total_amount": 0.15267775085486043
+        }
+      }
+    },
+    "label": "Unconstrained fair-baseline comparison (V2.1 / 22.29%)",
+    "comparator": "validation-tuned two-threshold",
+    "thresholds": {
+      "t_lo": 0.023925018032375067,
+      "t_hi": 0.2757056296036475
+    },
+    "frozen_ci_95": [
+      0.19705473216861194,
+      0.24947222158140042
+    ],
+    "frozen_advantage": 0.22289151364498877
+  },
+  "g1a": {
+    "n": 227491,
+    "policy_cost": 0.009923042168107752,
+    "baseline_cost": 0.01189107687253122,
+    "advantage": 0.16550517043327614,
+    "net_difference": 447.71018294400005,
+    "positive_difference": 654.038624473,
+    "negative_difference": -206.32844152900003,
+    "net_per_row": 0.001968034704423472,
+    "overall_fraud_rate": 0.012576321700638706,
+    "overall_mean_amount": 483.7045421577117,
+    "tails": {
+      "signed": {
+        "0.001": {
+          "rows": 228,
+          "tail_difference": 529.2386244730001,
+          "share_of_positive_difference": 0.8091855812023959,
+          "share_of_net_difference": 1.1821009318861029,
+          "out_of_tail_net": -81.52844152900002,
+          "out_of_tail_net_per_row": -0.0003583809536597053,
+          "tail_fraud_rate": 1.0,
+          "tail_mean_amount": 1533.157894736842,
+          "tail_share_of_all_fraud": 0.07969241523942677,
+          "tail_share_of_total_amount": 0.00317670835543546
+        },
+        "0.005": {
+          "rows": 1138,
+          "tail_difference": 624.8586244730001,
+          "share_of_positive_difference": 0.9553848979125474,
+          "share_of_net_difference": 1.3956765967754587,
+          "out_of_tail_net": -177.14844152900002,
+          "out_of_tail_net_per_row": -0.0007787052741822755,
+          "tail_fraud_rate": 0.22231985940246046,
+          "tail_mean_amount": 524.1564147627416,
+          "tail_share_of_all_fraud": 0.08843061866480252,
+          "tail_share_of_total_amount": 0.005420742553306149
+        },
+        "0.010": {
+          "rows": 2275,
+          "tail_difference": 647.5986244730001,
+          "share_of_positive_difference": 0.9901534867223032,
+          "share_of_net_difference": 1.446468383217458,
+          "out_of_tail_net": -199.88844152900003,
+          "out_of_tail_net_per_row": -0.0008786652725997953,
+          "tail_fraud_rate": 0.11120879120879121,
+          "tail_mean_amount": 421.8065934065934,
+          "tail_share_of_all_fraud": 0.08843061866480252,
+          "tail_share_of_total_amount": 0.008720680584046864
+        },
+        "0.050": {
+          "rows": 11375,
+          "tail_difference": 654.0386244730001,
+          "share_of_positive_difference": 1.0000000000000002,
+          "share_of_net_difference": 1.4608526886126416,
+          "out_of_tail_net": -206.3284415290001,
+          "out_of_tail_net_per_row": -0.0009069740848165426,
+          "tail_fraud_rate": 0.031472527472527476,
+          "tail_mean_amount": 454.50989010989014,
+          "tail_share_of_all_fraud": 0.12513107305138063,
+          "tail_share_of_total_amount": 0.046984040030378475
+        },
+        "0.100": {
+          "rows": 22750,
+          "tail_difference": 654.0386244730001,
+          "share_of_positive_difference": 1.0000000000000002,
+          "share_of_net_difference": 1.4608526886126416,
+          "out_of_tail_net": -206.3284415290001,
+          "out_of_tail_net_per_row": -0.0009069740848165426,
+          "tail_fraud_rate": 0.02052747252747253,
+          "tail_mean_amount": 460.09714285714284,
+          "tail_share_of_all_fraud": 0.1632296399860189,
+          "tail_share_of_total_amount": 0.09512322195073121
+        }
+      },
+      "absolute": {
+        "0.001": {
+          "rows": 228,
+          "tail_difference": 493.07884620400006,
+          "share_of_positive_difference": 0.7538986655433456,
+          "share_of_net_difference": 1.101334892500479,
+          "out_of_tail_net": -45.368663260000005,
+          "out_of_tail_net_per_row": -0.00019943058520996437,
+          "tail_fraud_rate": 1.0,
+          "tail_mean_amount": 1399.9122807017543,
+          "tail_share_of_all_fraud": 0.07969241523942677,
+          "tail_share_of_total_amount": 0.002900622991440354
+        },
+        "0.005": {
+          "rows": 1138,
+          "tail_difference": 497.838288104,
+          "share_of_positive_difference": 0.7611756698698637,
+          "share_of_net_difference": 1.1119655238359187,
+          "out_of_tail_net": -50.12810515999996,
+          "out_of_tail_net_per_row": -0.00022035203660804146,
+          "tail_fraud_rate": 0.4103690685413005,
+          "tail_mean_amount": 534.4463971880492,
+          "tail_share_of_all_fraud": 0.1632296399860189,
+          "tail_share_of_total_amount": 0.005527159920402354
+        },
+        "0.010": {
+          "rows": 2275,
+          "tail_difference": 479.810182944,
+          "share_of_positive_difference": 0.7336113877534576,
+          "share_of_net_difference": 1.0716981681964894,
+          "out_of_tail_net": -32.099999999999966,
+          "out_of_tail_net_per_row": -0.00014110448325428243,
+          "tail_fraud_rate": 0.2413186813186813,
+          "tail_mean_amount": 743.9648351648351,
+          "tail_share_of_all_fraud": 0.1918909472212513,
+          "tail_share_of_total_amount": 0.015381171832422545
+        },
+        "0.050": {
+          "rows": 11375,
+          "tail_difference": 447.71018294400005,
+          "share_of_positive_difference": 0.6845317175338815,
+          "share_of_net_difference": 1.0,
+          "out_of_tail_net": 0.0,
+          "out_of_tail_net_per_row": 0.0,
+          "tail_fraud_rate": 0.05327472527472527,
+          "tail_mean_amount": 763.0303296703297,
+          "tail_share_of_all_fraud": 0.211814051031108,
+          "tail_share_of_total_amount": 0.07887671607092177
+        },
+        "0.100": {
+          "rows": 22750,
+          "tail_difference": 447.71018294400005,
+          "share_of_positive_difference": 0.6845317175338815,
+          "share_of_net_difference": 1.0,
+          "out_of_tail_net": 0.0,
+          "out_of_tail_net_per_row": 0.0,
+          "tail_fraud_rate": 0.03173626373626374,
+          "tail_mean_amount": 611.8791208791209,
+          "tail_share_of_all_fraud": 0.2523593149248515,
+          "tail_share_of_total_amount": 0.12650353153893598
+        }
+      }
+    },
+    "label": "G1a capacity comparison (A1 comparator, 16.55%)",
+    "K": 4550,
+    "K_frac": 0.02,
+    "comparator": "A1 capacity-aware two-threshold",
+    "thresholds": {
+      "t_lo": 0.0583973939871622,
+      "t_hi": 0.08530472389387586
+    },
+    "frozen_ci_95": [
+      0.14085939461364008,
+      0.19100812959031507
+    ],
+    "frozen_advantage": 0.16550517043327614,
+    "baseline_review_count": 3135,
+    "policy_review_count": 4550,
+    "capacity_filling_oracle": {
+      "note": "Tuned on the test window under K; uses test labels; diagnostic upper bound only, not a deployable baseline.",
+      "t_lo": 0.04151928730690879,
+      "t_hi": 0.06106560395600575,
+      "cost": 0.011183951255249661,
+      "review_count": 4550,
+      "advantage_vs_oracle": 0.11274272020365327,
+      "decompose": {
+        "rows": 2275,
+        "tail_difference": -176.469935003,
+        "share_of_positive_difference": -0.6728160630904392,
+        "share_of_net_difference": 0.6152090724327427,
+        "out_of_tail_net": -110.37553414000007,
+        "out_of_tail_net_per_row": -0.00048518637721931885,
+        "tail_fraud_rate": 0.22593406593406593,
+        "tail_mean_amount": 382.2153846153846,
+        "tail_share_of_all_fraud": 0.17965746242572528,
+        "tail_share_of_total_amount": 0.007902148367620295
+      }
+    }
+  },
+  "g1b": {
+    "n": 247014,
+    "policy_cost": 0.009367146389338254,
+    "baseline_cost": 0.011376983795926547,
+    "advantage": 0.17665819365128232,
+    "net_difference": 496.45797715099997,
+    "positive_difference": 843.724686531,
+    "negative_difference": -347.26670938000007,
+    "net_per_row": 0.0020098374065882904,
+    "overall_fraud_rate": 0.01159043616960982,
+    "overall_mean_amount": 493.6847709036735,
+    "tails": {
+      "signed": {
+        "0.001": {
+          "rows": 248,
+          "tail_difference": 646.564686531,
+          "share_of_positive_difference": 0.7663218782768709,
+          "share_of_net_difference": 1.3023553176472464,
+          "out_of_tail_net": -150.10670938000004,
+          "out_of_tail_net_per_row": -0.0006076850274883207,
+          "tail_fraud_rate": 1.0,
+          "tail_mean_amount": 1560.4435483870968,
+          "tail_share_of_all_fraud": 0.08662242403073699,
+          "tail_share_of_total_amount": 0.0031734264994520162
+        },
+        "0.005": {
+          "rows": 1236,
+          "tail_difference": 785.1846865310001,
+          "share_of_positive_difference": 0.9306171776949079,
+          "share_of_net_difference": 1.5815733106695204,
+          "out_of_tail_net": -288.72670938000016,
+          "out_of_tail_net_per_row": -0.001168867794456995,
+          "tail_fraud_rate": 0.3470873786407767,
+          "tail_mean_amount": 650.299352750809,
+          "tail_share_of_all_fraud": 0.14984282221446035,
+          "tail_share_of_total_amount": 0.006591139351054412
+        },
+        "0.010": {
+          "rows": 2471,
+          "tail_difference": 819.8846865310002,
+          "share_of_positive_difference": 0.9717443374828598,
+          "share_of_net_difference": 1.6514684510379587,
+          "out_of_tail_net": -323.4267093800002,
+          "out_of_tail_net_per_row": -0.0013093456621082215,
+          "tail_fraud_rate": 0.1736139214892756,
+          "tail_mean_amount": 478.61189801699715,
+          "tail_share_of_all_fraud": 0.14984282221446035,
+          "tail_share_of_total_amount": 0.009698061576725309
+        },
+        "0.050": {
+          "rows": 12351,
+          "tail_difference": 843.7246865310001,
+          "share_of_positive_difference": 1.0000000000000002,
+          "share_of_net_difference": 1.699488628167168,
+          "out_of_tail_net": -347.2667093800001,
+          "out_of_tail_net_per_row": -0.0014058584103735015,
+          "tail_fraud_rate": 0.039834831187758074,
+          "tail_mean_amount": 459.1887296575176,
+          "tail_share_of_all_fraud": 0.17184771219001047,
+          "tail_share_of_total_amount": 0.046507398087940625
+        },
+        "0.100": {
+          "rows": 24702,
+          "tail_difference": 843.7246865310001,
+          "share_of_positive_difference": 1.0000000000000002,
+          "share_of_net_difference": 1.699488628167168,
+          "out_of_tail_net": -347.2667093800001,
+          "out_of_tail_net_per_row": -0.0014058584103735015,
+          "tail_fraud_rate": 0.024370496316087766,
+          "tail_mean_amount": 467.1463849081046,
+          "tail_share_of_all_fraud": 0.21026894865525672,
+          "tail_share_of_total_amount": 0.09462672528773759
+        }
+      },
+      "absolute": {
+        "0.001": {
+          "rows": 248,
+          "tail_difference": 639.848932381,
+          "share_of_positive_difference": 0.7583622271522701,
+          "share_of_net_difference": 1.2888279810768093,
+          "out_of_tail_net": -143.3909552300001,
+          "out_of_tail_net_per_row": -0.0005804972804375464,
+          "tail_fraud_rate": 1.0,
+          "tail_mean_amount": 1530.2016129032259,
+          "tail_share_of_all_fraud": 0.08662242403073699,
+          "tail_share_of_total_amount": 0.0031119243966951232
+        },
+        "0.005": {
+          "rows": 1236,
+          "tail_difference": 674.2001348910001,
+          "share_of_positive_difference": 0.7990759849199087,
+          "share_of_net_difference": 1.358020549412864,
+          "out_of_tail_net": -177.7421577400001,
+          "out_of_tail_net_per_row": -0.0007195630925372655,
+          "tail_fraud_rate": 0.511326860841424,
+          "tail_mean_amount": 662.4271844660194,
+          "tail_share_of_all_fraud": 0.22074746769123296,
+          "tail_share_of_total_amount": 0.006714061553764523
+        },
+        "0.010": {
+          "rows": 2471,
+          "tail_difference": 634.4401348910001,
+          "share_of_positive_difference": 0.7519516081715236,
+          "share_of_net_difference": 1.2779332070195182,
+          "out_of_tail_net": -137.9821577400001,
+          "out_of_tail_net_per_row": -0.0005586005560008748,
+          "tail_fraud_rate": 0.25576689599352487,
+          "tail_mean_amount": 851.7604208822339,
+          "tail_share_of_all_fraud": 0.22074746769123296,
+          "tail_share_of_total_amount": 0.017259130089657765
+        },
+        "0.050": {
+          "rows": 12351,
+          "tail_difference": 496.45797715099997,
+          "share_of_positive_difference": 0.5884122926309081,
+          "share_of_net_difference": 1.0,
+          "out_of_tail_net": 0.0,
+          "out_of_tail_net_per_row": 0.0,
+          "tail_fraud_rate": 0.062100234798801716,
+          "tail_mean_amount": 948.889158772569,
+          "tail_share_of_all_fraud": 0.2679008033531261,
+          "tail_share_of_total_amount": 0.09610507183240595
+        },
+        "0.100": {
+          "rows": 24702,
+          "tail_difference": 496.45797715099997,
+          "share_of_positive_difference": 0.5884122926309081,
+          "share_of_net_difference": 1.0,
+          "out_of_tail_net": 0.0,
+          "out_of_tail_net_per_row": 0.0,
+          "tail_fraud_rate": 0.03457209942514776,
+          "tail_mean_amount": 710.3979434863573,
+          "tail_share_of_all_fraud": 0.2982885085574572,
+          "tail_share_of_total_amount": 0.14390056996048695
+        }
+      }
+    },
+    "label": "G1b earlier-split re-development check (17.67%)",
+    "K": 4941,
+    "K_frac": 0.02,
+    "comparator": "A1 capacity-aware two-threshold on H2 split",
+    "thresholds": {
+      "t_lo": 0.060809700491452054,
+      "t_hi": 0.09956983012431306
+    },
+    "frozen_ci_95": [
+      0.15097518607183344,
+      0.20140459073826555
+    ],
+    "frozen_advantage": 0.17665819365128232,
+    "baseline_review_count": 4941,
+    "policy_review_count": 4941,
+    "delay_identification": {
+      "identified": false,
+      "reason": "The H2 split (0-1/2-3/4-5) uses rows observed under both one- and two-month delays; months 6-7 are censored and never used. The result is a split sensitivity, not a delay manipulation."
+    }
+  },
+  "original_comparator": {
+    "status": "discarded design check; not a result",
+    "reason": "The pre-registered savings-rule comparator selected a 272,998 / 278,627 validation band, produced validation cost equal to K x review_cost, and its test cost equalled the policy's at 1%, 2%, and 5%. It was not a threshold rule.",
+    "verdict": "killed",
+    "rows": [
+      {
+        "K_frac": 0.01,
+        "K": 2275,
+        "policy_cost": 0.010344202913148214,
+        "baseline_cost": 0.010344202913148214,
+        "advantage": 0.0,
+        "review_count": 2275
+      },
+      {
+        "K_frac": 0.02,
+        "K": 4550,
+        "policy_cost": 0.009923042168107752,
+        "baseline_cost": 0.009923042168107752,
+        "advantage": 0.0,
+        "review_count": 4550
+      },
+      {
+        "K_frac": 0.05,
+        "K": 11375,
+        "policy_cost": 0.008345528478361784,
+        "baseline_cost": 0.008345528478361784,
+        "advantage": 0.0,
+        "review_count": 11375
+      },
+      {
+        "K_frac": 0.1,
+        "K": 22750,
+        "policy_cost": 0.0074911340788031185,
+        "baseline_cost": 0.00747998487048279,
+        "advantage": -0.0014905388865590864,
+        "review_count": 22750
+      }
+    ],
+    "note": "A1 replaced it with a highest-p / overflow-approved threshold rule. A1 was adopted after this design check produced a null, so the final G1a comparison is a post-design-check amendment, not a clean pre-registered confirmation."
+  },
+  "verdict": "not_reliable_under_R1_R7"
+}

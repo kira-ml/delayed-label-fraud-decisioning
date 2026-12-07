@@ -21,9 +21,11 @@ G2 = ROOT / "reports" / "v3" / "intermediate" / "g2_temporal.json"
 G3 = ROOT / "reports" / "v3" / "intermediate" / "g3_cost_frontier.json"
 G1A_NULL = ROOT / "reports" / "v3" / "intermediate" / "g1a_null.json"
 G4 = ROOT / "reports" / "v3" / "intermediate" / "g4_selective_labels.json"
+CORRECTION = ROOT / "reports" / "v3" / "intermediate" / "correction_audit.json"
 ABLATION = ROOT / "reports" / "ablation.json"
 FIG1 = ROOT / "paper" / "figures" / "fig_capacity_delay_advantages.png"
 FIG2 = ROOT / "paper" / "figures" / "fig_cost_frontier.png"
+FIG3 = ROOT / "paper" / "figures" / "fig_tail_decomposition.png"
 
 
 def pct(x: float) -> str:
@@ -42,6 +44,7 @@ def main() -> int:
     g3 = json.loads(G3.read_text(encoding="utf-8"))
     g1a_null = json.loads(G1A_NULL.read_text(encoding="utf-8"))
     g4 = json.loads(G4.read_text(encoding="utf-8"))
+    corr = json.loads(CORRECTION.read_text(encoding="utf-8"))
     abi = json.loads(ABLATION.read_text(encoding="utf-8"))
 
     a = g1a["primary_endpoint"]
@@ -116,9 +119,9 @@ def main() -> int:
             "0.002",
         ),
         (
-            "G4 max corrected relative bias",
-            f"{100 * g4['max_corrected_relative_bias']:.2f}%",
-            "0.98%",
+            "G4 worst corrected relative bias",
+            f"{100 * max(max(abs(s['summary']['ipw']['relative_bias']), abs(s['summary']['aipw']['relative_bias'])) for s in g4['scenarios'].values()):.2f}%",
+            "1.15%",
         ),
         (
             "G4 max naive bias",
@@ -151,22 +154,28 @@ def main() -> int:
         if not (present and matches):
             failures.append(label)
 
-    # Tail-share labels.
-    for label, value, needle in (
-        (
-            "G1a tail share",
-            g1a["concentration"]["top1pct_share_of_positive_difference"],
-            "99.0%",
-        ),
-        (
-            "G1b tail share",
-            g1b["concentration"]["top1pct_share_of_positive_difference"],
-            "97.2%",
-        ),
+    # Corrected absolute-tail labels (pre-registered definition).
+    for key, label, expected in (
+        ("unconstrained", "unconstrained absolute tail share of net", "103.0%"),
+        ("g1a", "G1a absolute tail share of net", "107.2%"),
+        ("g1b", "G1b absolute tail share of net", "127.8%"),
     ):
+        value = corr[key]["tails"]["absolute"]["0.010"]["share_of_net_difference"]
         formatted = f"{100.0 * value:.1f}%"
-        status = "PASS" if needle in paper and formatted == needle else "FAIL"
-        print(f"{status}  {label}: paper={needle!r} json={formatted!r}")
+        status = "PASS" if expected in paper and formatted == expected else "FAIL"
+        print(f"{status}  {label}: paper={expected!r} json={formatted!r}")
+        if status == "FAIL":
+            failures.append(label)
+
+    # The correction verdict and the three material disclosures must be in the paper.
+    for label, needle in (
+        ("correction verdict", "not reliable under the conjunctive R1–R7 rule"),
+        ("A1 post-design-check disclosure", "post-design-check exploratory"),
+        ("delay non-identification", "two-month delay is not identified"),
+        ("A2 post-hoc disclosure", "A2 is therefore **post-hoc**"),
+    ):
+        status = "PASS" if needle in paper else "FAIL"
+        print(f"{status}  {label}: paper={needle!r}")
         if status == "FAIL":
             failures.append(label)
 
@@ -189,6 +198,7 @@ def main() -> int:
     for path, label in (
         (FIG1, "capacity/delay figure"),
         (FIG2, "cost-frontier figure"),
+        (FIG3, "tail-decomposition figure"),
     ):
         status = "PASS" if path.exists() else "FAIL"
         print(f"{status}  {label}: {path.relative_to(ROOT)}")
@@ -199,7 +209,7 @@ def main() -> int:
     if failures:
         print(f"FAILED: {len(failures)} check(s): {', '.join(failures)}")
         return 1
-    print(f"PASSED: {len(checks) + 5} paper-claim checks")
+    print(f"PASSED: {len(checks) + 11} paper-claim checks")
     return 0
 
 

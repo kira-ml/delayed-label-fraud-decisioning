@@ -1,6 +1,18 @@
 # G3 — Cost-Misspecification Frontier
 
-> **Status:** Executed pre-registered exploratory cost-sensitivity analysis
+
+> **Historical body.** The body retains the original A2 framing. The correction above and in [`correction_audit.md`](correction_audit.md) supersede the interpretation; the arithmetic is unchanged.
+
+> **CORRECTED 2026-12-07.** Amendment A2 (capacity-matched oracle) was committed
+> with the final result, so it is **post-hoc**, not pre-registered. The original
+> unconstrained oracle's worst relative regret was 110.56%; the post-hoc
+> capacity-matched oracle gives 22.51%. Part B's re-optimized policy **is** the
+> capacity-matched oracle by construction; its zero regret is a definition, not
+> a finding. The non-tautological Part B result is the win rate against the
+> re-tuned baseline. See [`correction_audit.md`](correction_audit.md).
+>
+> **Status:** Executed pre-registered exploratory cost-sensitivity analysis; A2
+> oracle post-hoc
 > **Date:** 2026-12-05
 > **Pre-registration:** [`docs/specialization/G3_cost_frontier_preregistration.md`](../../docs/specialization/G3_cost_frontier_preregistration.md)
 > **Scope:** G1a test window; fixed rules (Part A) and re-optimized rules (Part B). G1b/G2 are not re-tested.

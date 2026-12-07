@@ -478,6 +478,18 @@ used to frame it.
 |---|---|---|---|
 | A1 | 2026-12-04 | Threshold-consistent baseline capacity: baseline ranks by `p` descending and approves overflow; the policy keeps the H1 savings rule | The first design check produced a degenerate baseline: band 272,998 / 278,627 rows; validation cost = `K × review_cost`; test cost equal to the policy at 1%, 2%, and 5% capacity | Design-check output only; no confirmatory result was used |
 
+**Disclosure added 2026-12-07.** The design check was an execution of the
+original pre-registered design, and it returned a **0.00% advantage at 1%, 2%,
+and 5%** and a `killed` verdict. A1 was adopted **after** that null result. The
+final A1 comparison is therefore a **post-design-check amendment**, not a clean
+confirmatory test. It is reported as exploratory. The original comparator result
+is preserved in
+`reports/v3/intermediate/discarded_g1a_capacity_design_check_1.json` and is
+reported alongside A1 in `reports/v3/correction_audit.md`. A capacity-filling
+test-tuned diagnostic gives 11.27% against the policy; the frozen A1 result is
+16.55%. A pass under A1 does not retroactively make the original
+pre-registered comparator succeed.
+
 **A1 — construct-validity correction.** The original §3.4 applied the policy's
 argmin-savings rule to both rules. For a threshold baseline, that let the
 baseline use a near-all-row review band, send high-risk overflow rows to

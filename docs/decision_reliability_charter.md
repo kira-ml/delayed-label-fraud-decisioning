@@ -2,34 +2,65 @@
 
 > **Repository:** `delayed-label-fraud-decisioning`  
 > **Document:** Flagship project charter  
-> **Status:** Adopted v0.8 — flagship project; R1–R7 approved; G1a and G1b
-> survived (tail-driven, exploratory re-analyses); G2 row adequate within month;
-> G3 conditional (rule class robust, fixed deployment cost-sensitive); G4
-> selection-correctable under known propensities; G5 next. Not a validated
-> standard.  
+> **Status:** Adopted v1.0 — correction audit. R1–R7 approved. G1a is
+> post-design-check exploratory (16.55% under A1; 0.00% under the original
+> comparator; 11.27% capacity-filling diagnostic); G1b is an earlier-split
+> sensitivity and the two-month delay is **not identified**; G2 row adequate
+> within month; G3 conditional with a post-hoc A2 oracle; G4 quantifies naive
+> bias but its known-propensity correction is an identity. The 22.29% claim is
+> **not reliable under the conjunctive R1–R7 rule**. G5 deferred. Not a
+> validated standard.  
 > **Date:** 2026-12-04  
 > **Owner:** Ken Ira Lacson Talingting  
 > **Scope:** Flagship research project. The applied product is a separate
 > repository (`onboarding-audit`).
 
-> **At a glance.** This repository is the **flagship project** of a
+> **At a glance (corrected).** This repository is the **flagship project** of a
 > specialization on decision reliability in financial ML. It defines seven audit
-> gates (R1–R7), maps the existing V1/V2/V2.1 evidence to them, and has executed
-> G1a and G1b:
+> gates (R1–R7) and executes G1–G4:
 >
-> - **G1a (capacity):** **16.55%** [14.09%, 19.10%] at 2% review capacity.
-> - **G1b (2-month delay):** **17.67%** [15.10%, 20.14%] at 2% capacity.
+> - **Unconstrained:** **22.29%** [19.71%, 24.95%] net advantage. Under the
+>   pre-registered absolute top 1%, the tail is **37.1% fraud and higher-amount**
+>   and accounts for **103%** of the net difference; the other 99% are net worse
+>   by 0.000064/application.
+> - **G1a (capacity):** **16.55%** [14.09%, 19.10%] under A1; **0.00%** under
+>   the original pre-registered comparator; **11.27%** against a capacity-filling
+>   diagnostic. Post-design-check exploratory.
+> - **G1b:** **17.67%** [15.10%, 20.14%] on an earlier split; the two-month
+>   delay is **not identified**.
+> - **G2:** row interval adequate for **within-month** dependence;
+>   between-month dependence is not identified.
+> - **G3:** fixed policy wins **100%** of the cost grid; worst capacity-matched
+>   regret **22.51%**, unconstrained-oracle worst **110.56%**; A2 is post-hoc.
+> - **G4:** naive selective-label estimate optimistic by **1.96–6.58pp**;
+>   known-propensity IPW/AIPW recovery is an **identity**, not a real queue.
 >
-> Both are **tail-driven** (top 1% = 99.0% / 97.2% of the positive difference)
-> and both are **exploratory re-analyses**, because the test windows were
-> already used. **G2** finds the G1a row interval adequate for **within-month**
-> dependence; between-month dependence is not identified. **G3** finds the
-> fixed policy beats the baseline in **100%** of the joint cost grid but is
-> **cost-sensitive** (worst capacity-matched regret 22.51%); the re-optimized
-> rule class wins 100% of its cells. **G4** finds the naive selective-label
-> estimate optimistic by 1.96–6.58pp; IPW and AIPW recover the full-label truth
-> when propensities are known, but a real queue is not established. The 22.29%
-> claim remains **partially reliable**, not fully reliable.
+> **The 22.29% claim is not reliable under the conjunctive R1–R7 rule.**
+
+> **CORRECTION 2026-12-07 (v1.0).** An independent red-team audit found four
+> material interpretation defects, all verified against the artifacts:
+>
+> 1. The 99.0% G1a tail used the **signed** top 1%, not the pre-registered
+>    **absolute** top 1%. Under the absolute definition the top 1% is 24.1%
+>    fraud/higher-amount (not 11.1%/lower-amount) and accounts for 107.2% of the
+>    net difference; the other 99% are net worse by 0.000141/application. The
+>    unconstrained and G1b absolute tails show the same reversal.
+> 2. The original pre-registered G1a comparator gave **0.00%** at 1%, 2%, and
+>    5% and a `killed` verdict. A1 was adopted after that null design check; the
+>    final 16.55% is **post-design-check exploratory**, not confirmatory. A
+>    capacity-filling diagnostic gives 11.27%.
+> 3. The "2-month delay" is **not identified**: the H2 split uses the same rows
+>    and labels under one- and two-month delays. The 17.67% is an earlier-split
+>    sensitivity.
+> 4. G3's A2 oracle was committed with the final result; it is **post-hoc**.
+>    G4's known-propensity IPW/AIPW recovery is an **identity**, not a real-queue
+>    validation.
+>
+> **Updated verdict:** the 22.29% claim is **not reliable under the
+> conjunctive R1–R7 rule**. It is a documented boundary result. The correction
+> report is
+> [`../reports/v3/correction_audit.md`](../reports/v3/correction_audit.md); the
+> disposition is [`red_team_audit.md`](red_team_audit.md).
 
 ---
 
@@ -362,14 +393,21 @@ partial check); multiple analyses share one test window; and there is no
 correction for the number of comparisons across V2 and V2.1.
 
 G1a re-ran the **2% capacity** endpoint against a capacity-aware fair baseline:
-**16.55%** [14.09%, 19.10%], survived. The advantage is **tail-driven** (top 1%
-of rows by paired difference = 99.0% of the positive difference), so the claim
-is a concentrated net-cost reduction, not a broad-based improvement. This
-strengthens R7 for capacity but does not remove the reused-test-window caveat.
+**16.55%** [14.09%, 19.10%] under A1. The original pre-registered comparator
+gave **0.00%** at 1%, 2%, and 5% and a `killed` verdict; A1 was adopted after
+that null design check, so the final result is **post-design-check exploratory**,
+not confirmatory. A capacity-filling diagnostic gives **11.27%**. The
+pre-registered absolute top 1% is 24.1% fraud and higher-amount; it accounts for
+107.2% of the net difference, and the other 99% are net worse by
+0.000141/application. The claim is a concentrated net-cost tail effect, not a
+broad or confirmatory improvement. This strengthens R7 for capacity only
+conditionally and does not remove the reused-test-window or comparator-history
+caveats.
 
-G1b repeated the test on the H2 2-month split: **17.67%** [15.10%, 20.14%],
-survived, tail-driven (97.2%). It is a re-development check, not a like-for-like
-delay comparison.
+G1b repeated the test on the H2 split: **17.67%** [15.10%, 20.14%]. The
+two-month delay is **not identified**: the H2 split uses the same rows and
+labels under one- and two-month delays. It is an earlier-split sensitivity, not
+a delay comparison.
 
 G2 audits the G1a interval: the row CI stands for **within-month** dependence
 (permutation p = 0.19; widest block CI [14.13%, 19.03%]). Between-month
@@ -386,8 +424,9 @@ dependence is **not identified** from two months.
 | V1 | Does a cost-sensitive policy beat a static 0.5 cut-off? | 57.91% lower cost | The decision unit and the comparator |
 | V2 | Does the advantage survive operational stress? | Six verdicts: 3 survived, 1 fragile, 2 killed | Both baseline-relative stress tests (H1, H2) used the naive comparator |
 | V2.1 | Does it beat the best simple rule? | **22.29%** lower cost | The fair baseline was post-hoc; dependence is understated |
-| G1a | Does the fair advantage survive 2% capacity? | **16.55%** [14.09%, 19.10%] | Exploratory re-analysis; tail-driven (99.0%) |
-| G1b | Does it survive 2-month delay? | **17.67%** [15.10%, 20.14%] | Different split; retrained classifier; exploratory; tail-driven (97.2%) |
+| G1a | Does the fair advantage survive 2% capacity? | **16.55%** [14.09%, 19.10%] under A1; 0.00% original comparator; 11.27% capacity-filling | Post-design-check exploratory; absolute top 1% = 107.2% of net |
+| G1b | Does it survive an earlier split? | **17.67%** [15.10%, 20.14%] | Earlier-split sensitivity; delay not identified; absolute top 1% = 127.8% of net |
+| RT-1 | Does the headline survive an independent red team? | Not reliable under R1–R7 | Correction audit; tail reversal; comparator and delay defects |
 
 ### 5.2 The headline correction
 
@@ -425,27 +464,33 @@ checks against a weak comparator and still fail the evidence audit.
 
 G1a re-ran the capacity test against the **capacity-aware fair baseline**. At
 `K = 2%` (4,550 reviews), the policy's advantage is **16.55%** (95% CI
-**[14.09%, 19.10%]**), down from 22.29% unconstrained. The pre-registered 5%
-threshold is met. A 200-point grid sensitivity gives **16.65%**
-[14.18%, 19.22%], so the result is not a coarse-grid artifact.
+**[14.09%, 19.10%]**) under A1. The original pre-registered comparator gave
+**0.00%** at 1%, 2%, and 5% and a `killed` verdict; A1 was adopted after that
+null design check. A capacity-filling diagnostic gives **11.27%**. The result
+is post-design-check exploratory, not confirmatory.
 
-The result is **tail-driven**: the top 1% of rows by paired cost difference
-account for **99.0%** of the positive difference. The top 1% are 11.1% fraud
-(overall 1.3%) but are not higher-amount than average (mean 421.81 vs 483.70).
-The claim is a **concentrated net-cost reduction**, not a broad-based
-improvement. Positive differences total 654.04 and negative differences total
--206.33, so the policy is not uniformly better.
+Under the pre-registered **absolute** top 1%, the tail is 24.1% fraud and
+higher-amount; it accounts for **107.2%** of the net difference, and the other
+99% are net worse by **0.000141** per application. The original report quoted
+the **signed** top 1% (11.1% fraud, lower-amount, 99.0% of the positive
+difference), which is not the pre-registered diagnostic. The claim is a
+concentrated net-cost tail effect, not a broad or uniformly better improvement.
+Positive differences total 654.04 and negative differences total -206.33, so
+the policy is not uniformly better.
 
-The test window is reused, so this is a pre-registered re-analysis, not an
-independent confirmation. G1b (2-month delay) is pending. Full report:
-[`reports/v3/g1_fair_baseline_stress.md`](../reports/v3/g1_fair_baseline_stress.md).
+The test window is reused, so this is not an independent confirmation. Full
+report:
+[`reports/v3/g1_fair_baseline_stress.md`](../reports/v3/g1_fair_baseline_stress.md);
+correction: [`reports/v3/correction_audit.md`](../reports/v3/correction_audit.md).
 
-**G1b (2-month delay).** On the H2 split (train 0–1, validation 2–3, test 4–5),
+**G1b (earlier split).** On the H2 split (train 0–1, validation 2–3, test 4–5),
 the policy beats the capacity-aware fair baseline by **17.67%**
-[15.10%, 20.14%] at 2% capacity. The result is tail-driven (top 1% = 97.2% of
-the positive difference). The split and classifier differ from V1, so this is a
-re-development check, not a like-for-like delay comparison. The H2 reproduction
-checks pass exactly. Full report:
+[15.10%, 20.14%] at 2% capacity. The two-month delay is **not identified**: the
+same rows and labels are used under one- and two-month delays. The absolute top
+1% is 25.6% fraud and higher-amount; it accounts for 127.8% of the net
+difference, and the other 99% are net worse by 0.000559/application. This is an
+earlier-split sensitivity, not a delay comparison. The H2 reproduction checks
+pass exactly. Full report:
 [`reports/v3/g1b_delay.md`](../reports/v3/g1b_delay.md).
 
 **G2 (temporal dependence).** The G1a row interval stands for **within-month**
@@ -487,14 +532,14 @@ Status vocabulary: **Measured**, **Pre-registered**, **Post-hoc**,
 | Policy beats a 0.5 cut-off by 57.91% | Measured, inflated comparison | `reports/decision_backtest.md`; CI [53.95%, 62.13%] | Do not lead with it; it mostly measures threshold placement |
 | Classifier choice is a non-finding | Pre-registered noise band | `reports/model_comparison.md`; top gap 1.07% < 5% | A gap above 5% that survives the same folds |
 | Advantage vs LGBM + 0.5 survives 2% review capacity | Pre-registered | `h1_capacity.json`; 44.25% vs LGBM + 0.5 | Re-run against the fair baseline; capacity below 2% |
-| Advantage at 2% capacity vs the capacity-aware fair baseline | Measured; pre-registered re-analysis; **tail-driven** | `reports/v3/g1_fair_baseline_stress.md`; 16.55% [14.09%, 19.10%]; 200-point sensitivity 16.65% [14.18%, 19.22%]; top 1% = 99.0% of positive difference | A different capacity, baseline grid, or fresh test window |
-| Advantage at 2% capacity vs the frozen V2.1 baseline | Supporting; tail-driven | 23.37% [20.89%, 25.93%] | Weaker than the capacity-aware comparator at 2%; do not lead with it |
-| Advantage at 2-month delay vs the capacity-aware fair baseline | **Exploratory, survived; tail-driven** | `reports/v3/g1b_delay.md`; 17.67% [15.10%, 20.14%]; top 1% = 97.2%; different split | A like-for-like delay test or a fresh test window |
+| Advantage at 2% capacity vs the capacity-aware fair baseline | **Post-design-check exploratory; A1 comparator** | `reports/v3/g1_fair_baseline_stress.md`; 16.55% [14.09%, 19.10%]; original comparator 0.00%; capacity-filling diagnostic 11.27%; absolute top 1% = 107.2% of net; rest net worse by 0.000141/row | The original comparator result; a fresh test window; a capacity-filling baseline |
+| Advantage at 2% capacity vs the frozen V2.1 baseline | Supporting only | 23.37% [20.89%, 25.93%] | Weaker than the capacity-aware comparator at 2%; do not lead with it |
+| Advantage on the H2 earlier split | **Earlier-split sensitivity; delay not identified** | `reports/v3/g1b_delay.md`; 17.67% [15.10%, 20.14%]; absolute top 1% = 127.8% of net; rest net worse by 0.000559/row | A like-for-like delay manipulation or a fresh window |
 | G1a interval under within-month dependence | **Row adequate; between-month not identified** | `reports/v3/g2_temporal_dependence.md`; p_min 0.19; widest block CI [14.13%, 19.03%] | A day-level or multi-month dependence test |
-| Policy beats the fixed fair baseline across the joint cost grid | **Conditional; 100% win rate, worst capacity-matched regret 22.51%** | `reports/v3/g3_cost_frontier.md` | A different cost grid or a probability distribution over costs |
-| Re-optimized rule class vs the re-tuned baseline | **100% win rate; policy is the capacity-matched oracle** | G3 Part B | A different baseline family |
+| Policy beats the fixed fair baseline across the joint cost grid | **Conditional; 100% win rate, worst capacity-matched regret 22.51%; unconstrained-oracle worst 110.56%** | `reports/v3/g3_cost_frontier.md` | A different cost grid or a probability distribution over costs |
+| Re-optimized rule class vs the re-tuned baseline | **100% win rate; policy is the capacity-matched oracle by construction** | G3 Part B | A different baseline family |
 | Naive selective-label estimate | **Optimistic by 1.96–6.58pp** | `reports/v3/g4_selective_labels.md` | A real queue with estimated propensities |
-| Selection-correctable under known propensities | **Derived from pre-registered simulation** | G4; max best-corrected relative bias 0.98% | A failing scenario or overlap failure |
+| Selection-correctable under known propensities | **Known-propensity identity; not empirical** | G4; worst corrected relative bias 1.15% | Estimated propensities, misspecification, overlap failure |
 | Selective-label validity in a real review queue | **Not established** | G4 is simulated | Logged real review decisions |
 | Advantage vs LGBM + 0.5 survives two-month delay | Pre-registered, different split | `h2_delay_2m.json`; 58.08% vs LGBM + 0.5 | A like-for-like delay test; fair-baseline comparison |
 | Drift exists but is concentrated in low-importance features | Pre-registered | `h4_drift.json`; max PSI 3.94, 9/28 features | Drift in a top-importance feature that changes decisions |
@@ -506,20 +551,25 @@ Status vocabulary: **Measured**, **Pre-registered**, **Post-hoc**,
 **Rule.** No new claim enters this table without a source file, an interval
 where applicable, and a stated reversal condition.
 
-**Current verdict.** The 22.29% claim is **partially reliable**. G1a and G1b
-add survived capacity results — **16.55%** [14.09%, 19.10%] at 2% capacity and
-**17.67%** [15.10%, 20.14%] at 2-month delay — but both are **tail-driven**
-(top 1% = 99.0% / 97.2% of the positive difference) and both are **exploratory
-re-analyses** on used test windows. G2 finds the G1a interval adequate for
-within-month dependence, but between-month dependence is not identified. G3
-finds the fixed policy beats the baseline in **100%** of the joint cost grid,
-but it is **cost-sensitive** (worst capacity-matched regret 22.51%); the
-re-optimized rule class wins 100% of its cells. G4 finds the naive
-selective-label estimate optimistic by 1.96–6.58pp; IPW/AIPW recover the
-full-label truth when propensities are known, but a real queue is not
-established. R3–R5 pass with caveats; R1 is corrected in the archive but the
-submitted wording remains; R2, R6, and R7 are partial. The result is reportable
-with those caveats, not as a general or production result.
+**Current verdict (v1.0, 2026-12-07).** The 22.29% claim is **not reliable
+under the conjunctive R1–R7 rule**. The net mean is positive, but under the
+pre-registered absolute top-1% definition it is a **concentrated tail effect**:
+the top 1% accounts for 103% (unconstrained), 107% (G1a), and 128% (G1b) of the
+net difference; the other 99% are net worse by 0.000064, 0.000141, and 0.000559
+per application. The original signed-tail figures (99.0% / 97.2% of the positive
+difference, 11.1% / 17.4% fraud, lower-amount) are a different, more optimistic
+description and are not the pre-registered diagnostic. G1a's original comparator
+gave 0.00% at 1%, 2%, and 5%; A1 was adopted after that null design check, so
+16.55% is post-design-check exploratory; a capacity-filling diagnostic gives
+11.27%. G1b is an earlier-split sensitivity; the two-month delay is not
+identified. G3's A2 oracle is post-hoc (unconstrained worst 110.56%;
+capacity-matched 22.51%) and Part B's zero regret is definitional. G4's
+known-propensity recovery is an identity; the naive bias is 1.96–6.58pp and a
+real queue is not established. G2 remains the one clean diagnostic: the row
+interval is adequate within month; between-month dependence is not identified.
+R3–R5 pass with caveats; R1 is corrected; R2, R6, and R7 are partial. Under the
+conjunctive rule, the claim **fails**. It is a documented boundary result, not a
+general, production, or external-validity claim.
 
 ---
 
@@ -531,13 +581,18 @@ are scoped but gated.
 
 ### G1 — Does the fair-baseline advantage survive the stress tests? (Priority 1)
 
-**Status:** G1a and G1b executed 2026-12-04. Both **survived** and both are
-**tail-driven exploratory re-analyses**: G1a **16.55%** [14.09%, 19.10%] at 2%
-capacity;
-G1b **17.67%** [15.10%, 20.14%] at 2-month delay and 2% capacity.
+**Status:** G1a and G1b executed 2026-12-04; corrected 2026-12-07. G1a is
+**16.55%** [14.09%, 19.10%] under A1, but the original pre-registered comparator
+gave **0.00%** at 1%, 2%, and 5% and A1 was adopted after that null design
+check; a capacity-filling diagnostic gives **11.27%**. G1a is post-design-check
+exploratory. G1b is **17.67%** [15.10%, 20.14%] on an earlier split; the
+two-month delay is **not identified** because the H2 split uses the same rows
+and labels under both delays. Both net advantages are concentrated in the
+absolute top 1% (107.2% and 127.8% of net); the other 99% are net worse.
 Pre-registration: [`specialization/G1_fair_baseline_preregistration.md`](specialization/G1_fair_baseline_preregistration.md).
-Reports: [`../reports/v3/g1_fair_baseline_stress.md`](../reports/v3/g1_fair_baseline_stress.md)
-and [`../reports/v3/g1b_delay.md`](../reports/v3/g1b_delay.md).
+Reports: [`../reports/v3/g1_fair_baseline_stress.md`](../reports/v3/g1_fair_baseline_stress.md),
+[`../reports/v3/g1b_delay.md`](../reports/v3/g1b_delay.md), and
+[`../reports/v3/correction_audit.md`](../reports/v3/correction_audit.md).
 
 **Question.** Re-run the baseline-relative V2 stress tests (H1 capacity and H2
 delay) with the fair cost-optimal two-threshold baseline as the comparator, not
@@ -619,12 +674,14 @@ range, the policy is a conditional recommendation, not a general one.
 
 ### G4 — How much does selective labeling bias the estimate? (Priority 2, scoping)
 
-**Status:** Executed 2026-12-05. **Selection-correctable under known
-propensities.** Naive observed-only estimates are optimistic by
-**1.96–6.58pp**; IPW and AIPW recover the full-label truth, with maximum
-best-corrected relative bias **0.98%**. A real queue is not established. See
-[`specialization/G4_selective_labels_preregistration.md`](specialization/G4_selective_labels_preregistration.md)
-and [`../reports/v3/g4_selective_labels.md`](../reports/v3/g4_selective_labels.md).
+**Status:** Executed 2026-12-05; corrected 2026-12-07. The naive observed-only
+estimates are optimistic by **1.96–6.58pp**. IPW and AIPW recover the full-label
+truth under **known** propensities, but this is a mathematical identity, not a
+real-queue validation; the worst corrected relative bias is **1.15%**. A real
+queue is not established. See
+[`specialization/G4_selective_labels_preregistration.md`](specialization/G4_selective_labels_preregistration.md),
+[`../reports/v3/g4_selective_labels.md`](../reports/v3/g4_selective_labels.md),
+and [`../reports/v3/correction_audit.md`](../reports/v3/correction_audit.md).
 
 **Question.** If labels are observed only for reviewed or investigated cases,
 how biased is the measured policy advantage?
@@ -696,6 +753,12 @@ framing without domain expertise, it is a prompt, not a method.
 - If the specialization note cannot be read in 10 minutes by 2026-02-15, ship a
   4-page note instead of expanding scope.
 
+> **Status update (2026-12-07).** The plan table above is historical. The
+> correction audit supersedes its G1/G3/G4 rows: G1a is post-design-check
+> exploratory, G1b is an earlier-split sensitivity, G3's A2 oracle is post-hoc,
+> and G4's known-propensity correction is an identity. The boundary condition
+> has been triggered, so G5 is **deferred** under the first kill criterion.
+
 ---
 
 ## 9. What would change the thesis
@@ -704,14 +767,19 @@ framing without domain expertise, it is a prompt, not a method.
 |---|---|
 | Fair-baseline advantage at 2% capacity < 5% or CI includes zero | The thesis becomes "the policy is reliable only without capacity constraints"; the 22.29% claim is narrowed |
 | G1a survives but the top 1% drives >90% of the difference | Claim narrowed to a concentrated net-cost reduction; do not call it broad-based |
+| The out-of-tail net is negative under the pre-registered absolute definition | Claim is a tail effect, not a broad improvement; report the reversal |
+| The original pre-registered comparator gives 0.00% | The final comparator is post-design-check exploratory; report both |
+| The H2 rows are identical under one- and two-month delays | The two-month delay is not identified; relabel G1b as a split sensitivity |
+| The A2 oracle is committed with the final result | Label A2 post-hoc; report both oracles |
+| Known-propensity IPW/AIPW recovery is exact | Label the correction an identity; do not claim real-queue validity |
 | Block bootstrap interval includes zero | The 22.29% claim is downgraded to "point estimate only" |
 | Cost-frontier winning region is narrow | The policy is a conditional recommendation, not a general one |
 | Selective-label bias exceeds 5% | The current estimate is "not identified" under realistic review; the project stops claiming operational validity |
 | Second dataset shows no advantage | External validity is a limitation, not a result |
 | A new cost matrix or split is proposed | It is a new experiment with its own pre-registration; the old result is not overwritten |
 
-**Review dates:** 2026-12-10 (public surface), 2027-01-31 (G4),
-2027-02-15 (note).
+**Review dates:** 2027-01-31 (boundary-result consolidation), 2027-02-28 (G5
+decision), 2027-02-15 (paper note).
 
 ---
 
@@ -733,8 +801,13 @@ framing without domain expertise, it is a prompt, not a method.
 - Not a causal claim about the effect of a deployed policy.
 - Not a claim that 22.29% will replicate on another dataset, cost matrix, or
   time window.
-- Not a like-for-like delay comparison; G1b uses a different split and a
-  retrained classifier.
+- Not a delay claim; the two-month delay is not identified, and G1b is an
+  earlier-split sensitivity.
+- Not a reliable claim under the conjunctive R1–R7 rule; R2, R6, and R7 are
+  partial.
+- Not a confirmatory capacity claim; A1 was adopted after a null design check.
+- Not a real-queue selective-label correction; G4's known-propensity recovery is
+  an identity.
 - Not a between-month dependence claim; G2 identifies only within-month
   dependence from two months.
 - Not a probability distribution over costs; the G3 grid is an uncertainty set.
@@ -894,3 +967,4 @@ version of the charter.
 | 0.6 | 2026-12-04 | G2 result added; within-month vs between-month caveat | G2 complete: row adequate within month |
 | 0.7 | 2026-12-05 | G3 result added; conditional cost-sensitivity caveat; A2 oracle amendment | G3 complete: 100% win rate, 22.51% worst capacity-matched regret |
 | 0.8 | 2026-12-05 | G4 result added; selective-label caveat; PDF paper | G4 complete: naive optimistic 1.96–6.58pp; selection-correctable under known propensities |
+| 1.0 | 2026-12-07 | Correction audit: absolute-tail reversal; A1 post-design-check; G1b delay not identified; A2 post-hoc; G4 identity; verdict not reliable under R1–R7 | Independent red-team review verified against artifacts |

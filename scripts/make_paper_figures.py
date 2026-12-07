@@ -169,11 +169,93 @@ def cost_frontier_figure() -> Path:
     return path
 
 
+def tail_decomposition_figure() -> Path:
+    """Cumulative net difference vs the pre-registered absolute tail."""
+    import sys
+
+    import pandas as pd
+
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from src.common import load_costs
+    from src.evaluation.backtest import realized_cost
+    from src.evaluation.baselines import actions_two_threshold
+    from src.policy.decide import choose_actions
+    from src.policy.decide_capacity import apply_capacity_to_actions
+    from src.v3.g1_capacity import apply_baseline_capacity, ceil_capacity
+
+    costs = load_costs()
+    df = pd.read_parquet(ROOT / "data" / "processed" / "scored_test.parquet")
+    p = df["p_fraud"].to_numpy()
+    y = df["fraud_bool"].to_numpy()
+    amounts = df["amount_proxy"].to_numpy()
+    n = len(df)
+
+    policy_actions, _, _ = choose_actions(p, costs, amounts)
+    policy_unconstrained = realized_cost(policy_actions, y, costs, amounts=amounts)
+    fair_actions = actions_two_threshold(p, 0.023925018032375067, 0.2757056296036475)
+    fair_cost = realized_cost(fair_actions, y, costs, amounts=amounts)
+    d_unconstrained = fair_cost - policy_unconstrained
+
+    g1a = json.loads(G1A.read_text(encoding="utf-8"))
+    primary = next(r for r in g1a["results"] if r["K_frac"] == 0.02)
+    a = primary["comparator_a"]
+    K = ceil_capacity(0.02, n)
+    _, _, (c_app, c_rev, c_blk) = choose_actions(p, costs, amounts)
+    policy_capped = apply_capacity_to_actions(policy_actions, c_app, c_rev, c_blk, K)
+    policy_capped_cost = realized_cost(policy_capped, y, costs, amounts=amounts)
+    base_capped = apply_baseline_capacity(
+        actions_two_threshold(p, a["t_lo"], a["t_hi"]), p, K
+    )
+    base_capped_cost = realized_cost(base_capped, y, costs, amounts=amounts)
+    d_g1a = base_capped_cost - policy_capped_cost
+
+    def curve(diff: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        order = np.argsort(-np.abs(diff), kind="stable")
+        cumulative = np.cumsum(diff[order]) / diff.sum()
+        fraction = np.arange(1, len(diff) + 1) / len(diff)
+        return fraction, cumulative
+
+    fig, ax = plt.subplots(figsize=(6.4, 3.2))
+    for diff, label, color in [
+        (d_unconstrained, "Unconstrained (22.29% net)", A_COLOR),
+        (d_g1a, "G1a at 2% capacity (16.55% net)", B_COLOR),
+    ]:
+        fraction, cumulative = curve(diff)
+        ax.plot(100 * fraction, cumulative, color=color, linewidth=1.8, label=label)
+    ax.axhline(1.0, color=MUTED, linewidth=0.8, linestyle="--")
+    ax.axvline(1.0, color=ACCENT, linewidth=0.8, linestyle=":")
+    ax.text(1.08, 1.095, "top 1%", color=ACCENT, fontsize=7.5, va="top")
+    ax.set_xlim(0, 5)
+    ax.set_ylim(0.95, 1.12)
+    ax.set_xlabel(
+        "Share of rows, ranked by absolute paired difference (%)", color=MUTED
+    )
+    ax.set_ylabel("Cumulative net difference / total net", color=MUTED)
+    ax.set_title(
+        "The net gain is a tail effect; the rest is approximately flat", loc="left"
+    )
+    ax.grid(color=GRID, linewidth=0.6, alpha=0.8)
+    ax.set_axisbelow(True)
+    for spine in ("top", "right"):
+        ax.spines[spine].set_visible(False)
+    ax.legend(frameon=False, fontsize=7.5, loc="lower right")
+    ax.tick_params(colors=MUTED)
+    fig.tight_layout()
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = OUT / "fig_tail_decomposition.png"
+    fig.savefig(path, dpi=300, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    return path
+
+
 def main() -> None:
     p1 = capacity_delay_figure()
     p2 = cost_frontier_figure()
+    p3 = tail_decomposition_figure()
     print(f"[paper] wrote {p1}")
     print(f"[paper] wrote {p2}")
+    print(f"[paper] wrote {p3}")
 
 
 if __name__ == "__main__":

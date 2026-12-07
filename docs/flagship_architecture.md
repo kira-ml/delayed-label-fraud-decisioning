@@ -54,6 +54,8 @@ src/v3/g1a_null.py     -> reports/v3/intermediate/g1a_null.json
 src/v3/g1b_delay.py    -> reports/v3/intermediate/g1b_delay.json
 src/v3/g2_temporal.py  -> reports/v3/intermediate/g2_temporal.json
 src/v3/g3_cost_frontier.py -> reports/v3/intermediate/g3_cost_frontier.json
+src/v3/g4_selective_labels.py -> reports/v3/intermediate/g4_selective_labels.json
+src/v3/correction_audit.py -> reports/v3/intermediate/correction_audit.json
         |
         v
 reports/v3/*.md  ->  docs/research_ledger.md  ->  paper/paper_imrad.md
@@ -79,10 +81,11 @@ reports are the evidence; the paper must match them.
 | `src/evaluation/baselines.py` | Fair threshold baselines | Tuned on validation only |
 | `src/v3/g1_capacity.py` | G1a capacity audit | Pre-registered; A1 comparator rule |
 | `src/v3/g1a_null.py` | Post-hoc label-permutation null | Fixed actions; within-month label shuffle |
-| `src/v3/g1b_delay.py` | G1b 2-month delay audit | H2 split; reproduction checks before comparison |
+| `src/v3/g1b_delay.py` | G1b earlier-split sensitivity | H2 split; delay not identified; reproduction checks before comparison |
 | `src/v3/g2_temporal.py` | Temporal-dependence audit | Circular block bootstrap; permutation null |
-| `src/v3/g3_cost_frontier.py` | Cost-misspecification frontier | Fixed-rule and re-optimized grids; capacity-matched oracle |
-| `src/v3/g4_selective_labels.py` | Selective-label scoping | Known propensities; naive/IPW/AIPW against full-label truth |
+| `src/v3/g3_cost_frontier.py` | Cost-misspecification frontier | Fixed-rule and re-optimized grids; capacity-matched oracle (post-hoc A2) |
+| `src/v3/g4_selective_labels.py` | Selective-label scoping | Known propensities; naive/IPW/AIPW against full-label truth; correction uses worst-of |
+| `src/v3/correction_audit.py` | Red-team correction audit | Absolute vs signed tail; original comparator; delay identity; capacity-filling diagnostic |
 | `reports/v3/` | Evidence artifacts | JSON is machine-readable; Markdown is interpretable |
 | `docs/specialization/` | Frozen pre-registrations | Committed before execution; amendments dated |
 | `docs/research_ledger.md` | One row per study | Design, baseline, validity, result, decision, limits |
@@ -140,7 +143,7 @@ exploratory and states what is not identified.
 ## 6. Verification
 
 ```bash
-pytest -q                              # 108 tests
+pytest -q                              # 111 tests
 ruff check src/v3 scripts tests
 python scripts/check_paper_claims.py   # 33 paper-claim checks
 python scripts/make_paper_figures.py

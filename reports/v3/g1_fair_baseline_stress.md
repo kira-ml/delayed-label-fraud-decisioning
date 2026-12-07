@@ -1,5 +1,19 @@
 # G1 — Fair-Baseline Stress Test
 
+
+> **Historical body.** The tables and tail paragraph below are the frozen original run. The tail paragraph uses the signed definition; the corrected absolute decomposition is in [`correction_audit.md`](correction_audit.md).
+
+> **CORRECTED 2026-12-07.** See [`correction_audit.md`](correction_audit.md).
+> The headline concentration figure used the **signed** top 1%; the
+> pre-registration specifies the **absolute** top 1%. The signed tail is 11.1%
+> fraud and lower-amount; the absolute tail is 24.1% fraud and higher-amount.
+> The net advantage reverses outside the tail by 0.000141/application under the
+> absolute definition. The A1 comparator was adopted after the original
+> pre-registered comparator produced a null design check; the final result is
+> **post-design-check exploratory**, not confirmatory. The original comparator
+> gave 0.00% at 1%, 2%, and 5%; a capacity-filling test-tuned diagnostic gives
+> 11.27%.
+>
 > **Status:** Executed pre-registered exploratory re-analysis (Amendment A1; V1 test window reused)
 > **Date:** 2026-12-04
 > **Pre-registration:** [`docs/specialization/G1_fair_baseline_preregistration.md`](../../docs/specialization/G1_fair_baseline_preregistration.md)

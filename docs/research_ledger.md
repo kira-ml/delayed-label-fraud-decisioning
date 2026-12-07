@@ -10,6 +10,13 @@ This ledger is the project's audit trail. Reports contain the full tables;
 this file records what each study was designed to identify, what it found, and
 what decision it supports.
 
+> **Correction (2026-12-07).** An independent red-team audit found material
+> interpretation defects in G1a, G1b, G3, and G4. The correction is recorded in
+> [`../reports/v3/correction_audit.md`](../reports/v3/correction_audit.md) and
+> [`red_team_audit.md`](red_team_audit.md). The frozen arithmetic is unchanged;
+> the **interpretation** is corrected. The 22.29% claim is **not reliable under
+> the conjunctive R1–R7 rule**. The summary rows below reflect the correction.
+
 ---
 
 ## 1. Ledger summary
@@ -23,12 +30,13 @@ what decision it supports.
 | V2 H5 | Is block-rate disparity >5pp? | Protected-group strata | None | Max 2.26pp | Non-finding | **Killed** | Block rate only; review-rate disparity larger |
 | V2 H6 | Is direct cost materially confounded? | Action-stratum calibration | None | Block-stratum ECE 0.0600; bias ~2.1% | Bounded | **Killed** | Bias below 5% materiality |
 | V2.1 | Does the policy beat the best simple rule? | Frozen V1 test; validation-tuned fair baselines | Fair two-threshold | 22.29% [19.71%, 24.95%] | ADOPT (measured) | **Post-hoc** | Fair baseline added after V1; reused test window |
-| G1a | Does the fair-baseline advantage survive 2% capacity? | Frozen V1 test; pre-registered; capacity-aware baseline | Capacity-aware two-threshold | **16.55% [14.09%, 19.10%]** | **ADOPT within regime** | **Exploratory re-analysis** | Used test window; tail-driven; single dataset |
+| G1a | Does the fair-baseline advantage survive 2% capacity? | Frozen V1 test; A1 comparator adopted after a null design check; capacity-aware baseline | Capacity-aware two-threshold | **16.55% [14.09%, 19.10%]** under A1; **0.00%** original comparator; **11.27%** capacity-filling diagnostic | **ADOPT within regime, exploratory** | **Post-design-check exploratory** | Used test window; comparator amended after null; absolute top 1% = 107% of net; rest net worse by 0.000141/row |
 | G1a-null | Is the G1a advantage a label-alignment artifact? | 500 within-month label permutations; fixed actions | G1a comparator A | 16.55% vs null mean 4.35%, max 6.84%; p = 0.002 | Not a label artifact | **Post-hoc diagnostic** | Not selective labels; G1b not tested |
-| G1b | Does it survive 2-month delay? | H2 split; pre-registered; capacity-aware baseline | Capacity-aware two-threshold | **17.67% [15.10%, 20.14%]** | **ADOPT secondary** | **Exploratory re-analysis** | Different split; retrained classifier; not like-for-like |
+| G1b | Does it survive an earlier split? | H2 split; capacity-aware baseline | Capacity-aware two-threshold | **17.67% [15.10%, 20.14%]** | **ADOPT as split sensitivity** | **Earlier-split sensitivity; delay not identified** | Same rows/labels under 1- and 2-month delays; absolute top 1% = 128% of net |
 | G2 | Does the G1a interval understate temporal dependence? | Within-month block bootstrap; permutation null | G1a comparator A | Row CI stands within month; widest block CI [14.13%, 19.03%]; p_min 0.19 | **Row adequate (within month)** | **Exploratory** | Between-month dependence not identified; two months |
-| G3 | Does the policy survive joint cost misspecification? | 5x5x5 fixed-rule grid; 3x3x3 re-optimized; capacity-matched oracle | G1a comparator A | 100% win rate; worst capacity-matched regret 22.51% | **Conditional; rule class robust** | **Exploratory** | Fixed actions; A2 oracle amendment; grid not a distribution |
-| G4 | How biased is the advantage if labels are selectively observed? | 4 pre-registered observation scenarios; 100 replicates; known propensities; naive vs IPW/AIPW | Full-label truth 16.55% | Naive optimistic 1.96–6.58pp; best corrected relative bias 0.98% | **Selection-correctable under known propensities** | **Exploratory simulation** | Simulated queue; one incumbent; no unobserved confounding |
+| G3 | Does the policy survive joint cost misspecification? | 5x5x5 fixed-rule grid; 3x3x3 re-optimized; capacity-matched oracle post-hoc | G1a comparator A | 100% win rate; worst capacity-matched regret 22.51%; unconstrained-oracle worst 110.56% | **Conditional; rule class robust** | **Exploratory; A2 post-hoc** | Fixed actions; grid not a distribution; Part B policy is the oracle |
+| G4 | How biased is the advantage if labels are selectively observed? | 4 pre-registered observation scenarios; 100 replicates; known propensities; naive vs IPW/AIPW | Full-label truth 16.55% | Naive optimistic 1.96–6.58pp; worst corrected relative bias 1.15% | **Known-propensity identity; naive bias quantified** | **Exploratory simulation** | Simulated queue; one incumbent; no unobserved confounding; known-propensity recovery is an identity |
+| RT-1 | Does an independent red team overturn the headline? | Adversarial review of reports, code, and paper; findings verified against artifacts | Not applicable (meta-audit) | Tail reversal, post-null A1, non-identified delay, post-hoc A2, G4 identity | **Not reliable under R1–R7** | **Correction audit** | Single dataset; external validity deferred |
 
 ---
 
@@ -399,6 +407,55 @@ model; no unobserved confounding; one used test window; no production claim.
 
 ---
 
+## 3e. RT-1 — Independent correction audit
+
+**Question.** Does the project's own headline survive an adversarial review of
+its tail definition, comparator history, delay identification, cost oracle, and
+selective-label claim?
+
+**Estimand.** Not a new effect. The audit re-derives the interpretation of the
+frozen G1a, G1b, G3, G4, and V2.1 results from their artifacts.
+
+**Decision.** Whether the 22.29% claim is reliable under the conjunctive R1–R7
+rule, or must be reported as a documented boundary result.
+
+**Competing hypotheses.**
+- **H0:** the original interpretation is correct; the tail is 99.0% of the
+  positive difference, G1b is a 2-month delay test, and G1a is confirmatory.
+- **H1:** the signed-tail denominator, the post-null A1 amendment, and the
+  shared H2 row set change the interpretation. The claim is not reliable.
+
+**Design.** Independent red-team review of the reports, code, JSON artifacts,
+and paper; every finding verified against the repository before acceptance.
+The audit is not a new experiment and does not change the frozen arithmetic.
+
+**Result.** **Observed:** under the pre-registered absolute top-1% definition,
+the top 1% accounts for **103%** (unconstrained), **107%** (G1a), and **128%**
+(G1b) of the net difference; the other 99% are net worse by 0.000064,
+0.000141, and 0.000559 per application. The signed top-1% figures are 99.0% of
+the positive difference (G1a) and 97.2% (G1b), but they describe a different,
+lower-fraud, lower-amount tail. The original pre-registered G1a comparator gave
+**0.00%** at 1%, 2%, and 5% and a `killed` verdict; A1 was adopted after that
+null. G1b uses identical rows and labels under one- and two-month delays.
+**Derived:** the 22.29% claim fails R2, R6, and R7 under the conjunctive rule.
+**Inferred:** the strongest defensible statement is a concentrated net-cost
+tail effect on a frozen benchmark, not a broad, confirmatory, or delay-robust
+result.
+
+**Decision.** **Not reliable under R1–R7.** Report the boundary result. Do not
+add G5 until the boundary result is consolidated. The original arithmetic is
+preserved; the interpretation is corrected.
+
+**Limits.** The audit is a single independent review, not a formal replication.
+It does not estimate an ex-ante targeting rule for the tail. It does not test a
+real review queue or a second dataset. The exact top-1% share is sensitive to
+tie-handling at the 1% boundary; the qualitative reversal is not.
+
+**Report.** [`../reports/v3/correction_audit.md`](../reports/v3/correction_audit.md);
+disposition: [`red_team_audit.md`](red_team_audit.md).
+
+---
+
 ## 4. V2 and V2.1 — what the earlier studies support
 
 - **V2 H1/H2** are about the policy versus **LGBM + 0.5**, not the fair
@@ -444,6 +501,15 @@ model; no unobserved confounding; one used test window; no production claim.
 | Selection is correctable under known propensities | **Derived** | Pre-registered 5% verdict rule |
 | A real review queue has correctable selection | **Not claimed** | Simulated propensities; no real logs |
 | G4 outcome model is correctly specified | **Assumed** | Logistic model on observed rows |
+| Unconstrained absolute top 1% = 103% of net | **Observed** | `correction_audit.json` |
+| G1a absolute top 1% = 107% of net | **Observed** | `correction_audit.json` |
+| G1b absolute top 1% = 128% of net | **Observed** | `correction_audit.json` |
+| Rest-of-population net is negative | **Observed** | `correction_audit.json`; out-of-tail per-row values |
+| Original G1a comparator gave 0.00% at 1–5% | **Observed** | `discarded_g1a_capacity_design_check_1.json` |
+| G1a is confirmatory | **Not claimed** | A1 adopted after the null design check |
+| Two-month delay is identified | **Not claimed** | Identical rows/labels under 1- and 2-month delays |
+| G4 selection-correctable in a real queue | **Not claimed** | Known-propensity identity; no real queue |
+| 22.29% claim is reliable under R1–R7 | **Rejected** | R2, R6, R7 partial; correction audit |
 
 ---
 

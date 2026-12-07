@@ -1,5 +1,38 @@
 # Changelog
 
+## [3.2.0] — 2026-12-07
+
+### Added
+- Independent red-team audit and disposition
+  (`docs/red_team_audit.md`).
+- Correction audit (`src/v3/correction_audit.py`;
+  `reports/v3/correction_audit.md`;
+  `reports/v3/intermediate/correction_audit.json`).
+- Tail-decomposition figure (`paper/figures/fig_tail_decomposition.png`) and
+  unit tests (`tests/test_correction_audit.py`).
+
+### Corrected
+- The headline tail diagnostic used the **signed** top 1%, not the
+  pre-registered **absolute** top 1%. The absolute tail is 24.1% fraud and
+  higher-amount (G1a), accounts for 107.2% of the net difference, and the rest
+  of the population is net worse by 0.000141/application.
+- G1a's original pre-registered comparator gave **0.00%** at 1%, 2%, and 5%;
+  A1 was adopted after that null design check. G1a is post-design-check
+  exploratory, not confirmatory. A capacity-filling diagnostic gives 11.27%.
+- G1b is an **earlier-split sensitivity**, not a two-month delay test; the same
+  rows and labels are used under both delays.
+- G3's A2 oracle is **post-hoc**; the unconstrained oracle's worst regret is
+  110.56% and the capacity-matched figure is 22.51%.
+- G4's known-propensity IPW/AIPW recovery is an **identity**; the worst
+  corrected relative bias is 1.15%, and real-queue validity is not established.
+- The 22.29% claim is **not reliable under the conjunctive R1–R7 rule**; it is
+  a documented boundary result.
+
+### Changed
+- README, charter, research ledger, paper, claim checker, and paper assets
+  updated to the corrected interpretation. G5 is deferred until the boundary
+  result is consolidated.
+
 ## [3.1.0] — 2026-12-05
 
 ### Added

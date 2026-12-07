@@ -5,9 +5,12 @@
 > **Demo design brief (course origin).** This document describes the Streamlit
 > decision demo built for the Introduction to Machine Learning final project.
 > The flagship research project is [`README.md`](README.md). The 57.91% figure
-> in the original brief is superseded by [`ARCHIVE.md`](ARCHIVE.md); the
-> defensible fair-baseline result is 22.29%, and the 2% capacity result is
-> 16.55%.
+> in the original brief is superseded by [`ARCHIVE.md`](ARCHIVE.md). The
+> corrected research verdict is in
+> [`reports/v3/correction_audit.md`](reports/v3/correction_audit.md): the
+> 22.29% net advantage is a concentrated tail effect, the 2% capacity result is
+> post-design-check exploratory, and the claim is not reliable under R1–R7. The
+> demo is not the research contribution.
 
 ## Platform
 

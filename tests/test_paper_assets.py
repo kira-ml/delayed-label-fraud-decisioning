@@ -32,6 +32,8 @@ def test_paper_assets_exist():
     assert (ROOT / "paper" / "paper.pdf").exists()
     assert (ROOT / "paper" / "figures" / "fig_capacity_delay_advantages.png").exists()
     assert (ROOT / "paper" / "figures" / "fig_cost_frontier.png").exists()
+    assert (ROOT / "paper" / "figures" / "fig_tail_decomposition.png").exists()
+    assert (ROOT / "reports" / "v3" / "correction_audit.md").exists()
 
 
 def test_paper_pdf_is_typeset():
@@ -42,7 +44,7 @@ def test_paper_pdf_is_typeset():
     assert "Times New Roman" in source
     assert 'paper: "us-letter"' in source
     assert "columns: 2" in source
-    assert "Auditing Cost-Sensitive Account-Opening Fraud Decisions" in source
+    assert "When Robustness Is Not Reliability" in source
 
 
 def test_paper_html_contains_tables_and_figures():
@@ -61,3 +63,18 @@ def test_g1a_null_is_extreme():
     assert null["observed_advantage"] > null["null_max"]
     assert null["null_mean"] < null["observed_advantage"]
     assert null["p_value"] < 0.01
+
+
+def test_correction_audit_records_the_reversal():
+    corr = json.loads(
+        (ROOT / "reports" / "v3" / "intermediate" / "correction_audit.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert corr["verdict"] == "not_reliable_under_R1_R7"
+    for key in ("unconstrained", "g1a", "g1b"):
+        tail = corr[key]["tails"]["absolute"]["0.010"]
+        assert tail["share_of_net_difference"] > 1.0
+        assert tail["out_of_tail_net_per_row"] < 0.0
+    assert corr["original_comparator"]["verdict"] == "killed"
+    assert corr["g1b"]["delay_identification"]["identified"] is False

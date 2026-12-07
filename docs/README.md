@@ -21,16 +21,18 @@ Reviewer/Instructor and Paper Team orders are the preserved course record.
 5. [`specialization/G3_cost_frontier_preregistration.md`](specialization/G3_cost_frontier_preregistration.md) — the frozen G3 cost frontier
 6. [`specialization/G4_selective_labels_preregistration.md`](specialization/G4_selective_labels_preregistration.md) — the frozen G4 selective-label scoping
 7. [`../reports/v3/g1_fair_baseline_stress.md`](../reports/v3/g1_fair_baseline_stress.md) — G1a capacity result
-8. [`../reports/v3/g1b_delay.md`](../reports/v3/g1b_delay.md) — G1b 2-month delay result
+8. [`../reports/v3/g1b_delay.md`](../reports/v3/g1b_delay.md) — G1b earlier-split sensitivity (delay not identified)
 9. [`../reports/v3/g2_temporal_dependence.md`](../reports/v3/g2_temporal_dependence.md) — G2 dependence audit
 10. [`../reports/v3/g3_cost_frontier.md`](../reports/v3/g3_cost_frontier.md) — G3 cost frontier
 11. [`../reports/v3/g4_selective_labels.md`](../reports/v3/g4_selective_labels.md) — G4 selective-label scoping
-12. [`../ARCHIVE.md`](../ARCHIVE.md) — the account-opening construct correction
-13. [`../reports/ablation.md`](../reports/ablation.md) — the fair-baseline correction
-14. [`../reports/v2_falsification.md`](../reports/v2_falsification.md) — the stress-test audit trail
-15. [`../COURSE_RECORD.md`](../COURSE_RECORD.md) — the submitted course record, preserved
-16. [`../paper/paper_imrad.md`](../paper/paper_imrad.md) — the flagship research paper
-17. [`../paper/paper.pdf`](../paper/paper.pdf) — the ready-to-read paper PDF
+12. [`red_team_audit.md`](red_team_audit.md) — independent red-team findings and disposition
+13. [`../reports/v3/correction_audit.md`](../reports/v3/correction_audit.md) — tail, comparator, and delay correction
+14. [`../ARCHIVE.md`](../ARCHIVE.md) — the account-opening construct correction
+15. [`../reports/ablation.md`](../reports/ablation.md) — the fair-baseline correction
+16. [`../reports/v2_falsification.md`](../reports/v2_falsification.md) — the stress-test audit trail
+17. [`../COURSE_RECORD.md`](../COURSE_RECORD.md) — the submitted course record, preserved
+18. [`../paper/paper_imrad.md`](../paper/paper_imrad.md) — the flagship research paper
+19. [`../paper/paper.pdf`](../paper/paper.pdf) — the ready-to-read paper PDF
 
 ---
 

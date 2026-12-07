@@ -85,6 +85,8 @@ FULL_WIDTH_TABLE_HEADERS = {
     ("Claim", "Result", "Status"),
     ("Claim", "Label", "Evidence", "What would change it"),
     ("Gate", "Check", "G1a evidence", "G1b evidence"),
+    ("Defect", "Original claim", "Corrected statement"),
+    ("Gate", "Check", "Verdict", "Evidence"),
 }
 
 # Both paper figures are wide multi-panel plots; at column width their labels
@@ -92,6 +94,7 @@ FULL_WIDTH_TABLE_HEADERS = {
 FULL_WIDTH_FIGURES = {
     "figures/fig_capacity_delay_advantages.png",
     "figures/fig_cost_frontier.png",
+    "figures/fig_tail_decomposition.png",
 }
 
 _ROMAN = (
@@ -251,6 +254,17 @@ def column_widths(header: list[str], rows: list[list[str]]) -> tuple[str, ...]:
             "1.15fr",
             "1.15fr",
             "1.2fr",
+        ),
+        ("Defect", "Original claim", "Corrected statement"): (
+            "0.13fr",
+            "0.36fr",
+            "0.51fr",
+        ),
+        ("Gate", "Check", "Verdict", "Evidence"): (
+            "0.10fr",
+            "0.28fr",
+            "0.15fr",
+            "0.47fr",
         ),
     }
     if tuple(header) in custom:

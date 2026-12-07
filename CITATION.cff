@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this project, please cite it as below."
-title: "Auditing Cost-Sensitive Account-Opening Fraud Decisions under Operational Stress: Capacity, Delayed and Selective Labels, Temporal Dependence, and Cost Misspecification"
-version: "3.1.0"
-date-released: 2026-12-05
+title: "When Robustness Is Not Reliability: A Correction Audit of Cost-Sensitive Account-Opening Fraud Decisions under Operational Stress"
+version: "3.2.0"
+date-released: 2026-12-07
 license: MIT
 authors:
   - family-names: Talingting
@@ -24,8 +24,10 @@ abstract: >-
   The case study is a cost-sensitive account-opening fraud policy on the Bank
   Account Fraud dataset under delayed, censored, and selective labels. The
   project contributes a seven-gate reliability audit, a fair-baseline
-  correction, and capacity, delay, temporal-dependence, cost-frontier, and
-  selective-label stress tests. All stress results are exploratory re-analyses
-  on used test windows; they are not independent out-of-sample confirmations.
-  The project is a research and measurement study, not a production fraud
-  system.
+  correction, capacity and earlier-split stress tests, a temporal-dependence
+  audit, a cost-misspecification frontier, a selective-label scoping study, and
+  an independent correction audit. The correction finds that the net advantage
+  is a concentrated tail effect, the A1 comparator was adopted after a null
+  design check, and the two-month delay is not identified. The 22.29% claim is
+  not reliable under the conjunctive R1-R7 rule; it is a documented boundary
+  result, not a production fraud system or an external-validity claim.

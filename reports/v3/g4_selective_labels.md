@@ -1,5 +1,17 @@
 # G4 — Selective-Label Bias Scoping
 
+
+> **Historical body.** The body retains the original "selection-correctable" verdict. The correction above supersedes the interpretation; the arithmetic is unchanged.
+
+> **CORRECTED 2026-12-07.** Under **known** propensities and positivity, the
+> IPW/AIPW estimators recover the full-label truth by construction; the
+> simulation quantifies the **naive bias**, not the performance of a correction
+> in a real queue. The verdict used the **best** of IPW and AIPW per scenario;
+> the worst corrected estimator is also within the 5% threshold, but the
+> "selection-correctable" language overstates what a known-propensity identity
+> establishes. Real-queue validity remains **not established**. See
+> [`correction_audit.md`](correction_audit.md).
+>
 > **Status:** Executed pre-registered simulation. Exploratory re-analysis of the G1a window.
 > **Date:** 2026-12-05
 > **Pre-registration:** [`docs/specialization/G4_selective_labels_preregistration.md`](../../docs/specialization/G4_selective_labels_preregistration.md)

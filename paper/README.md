@@ -59,8 +59,10 @@ python scripts/check_paper_claims.py
 ```
 
 The checker reads the paper and the result JSONs and fails if a headline
-number, interval, or verdict string is missing or inconsistent. This is the
-guard against a paper that drifts from the code.
+number, interval, or verdict string is missing or inconsistent. It checks the
+corrected absolute-tail shares, the original-comparator disclosure, the
+post-design-check label, the delay non-identification, and the correction
+verdict. This is the guard against a paper that drifts from the code.
 
 ## Course record
 

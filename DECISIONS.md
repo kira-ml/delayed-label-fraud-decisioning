@@ -184,3 +184,75 @@ it under `reports/v3/` for audit, but do not use its numbers as a result.
 **Reversal.** If the amended comparator is still degenerate (e.g., selects a
 near-all-row band or a no-review rule), report G1 as inconclusive and redesign
 the comparator rather than forcing a verdict.
+
+---
+
+## D6 — Adopt the red-team correction and downgrade the headline to a boundary result
+
+**Date:** 2026-12-07  
+**Status:** Accepted  
+**Owner:** Ken Ira Lacson Talingting
+
+**Context.** An independent red-team audit found that the project's own
+headline used the signed top 1% instead of the pre-registered absolute top 1%,
+that the A1 comparator was adopted after the original pre-registered comparator
+gave a 0.00% advantage, that the "2-month delay" is not identified, that G3's
+A2 oracle is post-hoc, and that G4's known-propensity recovery is an identity.
+The frozen arithmetic is correct; the interpretation is not.
+
+**Options.**
+
+| Option | What it means | Why not |
+|---|---|---|
+| A. Keep the headline and add caveats | Preserve the 22.29% / 16.55% framing | The absolute-tail reversal and the post-null comparator are material; caveats do not fix the claim |
+| B. Recompute only the tail | Fix the signed/absolute denominator | Leaves the comparator, delay, A2, and G4 defects unaddressed |
+| C. Adopt the full correction | Correct the tail, comparator, delay, oracle, and selective-label interpretation; downgrade the verdict | **Chosen** |
+
+**Decision.** Adopt option C. The frozen arithmetic is preserved. The corrected
+claim is a **concentrated net-cost tail effect** on a frozen benchmark; the
+22.29% claim is **not reliable under the conjunctive R1–R7 rule**. G1a is
+post-design-check exploratory (16.55% A1; 0.00% original; 11.27% capacity-filling
+diagnostic). G1b is an earlier-split sensitivity; delay is not identified. G3
+reports both oracles. G4 reports the worst corrected estimator and labels the
+known-propensity result an identity.
+
+**Consequences.**
+- README, charter, research ledger, paper, and claim checker change.
+- G5 is deferred until the boundary result is consolidated.
+- No new claim may use "broad-based," "confirmatory," "delay-robust," or
+  "reliable" without the correction.
+
+**Review.** 2027-01-31 (boundary-result consolidation), 2027-02-28 (G5 decision).
+
+**Reversal.** If a fresh, pre-registered experiment with a capacity-matched
+comparator, a real delay manipulation, and a positive out-of-tail net produces
+a reliable result, the claim can be reopened as a new study. It does not
+retroactively repair the current one.
+
+---
+
+## D7 — Defer G5 until the boundary result is consolidated
+
+**Date:** 2026-12-07  
+**Status:** Accepted
+
+**Context.** The charter identifies G5 (a second financial decision) as the next
+external-validity experiment. The correction audit establishes that the current
+result is a boundary result, and the charter's kill rule says to consolidate a
+boundary result before adding scope. A second dataset was assessed (PaySim) but
+its late-period activity collapse creates a different construct problem.
+
+**Decision.** Defer G5. Consolidate the corrected G1–G4 result, the reliability
+profile, and the paper first. If G5 is started later, it is a new experiment with
+its own pre-registration, comparator, and delay design.
+
+**Consequences.**
+- No external-validity claim in the current paper.
+- The PaySim feasibility audit is not a result and is not reported as one.
+- The project remains a single-benchmark case study.
+
+**Review.** 2027-02-28.
+
+**Reversal.** If a suitable second dataset with a stable decision population and
+a real time index is available, and the boundary result is published, G5 may be
+pre-registered as a new study.
