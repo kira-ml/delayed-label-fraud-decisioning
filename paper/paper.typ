@@ -710,11 +710,12 @@ The claims are deliberately narrow. The paper reports what the design identifies
 
 == H. The Correction Audit
 
-An independent red-team review was run against the project's own headline. It found four material defects, all verified against the artifacts.
+An independent red-team review was run against the project's own headline. It found five material defects, all verified against the artifacts.
 
 + *Tail definition.* The original report's 99.0% figure used the *signed* top 1%, not the pre-registered *absolute* top 1%. The absolute tail is 24.1% fraud and higher-amount; the signed tail is 11.1% fraud and lower-amount. Under the absolute definition, the top 1% accounts for 107.2% of the net difference and the other 99% are net worse by 0.000141 per application.
 + *Comparator amendment.* The original pre-registered G1a comparator gave 0.00% at 1%, 2%, and 5% and a #raw("killed") verdict. A1 was adopted after that null design check. The final 16.55% is post-design-check exploratory, not confirmatory. A capacity-filling diagnostic gives 11.27%.
 + *Delay identification.* The H2 split uses the same rows and labels under one- and two-month delays. The "2-month delay" is not identified; 17.67% is an earlier-split sensitivity.
++ *Post-hoc oracle.* G3's A2 capacity-matched oracle was committed with the final result. The unconstrained oracle's worst regret is 110.56%; the capacity-matched figure is 22.51%; Part B's zero regret is definitional.
 + *Known-propensity identity.* IPW/AIPW recovery under known propensities is a mathematical identity. G4's empirical contribution is the naive bias magnitude, not a real-queue correction.
 
 The correction does not change the frozen arithmetic. It changes what the numbers mean. Under the conjunctive R1–R7 rule, the 22.29% claim is *not reliable*. It is a documented boundary result: a concentrated net-cost tail effect on a frozen synthetic benchmark, under a frozen cost matrix, with a post-design-check comparator and a non-identified delay claim.

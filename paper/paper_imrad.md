@@ -859,7 +859,7 @@ in §6.H and [`reports/v3/correction_audit.md`](../reports/v3/correction_audit.m
 ### H. The Correction Audit
 
 An independent red-team review was run against the project's own headline. It
-found four material defects, all verified against the artifacts.
+found five material defects, all verified against the artifacts.
 
 1. **Tail definition.** The original report's 99.0% figure used the **signed**
    top 1%, not the pre-registered **absolute** top 1%. The absolute tail is
@@ -874,7 +874,10 @@ found four material defects, all verified against the artifacts.
 3. **Delay identification.** The H2 split uses the same rows and labels under
    one- and two-month delays. The "2-month delay" is not identified; 17.67% is
    an earlier-split sensitivity.
-4. **Known-propensity identity.** IPW/AIPW recovery under known propensities is
+4. **Post-hoc oracle.** G3's A2 capacity-matched oracle was committed with the
+   final result. The unconstrained oracle's worst regret is 110.56%; the
+   capacity-matched figure is 22.51%; Part B's zero regret is definitional.
+5. **Known-propensity identity.** IPW/AIPW recovery under known propensities is
    a mathematical identity. G4's empirical contribution is the naive bias
    magnitude, not a real-queue correction.
 

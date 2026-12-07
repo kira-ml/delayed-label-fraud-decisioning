@@ -1211,7 +1211,7 @@ Table 12 summarizes what survives. The 2026-12-07 correction audit is reported
 in §6.H and <a href="../reports/v3/correction_audit.md"><code>reports/v3/correction_audit.md</code></a>.</p>
 <h3>H. The Correction Audit</h3>
 <p>An independent red-team review was run against the project's own headline. It
-found four material defects, all verified against the artifacts.</p>
+found five material defects, all verified against the artifacts.</p>
 <ol>
 <li><strong>Tail definition.</strong> The original report's 99.0% figure used the <strong>signed</strong>
 top 1%, not the pre-registered <strong>absolute</strong> top 1%. The absolute tail is
@@ -1226,6 +1226,9 @@ confirmatory. A capacity-filling diagnostic gives 11.27%.</li>
 <li><strong>Delay identification.</strong> The H2 split uses the same rows and labels under
 one- and two-month delays. The &quot;2-month delay&quot; is not identified; 17.67% is
 an earlier-split sensitivity.</li>
+<li><strong>Post-hoc oracle.</strong> G3's A2 capacity-matched oracle was committed with the
+final result. The unconstrained oracle's worst regret is 110.56%; the
+capacity-matched figure is 22.51%; Part B's zero regret is definitional.</li>
 <li><strong>Known-propensity identity.</strong> IPW/AIPW recovery under known propensities is
 a mathematical identity. G4's empirical contribution is the naive bias
 magnitude, not a real-queue correction.</li>
