@@ -132,8 +132,11 @@ This is a **tail-risk claim** about a small number of applications with large re
 
 | Claim | Status | Evidence |
 |---|---|---|
-| Advantage at 2% capacity, 2-month delay, vs capacity-aware fair baseline | Exploratory, survived; tail-driven | This report; 17.67% [15.10%, 20.14%]; top 1% = 97.2% of positive difference |
-| 2-month result is a like-for-like delay comparison | **Not claimed** | Different split and retrained classifier |
+| Advantage at 2% capacity on the H2 earlier split | **Earlier-split sensitivity**; 17.67% | This report; 17.67% [15.10%, 20.14%]; absolute top 1% = 127.8% of net; rest net worse by 0.000559/row |
+| Two-month delay is identified | **Not claimed** | H2 uses the same rows and labels under one- and two-month delays; censored months 6–7 are never used |
+| G1b is an independent confirmation | **Not claimed** | Reused H2 window; retrained classifier |
+
+**Correction status (2026-12-07).** The "2-month delay" result is not a delay manipulation. The corrected statement is an earlier-split re-development check. The net advantage is a tail effect, not a broad improvement. See [`correction_audit.md`](correction_audit.md).
 
 ---
 

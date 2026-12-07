@@ -139,8 +139,8 @@ This is a **tail-risk claim** about a small number of applications with large re
 3. **Grid resolution.** The capacity-aware baseline uses 100 quantile cut points. A 200-point sensitivity is reported above and passes the same rule; a still finer grid is not tested.
 4. **Tuning uncertainty.** The bootstrap does not re-tune the baseline thresholds.
 5. **Temporal dependence.** The row bootstrap likely understates dependence; the month-stratified CI is a partial check.
-6. **G1b is a separate conditional run.** The 2-month delay test is not part of G1a.
-7. **Comparator amendment.** The original common-savings capacity rule was discarded after a design check; see Amendment A1 in the pre-registration.
+6. **G1b is a separate conditional run.** The earlier-split check is not part of G1a; the two-month delay is not identified.
+7. **Comparator amendment.** The original common-savings capacity rule was discarded after a design check; see Amendment A1 in the pre-registration. A1 was adopted after the original comparator gave 0.00% at 1%, 2%, and 5%; the final result is post-design-check exploratory.
 
 ---
 
@@ -148,12 +148,14 @@ This is a **tail-risk claim** about a small number of applications with large re
 
 | Claim | Status | Evidence |
 |---|---|---|
-| Policy beats the best fair baseline by 22.29% (unconstrained) | Unchanged | `reports/ablation.md` |
-| Advantage at 2% capacity vs the capacity-aware fair baseline | Exploratory, survived; tail-driven | This report; 16.55% [14.09%, 19.10%]; top 1% = 99.0% of positive difference |
+| Policy beats the best fair baseline by 22.29% (unconstrained) | Measured net mean; **absolute top 1% = 103% of net**; rest net worse by 0.000064/row | `reports/ablation.md`; `reports/v3/correction_audit.md` |
+| Advantage at 2% capacity vs the capacity-aware fair baseline | **Post-design-check exploratory**; 16.55% under A1 | This report; 16.55% [14.09%, 19.10%]; absolute top 1% = 107.2% of net; rest net worse by 0.000141/row |
+| Original pre-registered comparator at 2% capacity | **0.00%**; `killed` | `reports/v3/intermediate/discarded_g1a_capacity_design_check_1.json` |
+| Capacity-filling test-tuned diagnostic | **11.27%**; not deployable | `reports/v3/correction_audit.md` |
 | V2 H1/H2 are about LGBM + 0.5, not the fair baseline | Confirmed | `docs/decision_reliability_charter.md` R6 |
 | Grid sensitivity (200-point) | Secondary pass | `reports/v3/intermediate/g1a_grid_sensitivity.json`; 16.65% [14.18%, 19.22%] |
 
-**Claim-ledger status.** The charter and README now reflect this result. The 22.29% unconstrained headline remains; the 16.55% capacity result is added with the tail-driven caveat.
+**Claim-ledger status (corrected 2026-12-07).** The 22.29% unconstrained headline is a concentrated tail effect, not a broad improvement. The 16.55% capacity result is post-design-check exploratory; the original comparator gave 0.00%, and a capacity-filling diagnostic gives 11.27%. The 22.29% claim is not reliable under R1–R7. See [`correction_audit.md`](correction_audit.md).
 
 ---
 

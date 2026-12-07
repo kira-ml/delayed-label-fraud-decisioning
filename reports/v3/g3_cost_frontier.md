@@ -174,9 +174,13 @@ The oracle is **capacity-matched**: it uses the same `K = 4,550` savings rule as
 
 | Claim | Status | Evidence |
 |---|---|---|
-| Policy beats the fixed fair baseline across the joint cost grid | Conditional; 100.00% win rate, worst capacity-matched regret 22.51% | This report |
-| Re-optimized rule class vs the re-tuned baseline | 100.00% win rate; the policy is the capacity-matched oracle | This report |
+| Policy beats the fixed fair baseline across the joint cost grid | Conditional; 100.00% win rate | This report |
+| Worst capacity-matched regret | 22.51%; **A2 post-hoc** | This report; `reports/v3/intermediate/g3_cost_frontier.json` |
+| Worst unconstrained-oracle regret | **110.56%**; diagnostic only | `reports/v3/intermediate/discarded_g3_cost_frontier_design_check_1.json` |
+| Re-optimized rule class vs the re-tuned baseline | 100.00% win rate; the policy is the capacity-matched oracle by construction | This report |
 | G1a/G1b/G2 results | Unchanged | Separate reports; G3 does not re-test them |
+
+**Correction status (2026-12-07).** A2 was committed with the final result, so it is post-hoc, not pre-registered. The paper and README report both oracles and label Part B's zero regret definitional. See [`correction_audit.md`](correction_audit.md).
 
 ---
 
