@@ -11,7 +11,7 @@ Talingting**:
 - the Decision Reliability for Financial ML framing;
 - the R1–R7 audit protocol and its claim-ledger vocabulary;
 - the fair-baseline correction and the V2.1/V3 analyses (G1a, G1b, G2, G3,
-  G4, and the post-hoc label-permutation null);
+  G4, the post-hoc label-permutation null, and the 2026-12-07 correction audit);
 - the reliability reports, pre-registrations, research ledger, and the
   flagship paper;
 - the reproducibility package, tests, claim checker, and paper build.

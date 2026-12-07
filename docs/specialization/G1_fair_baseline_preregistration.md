@@ -450,8 +450,8 @@ the test.
 
 | Claim | Status if survived | Status if conditional/killed |
 |---|---|---|
-| Policy beats the best fair baseline by 22.29% | Measured, unconstrained | Unchanged; G1 does not test the unconstrained claim |
-| Advantage survives 2% capacity vs the fair baseline | Measured, pre-registered re-analysis | Boundary condition; state the capacity at which it fails |
+| Policy beats the best fair baseline by 22.29% | Net mean; absolute top 1% = 103% of net; rest net worse by 0.000064/row | Not reliable under R1–R7; see correction audit |
+| Advantage at 2% capacity vs the fair baseline | Measured under A1; post-design-check exploratory | State the original 0.00% comparator and the 11.27% capacity-filling diagnostic |
 | Advantage survives 2-month delay vs the fair baseline | Not identified; G1b is an earlier-split sensitivity | State the limitation; do not claim a delay result |
 | The V2 H1/H2 verdicts are about the fair comparator | Corrected: they are about LGBM + 0.5 only | The charter's R6 caveat is confirmed or narrowed |
 
