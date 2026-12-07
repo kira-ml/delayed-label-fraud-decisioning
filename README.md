@@ -68,15 +68,17 @@ instructions are in [`paper/README.md`](paper/README.md).
 4. [`docs/specialization/G2_temporal_dependence_preregistration.md`](docs/specialization/G2_temporal_dependence_preregistration.md) — the frozen G2 dependence audit.
 5. [`docs/specialization/G3_cost_frontier_preregistration.md`](docs/specialization/G3_cost_frontier_preregistration.md) — the frozen G3 cost frontier.
 6. [`docs/specialization/G4_selective_labels_preregistration.md`](docs/specialization/G4_selective_labels_preregistration.md) — the frozen G4 selective-label scoping.
-7. [`reports/v3/g1_fair_baseline_stress.md`](reports/v3/g1_fair_baseline_stress.md) — G1a: 16.55% at 2% capacity, tail-driven.
+7. [`reports/v3/g1_fair_baseline_stress.md`](reports/v3/g1_fair_baseline_stress.md) — G1a: 16.55% under A1; post-design-check exploratory.
 8. [`reports/v3/g1b_delay.md`](reports/v3/g1b_delay.md) - G1b: 17.67% on an earlier split; delay not identified.
 9. [`reports/v3/g2_temporal_dependence.md`](reports/v3/g2_temporal_dependence.md) — G2: row adequate within month.
 10. [`reports/v3/g3_cost_frontier.md`](reports/v3/g3_cost_frontier.md) — G3: conditional; rule class robust.
-11. [`reports/v3/g4_selective_labels.md`](reports/v3/g4_selective_labels.md) — G4: selective-label scoping; correctable under known propensities.
-12. [`reports/ablation.md`](reports/ablation.md) — the fair-baseline correction.
-13. [`reports/v2_falsification.md`](reports/v2_falsification.md) — the stress-test audit trail.
-14. [`ARCHIVE.md`](ARCHIVE.md) — the account-opening construct correction.
-15. [`COURSE_RECORD.md`](COURSE_RECORD.md) — the submitted course record, preserved.
+11. [`reports/v3/g4_selective_labels.md`](reports/v3/g4_selective_labels.md) — G4: selective-label scoping; known-propensity identity.
+12. [`docs/red_team_audit.md`](docs/red_team_audit.md) — independent red-team findings and disposition.
+13. [`reports/v3/correction_audit.md`](reports/v3/correction_audit.md) — tail, comparator, and delay correction.
+14. [`reports/ablation.md`](reports/ablation.md) — the fair-baseline correction.
+15. [`reports/v2_falsification.md`](reports/v2_falsification.md) — the stress-test audit trail.
+16. [`ARCHIVE.md`](ARCHIVE.md) — the account-opening construct correction.
+17. [`COURSE_RECORD.md`](COURSE_RECORD.md) — the submitted course record, preserved.
 
 **What this is not.** Not a production fraud system, not a claim about GCash or
 any bank's data, and not a validated benchmark. BAF is a public synthetic
