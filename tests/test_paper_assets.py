@@ -47,6 +47,14 @@ def test_paper_pdf_is_typeset():
     assert "When Robustness Is Not Reliability" in source
 
 
+def test_boundary_result_is_consistent():
+    text = (ROOT / "docs" / "boundary_result.md").read_text(encoding="utf-8")
+    assert "not reliable under the conjunctive" in text
+    assert "R1–R7" in text
+    for needle in ("103.0%", "107.2%", "127.8%", "11.27%", "delay not identified"):
+        assert needle in text
+
+
 def test_paper_table_numbers_are_unique():
     paper = (ROOT / "paper" / "paper_imrad.md").read_text(encoding="utf-8")
     assert paper.count("**Table 14.") == 1

@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-07  
 **Branch:** `main`  
-**Status:** Correction audit complete; 114 tests pass; paper rebuilt at 15 pages.  
+**Status:** Correction audit complete; 115 tests pass; paper rebuilt at 15 pages.  
 **Verdict:** The 22.29% claim is **not reliable under the conjunctive R1–R7
 rule**. It is a documented boundary result.
 
@@ -35,7 +35,7 @@ rule**. It is a documented boundary result.
   Cost-Sensitive Account-Opening Fraud Decisions under Operational Stress*.
   PDF: `paper/paper.pdf`; HTML: `paper/paper.html`; Typst: `paper/paper.typ`.
 - **Verification:**
-  - `pytest -q` -> **114 passed**
+  - `pytest -q` -> **115 passed**
   - `ruff check src/v3 scripts tests` -> clean
   - `python scripts/check_paper_claims.py` -> **39 checks passed**
   - `python scripts/build_paper_typst.py` -> **15 pages**
@@ -44,40 +44,23 @@ rule**. It is a documented boundary result.
 
 ## Next steps
 
-### 1. Commit the correction (exact order)
+### Done (2026-12-08)
 
-```powershell
-git add -A
-git commit -m "fix: correct the headline after independent red-team audit"
-git status --short
-```
+- The correction is committed; working tree clean.
+- Clean-code metadata recorded for G1b, G4, and the correction audit.
+- `docs/boundary_result.md` written and wired into the README and docs index.
+- Verification: **115 passed**, ruff clean, **39 checks passed**, **15-page PDF**.
 
-The working tree should be clean. If `data/external/` appears, it is ignored; it
-must not be committed.
+### Next
 
-### 2. Re-run the clean-code correction metadata
-
-The correction JSON records the code commit from the run. If the commit changes,
-re-run:
-
-```powershell
-.\.venv\Scripts\python.exe -m src.v3.correction_audit
-git add reports/v3/intermediate/correction_audit.json reports/v3/correction_audit.md
-git commit -m "chore: record clean-code correction metadata"
-```
-
-This retrains the H2 logistic regression and can take a few minutes.
-
-### 3. Final verification
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q
-ruff check src/v3 scripts tests
-.\.venv\Scripts\python.exe scripts/check_paper_claims.py
-.\.venv\Scripts\python.exe scripts/build_paper_typst.py
-```
-
-Expected: **114 passed**, ruff clean, **39 checks passed**, **15 pages**.
+1. **External read.** Give the one-page boundary result and the paper to one
+   reader who has not seen the project, and ask them to state the claim, the
+   five corrections, and the main limitation.
+2. **Do not start G5.** D7 defers it until the boundary result is consolidated
+   and externally readable.
+3. **If a new study is started,** pre-register it as a new experiment with its
+   own comparator, delay design, and dataset. Do not use it to rescue the
+   current claim.
 
 ---
 

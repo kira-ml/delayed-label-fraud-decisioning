@@ -14,6 +14,10 @@ Reviewer/Instructor and Paper Team orders are the preserved course record.
 
 ## Reading Order — Flagship (start here)
 
+**One-page boundary result:** [`boundary_result.md`](boundary_result.md) — the
+corrected claim, the five corrections, the R1–R7 profile, and the reversal
+conditions.
+
 1. [`decision_reliability_charter.md`](decision_reliability_charter.md) — definition, R1–R7 audit, evidence map, and the next experiment
 2. [`research_ledger.md`](research_ledger.md) — protocol audit trail for every study
 3. [`specialization/G1_fair_baseline_preregistration.md`](specialization/G1_fair_baseline_preregistration.md) — the frozen G1 design and Amendment A1

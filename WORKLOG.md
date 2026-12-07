@@ -303,7 +303,7 @@ financial decision) is **deferred** until the boundary result is consolidated.
 The original reports carry correction banners; the frozen arithmetic is
 unchanged.
 
-**Verification.** `pytest -q` -> **114 passed**; `ruff check` clean;
+**Verification.** `pytest -q` -> **115 passed**; `ruff check` clean;
 `scripts/check_paper_claims.py` -> **39 checks passed**; paper rebuilt at
 **15 pages**.
 
@@ -319,3 +319,22 @@ known-propensity selective-label identity.
 2. If a fresh dataset is added later, pre-register G5 as a new experiment with
    its own comparator and delay design.
 3. Do not describe the 22.29% as broad, confirmatory, delay-robust, or reliable.
+
+---
+
+## 2026-12-08 — Boundary-result consolidation
+
+**Added.** [`docs/boundary_result.md`](docs/boundary_result.md): a one-page
+statement of the corrected claim, the five corrections, the R1–R7 profile, what
+survives, what is not claimed, the reversal conditions, and the reproduction
+commands. Wired into the README and the documentation index.
+
+**Updated.** `TODO.md` now records the consolidation as done and names the next
+action: one external reader who has not seen the project. `CONTRIBUTIONS.md`
+lists the correction audit. The paper remains at version 3.2.0.
+
+**Verification.** `pytest -q` -> **115 passed**; `ruff check` clean;
+`scripts/check_paper_claims.py` -> **39 checks passed**; PDF at **15 pages**.
+
+**Next.** External read of the one-page boundary result and the paper. G5 stays
+deferred under D7; no new scope until the boundary result is externally legible.

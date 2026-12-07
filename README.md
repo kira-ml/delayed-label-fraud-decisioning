@@ -63,6 +63,11 @@ instructions are in [`paper/README.md`](paper/README.md).
 — data flow, module contracts, audit lifecycle, and verification.
 
 **Start here**
+
+**One-page boundary result:** [`docs/boundary_result.md`](docs/boundary_result.md)
+— the corrected claim, the five corrections, the R1–R7 profile, and the
+reversal conditions.
+
 1. [`docs/decision_reliability_charter.md`](docs/decision_reliability_charter.md) — definition, R1–R7, evidence map, agenda.
 2. [`docs/research_ledger.md`](docs/research_ledger.md) — protocol audit trail for every study.
 3. [`docs/specialization/G1_fair_baseline_preregistration.md`](docs/specialization/G1_fair_baseline_preregistration.md) — the frozen G1 design and Amendment A1.
@@ -164,7 +169,7 @@ python -m src.v3.g2_temporal --run         # G2 dependence audit
 python -m src.v3.g3_cost_frontier --run    # G3 cost frontier
 python -m src.v3.g4_selective_labels        # G4 selective-label scoping
 python -m src.v3.correction_audit          # red-team correction audit
-pytest -q                                  # 114 passed
+pytest -q                                  # 115 passed
 python scripts/check_paper_claims.py       # paper-vs-JSON consistency
 python scripts/make_paper_figures.py       # paper figures
 python scripts/build_paper.py              # standalone HTML
