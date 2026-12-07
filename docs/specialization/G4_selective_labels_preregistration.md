@@ -290,3 +290,11 @@ as high-variance, not as a success.
 | Date | Amendment | Reason | Results seen? |
 |---|---|---|---|
 | A1 | 2026-12-05 | Verdict uses the best corrected estimator, not the naive estimate | The naive estimate is the bias being corrected; using it as a kill trigger would prevent a successful correction from being recognized. No G4 result had been seen. | No |
+
+**Disclosure added 2026-12-07.** With **known** propensities and positivity, IPW
+is design-unbiased and AIPW is consistent; the recovery is an **identity**, not
+an empirical test of a real correction. The worst corrected relative bias is
+**1.15%** (best-of was 0.98%). The verdict is therefore reported as
+**known-propensity identity**, not as a real-queue "selection-correctable"
+result. The empirical contribution is the naive bias magnitude
+(1.96–6.58pp). Real-queue validity remains **not established**.
