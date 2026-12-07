@@ -47,11 +47,18 @@ def test_paper_pdf_is_typeset():
     assert "When Robustness Is Not Reliability" in source
 
 
+def test_paper_table_numbers_are_unique():
+    paper = (ROOT / "paper" / "paper_imrad.md").read_text(encoding="utf-8")
+    assert paper.count("**Table 14.") == 1
+    assert paper.count("**Table 15.") == 1
+
+
 def test_paper_html_contains_tables_and_figures():
     html = (ROOT / "paper" / "paper.html").read_text(encoding="utf-8")
     assert "<table>" in html
     assert "fig_capacity_delay_advantages.png" in html
     assert "fig_cost_frontier.png" in html
+    assert "fig_tail_decomposition.png" in html
 
 
 def test_g1a_null_is_extreme():

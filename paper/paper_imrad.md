@@ -391,8 +391,12 @@ The paper uses three comparators:
    continuity and reproduction, not as a fair comparator.
 
 The baseline family is deliberately simple. The paper asks whether the policy
-beats the best simple rule a competent team could deploy, not whether it beats
-the weakest threshold.
+beats the best **pre-registered** threshold rule, not whether it beats the
+weakest threshold. This is a narrower comparator than "the best simple rule a
+competent team could deploy": the A1 baseline reviews 3,135 of 4,550 slots, and
+a validation-tuned capacity-filling baseline was not run. The capacity-filling
+diagnostic in §6.B is test-tuned and not deployable; it bounds the
+stronger-comparator gap at 11.27%, not a deployable baseline.
 
 ---
 
@@ -851,8 +855,9 @@ the claim can be called operational. G4 does not establish that the current
 
 The claims are deliberately narrow. The paper reports what the design
 identifies, not what a more favorable framing would suggest. Table 6 restates
-the unconstrained result; Tables 7–10 report the capacity, earlier-split,
-dependence, and cost audits; Table 11 reports the selective-label scoping;
+the unconstrained result; the capacity, earlier-split, dependence, and cost
+audits are reported in their respective tables; Table 11 reports the
+selective-label scoping;
 Table 12 summarizes what survives. The 2026-12-07 correction audit is reported
 in §6.H and [`reports/v3/correction_audit.md`](../reports/v3/correction_audit.md).
 
@@ -897,6 +902,11 @@ post-design-check comparator and a non-identified delay claim.
 | G3 oracle | 22.51% worst capacity-matched regret | 22.51% post-hoc capacity-matched; 110.56% unconstrained; Part B zero regret definitional |
 | G4 correction | Selection-correctable under known propensities | Known-propensity identity; naive bias 1.96–6.58pp; real queue not established |
 | Overall verdict | Partially reliable | Not reliable under R1–R7; documented boundary result |
+
+Figure 3 shows the reversal directly: the cumulative net difference peaks above
+1.0 around the top 1% and then declines toward 1.0 as the remaining rows add
+slightly negative differences. The curve is not a cumulative gain that keeps
+growing; it is a tail that carries the average.
 
 ![Figure 3. Cumulative net difference versus the share of rows ranked by absolute paired difference.](figures/fig_tail_decomposition.png)
 
@@ -1245,7 +1255,7 @@ review queue; a like-for-like delay manipulation (the H2 split is not one).
 
 ## Appendix C — R1–R7 Checklist
 
-**Table 14. R1–R7 profile for the corrected claim.**
+**Table 15. R1–R7 profile for the corrected claim.**
 
 | Gate | Check | Verdict | Evidence |
 |---|---|---|---|

@@ -143,7 +143,7 @@ exploratory and states what is not identified.
 ## 6. Verification
 
 ```bash
-pytest -q                              # 111 tests
+pytest -q                              # 114 tests
 ruff check src/v3 scripts tests
 python scripts/check_paper_claims.py   # 39 paper-claim checks
 python scripts/make_paper_figures.py

@@ -278,7 +278,7 @@ replaced with historical notes.
 ## 2026-12-07 — Independent red-team audit and correction
 
 **Found.** A red-team review of the reports, code, JSON artifacts, and paper
-identified four material interpretation defects:
+identified five material interpretation defects:
 
 1. The G1a/G1b concentration diagnostic used the **signed** top 1%, not the
    pre-registered **absolute** top 1%. The absolute tail is 24.1% fraud and
@@ -303,7 +303,7 @@ financial decision) is **deferred** until the boundary result is consolidated.
 The original reports carry correction banners; the frozen arithmetic is
 unchanged.
 
-**Verification.** `pytest -q` -> **111 passed**; `ruff check` clean;
+**Verification.** `pytest -q` -> **114 passed**; `ruff check` clean;
 `scripts/check_paper_claims.py` -> **39 checks passed**; paper rebuilt at
 **15 pages**.
 

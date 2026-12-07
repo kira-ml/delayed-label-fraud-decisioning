@@ -1,5 +1,10 @@
 # V2 Falsification Report — Phase A
 
+> **CORRECTED 2026-12-07.** The H2 "2-month delay" uses the same rows and labels
+> as a one-month delay with the same split; the delay is **not identified**.
+> The 58.08% is a split/naive-comparator result, not a delay result. See
+> [`v3/correction_audit.md`](v3/correction_audit.md).
+
 > **Repository:** `delayed-label-fraud-decisioning`
 > **Branch:** `v2`
 > **Document:** V2 Falsification Report — Phase A assembled audit trail
@@ -483,9 +488,10 @@ LGBM + static 0.5 (0.017386).
 
 ### Interpretation
 
-Doubling the label delay does not degrade the advantage. The decision-
-centric framing is robust to the delay regime tested. V1's single
-1-month regime is not load-bearing.
+**Correction (2026-12-07):** the H2 split uses the same rows and labels as a
+one-month delay with the same split, so the delay is **not identified**. The
+58.08% is an earlier-split, naive-comparator result, not a delay result. V1's
+single 1-month regime is therefore neither confirmed nor refuted by H2.
 
 ### Consequence
 
@@ -494,8 +500,9 @@ robustness subsection is added to V1's paper.
 
 ### Amends V1?
 
-**Yes — Limitations section.** A strengthening note records the
-delay envelope: the advantage survives a 2-month delay (58.08%).
+**Yes - Limitations section.** A correction note records that the two-month
+delay is not identified; the 58.08% is an earlier-split, naive-comparator
+result.
 
 ---
 

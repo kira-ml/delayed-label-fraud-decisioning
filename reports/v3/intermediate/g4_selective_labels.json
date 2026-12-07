@@ -1,7 +1,7 @@
 {
   "experiment": "G4 selective-label scoping",
   "status": "executed pre-registered simulation",
-  "generated_at": "2026-12-07T14:30:55.113435+00:00",
+  "generated_at": "2026-12-07T15:59:24.580063+00:00",
   "preregistration": "docs/specialization/G4_selective_labels_preregistration.md",
   "test_rows": 227491,
   "K": 4550,
@@ -155,11 +155,13 @@
   "max_corrected_relative_bias": 0.009842826676981139,
   "worst_corrected_relative_bias": 0.011492013776122072,
   "naive_bias_reduction_review_heavy": 0.9742451878358869,
-  "verdict": "selection_correctable",
-  "verdict_reason": "The best corrected estimator is within 5% relative bias in every scenario, and the naive bias is reduced by at least half in the review-heavy scenario.",
+  "preregistered_verdict": "selection_correctable",
+  "preregistered_verdict_reason": "The best corrected estimator is within 5% relative bias in every scenario, and the naive bias is reduced by at least half in the review-heavy scenario.",
+  "verdict": "known_propensity_identity",
+  "verdict_reason": "The worst corrected estimator is within 5% relative bias, but with known propensities and positivity IPW is design-unbiased and AIPW is consistent; recovery is an identity, not a real-queue validation.",
   "corrected_interpretation": "known_propensity_identity",
   "correction_note": "Under known propensities and positivity, IPW is design-unbiased and AIPW is consistent; the recovery is an identity, not a real-queue validation. The worst corrected relative bias is 1.15%.",
-  "code_commit": "91a7d27a05fed6cc53767429b4d42e705cc0a77f",
+  "code_commit": "a249f8f1fe213cc619128fc7c1e5b32d822aba61",
   "pre_run_checks": {
     "policy_cost": {
       "expected": 0.009923,

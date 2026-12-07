@@ -53,7 +53,7 @@ Policy **0.009367**, baseline **0.011377**, advantage **17.67%**. Net difference
 
 Overall fraud rate **1.16%**, overall mean amount **493.68**.
 
-**Reading.** The unconstrained absolute tail is 37.1% fraud and higher-amount; the signed tail is 15.2% fraud and lower-amount. The G1a absolute tail is 24.1% fraud and higher-amount; the signed tail is 11.1% fraud and lower-amount. The original report quoted the signed figures (11.1% / 423.64) and called the tail 'not higher-amount'; that statement is an artifact of the signed definition. The correct pre-registered statement is the absolute one.
+**Reading.** The unconstrained absolute tail is 37.1% fraud and higher-amount; the signed tail is 15.2% fraud and lower-amount. The G1a absolute tail is 24.1% fraud and higher-amount; the signed tail is 11.1% fraud and lower-amount. The original report quoted the signed figures (11.1% / 421.81) and called the tail 'not higher-amount'; that statement is an artifact of the signed definition. The correct pre-registered statement is the absolute one.
 
 ---
 

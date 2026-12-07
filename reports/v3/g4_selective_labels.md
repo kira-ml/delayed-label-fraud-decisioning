@@ -10,7 +10,7 @@
 
 ## Verdict
 
-**Pre-registered verdict: SELECTION CORRECTABLE.** The best corrected estimator is within 5% relative bias in every scenario, and the naive bias is reduced by at least half in the review-heavy scenario.
+**Pre-registered verdict (best-of-two rule): SELECTION CORRECTABLE.** The best corrected estimator is within 5% relative bias in every scenario, and the naive bias is reduced by at least half in the review-heavy scenario.
 
 **Corrected interpretation: KNOWN PROPENSITY IDENTITY.** Under known propensities and positivity, IPW is design-unbiased and AIPW is consistent; the recovery is an identity, not a real-queue validation. The worst corrected relative bias is 1.15%.
 
@@ -35,10 +35,10 @@ All checks passed: **True**.
 
 | Scenario | Observed share | Naive | Naive bias | IPW | IPW bias | AIPW | AIPW bias |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Action-mixed | 26.69% | 21.22% | 4.67% | 16.60% | 0.05% | 16.55% | 0.00% |
-| Risk-mixed | 61.41% | 18.51% | 1.96% | 16.58% | 0.03% | 16.58% | 0.02% |
-| Review-heavy | 13.53% | 22.83% | 6.28% | 16.71% | 0.16% | 16.73% | 0.18% |
-| Compound | 17.50% | 23.13% | 6.58% | 16.71% | 0.16% | 16.74% | 0.19% |
+| Action-mixed | 26.69% | 21.22% | 4.67pp | 16.60% | 0.05pp | 16.55% | 0.00pp |
+| Risk-mixed | 61.41% | 18.51% | 1.96pp | 16.58% | 0.03pp | 16.58% | 0.02pp |
+| Review-heavy | 13.53% | 22.83% | 6.28pp | 16.71% | 0.16pp | 16.73% | 0.18pp |
+| Compound | 17.50% | 23.13% | 6.58pp | 16.71% | 0.16pp | 16.74% | 0.19pp |
 
 Bias is the mean estimate minus the full-label truth. Positive means the estimator is optimistic; negative means pessimistic.
 
@@ -67,7 +67,7 @@ The selection problem is structural: the observed set is chosen by the incumbent
 
 | Claim | Status | Evidence |
 |---|---|---|
-| G1a 16.55% under selective labels | Correctable under known propensities | This report |
+| G1a 16.55% under selective labels | Known-propensity identity; naive bias only; real queue not established | This report |
 | Selective-label validity | Not established in a real queue | Simulation only; propensity logs required |
 
 ---

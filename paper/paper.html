@@ -498,8 +498,12 @@ and overflow approved. This is the primary G1a/G1b comparator.</li>
 continuity and reproduction, not as a fair comparator.</li>
 </ol>
 <p>The baseline family is deliberately simple. The paper asks whether the policy
-beats the best simple rule a competent team could deploy, not whether it beats
-the weakest threshold.</p>
+beats the best <strong>pre-registered</strong> threshold rule, not whether it beats the
+weakest threshold. This is a narrower comparator than &quot;the best simple rule a
+competent team could deploy&quot;: the A1 baseline reviews 3,135 of 4,550 slots, and
+a validation-tuned capacity-filling baseline was not run. The capacity-filling
+diagnostic in §6.B is test-tuned and not deployable; it bounds the
+stronger-comparator gap at 11.27%, not a deployable baseline.</p>
 <hr />
 <h2>5. Methods</h2>
 <h3>A. Fair-Baseline Correction</h3>
@@ -1205,8 +1209,9 @@ the claim can be called operational. G4 does not establish that the current
 </table>
 <p>The claims are deliberately narrow. The paper reports what the design
 identifies, not what a more favorable framing would suggest. Table 6 restates
-the unconstrained result; Tables 7–10 report the capacity, earlier-split,
-dependence, and cost audits; Table 11 reports the selective-label scoping;
+the unconstrained result; the capacity, earlier-split, dependence, and cost
+audits are reported in their respective tables; Table 11 reports the
+selective-label scoping;
 Table 12 summarizes what survives. The 2026-12-07 correction audit is reported
 in §6.H and <a href="../reports/v3/correction_audit.md"><code>reports/v3/correction_audit.md</code></a>.</p>
 <h3>H. The Correction Audit</h3>
@@ -1280,6 +1285,10 @@ post-design-check comparator and a non-identified delay claim.</p>
 </tr>
 </tbody>
 </table>
+<p>Figure 3 shows the reversal directly: the cumulative net difference peaks above
+1.0 around the top 1% and then declines toward 1.0 as the remaining rows add
+slightly negative differences. The curve is not a cumulative gain that keeps
+growing; it is a tail that carries the average.</p>
 <p><img src="figures/fig_tail_decomposition.png" alt="Figure 3. Cumulative net difference versus the share of rows ranked by absolute paired difference." /></p>
 <p><em>Fig. 3. Cumulative net difference (as a share of the total net difference) versus the share of rows ranked by absolute paired difference. The curves rise above 1.0 before the top 1% and then decline toward 1.0: the net gain is created in the tail, and the remaining rows add a small negative amount. The x-axis is truncated at 5% to show the relevant region.</em></p>
 <hr />
@@ -1667,7 +1676,7 @@ matrix of a real institution; proprietary application data; a production
 review queue; a like-for-like delay manipulation (the H2 split is not one).</p>
 <hr />
 <h2>Appendix C — R1–R7 Checklist</h2>
-<p><strong>Table 14. R1–R7 profile for the corrected claim.</strong></p>
+<p><strong>Table 15. R1–R7 profile for the corrected claim.</strong></p>
 <table>
 <thead>
 <tr>

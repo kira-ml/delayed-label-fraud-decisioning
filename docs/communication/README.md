@@ -1,5 +1,10 @@
 # Communication kit
 
+> **CORRECTED 2026-12-07.** This is historical communication material. Do not
+> reuse the 22.29% or "two-month delay" claims without the correction: the
+> headline is a tail effect and the delay is not identified. See
+> [`../../reports/v3/correction_audit.md`](../../reports/v3/correction_audit.md).
+
 Two tracks: an **update post** that continues the V2 story, and an
 **evergreen case study** for applications.
 

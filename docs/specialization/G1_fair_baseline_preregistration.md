@@ -29,8 +29,9 @@ that gap.
 (4,550 reviews), the policy's relative cost advantage over the **capacity-aware
 two-threshold baseline** is at least **5%**, with a 95% CI excluding zero.
 
-**Secondary endpoint.** H-G1b: at **2-month delay** and **K = 2%** of the H2
-test window, the same comparison. Conditional on H-G1a surviving.
+**Secondary endpoint (historical label).** H-G1b: on the earlier H2 split
+(nominal **2-month delay**, not identified) and **K = 2%** of the H2 test
+window, the same comparison. Conditional on H-G1a surviving.
 
 **Important status.** G1 is a **pre-registered re-analysis** of test windows
 that V1, V2, and V2.1 already used. It is not an independent out-of-sample
@@ -49,7 +50,7 @@ primary result.
 | V2.1 advantage over LGBM + 0.5 | 57.91% [53.95%, 62.13%] | `reports/bootstrap.md` |
 | V1 review band | 21,371 (9.39% of test) | `reports/decision_backtest.md` |
 | H1 advantage at 2% capacity | 44.25% vs LGBM + 0.5 | `reports/v2/intermediate/h1_capacity.json` |
-| H2 advantage at 2-month delay | 58.08% vs LGBM + 0.5 | `reports/v2/intermediate/h2_delay_2m.json` |
+| H2 advantage on the earlier split (historical label: 2-month delay) | 58.08% vs LGBM + 0.5 | `reports/v2/intermediate/h2_delay_2m.json` |
 
 The fair baseline thresholds are frozen in `reports/ablation.json`:
 
@@ -68,15 +69,16 @@ action = argmin over {approve, review, block}
 ```
 
 No classifier is retrained and no cost parameter changes in G1a. G1b retrains
-under the H2 split because the 2-month delay shrinks the observed training
-window; that retraining is part of the existing H2 design, not a new model
-search.
+under the H2 split. The 2-month delay is **not identified**: the H2 rows and
+labels are identical to a one-month delay with the same split, so this is a
+split sensitivity. The H2 training window is smaller; that retraining is part
+of the existing H2 design, not a new model search.
 
 ---
 
 ## 2. Hypotheses
 
-### H-G1a — Capacity (confirmatory)
+### H-G1a — Capacity (confirmatory before A1; final result post-design-check exploratory)
 
 **Null.** At K = 2% of the frozen V1 test window, the policy's relative cost
 advantage over the capacity-aware fair two-threshold baseline is **< 5%**, or
@@ -94,7 +96,8 @@ frozen and applied to the test window under the 2% test capacity. See §3.5.
 
 ### H-G1b — Delay (secondary, conditional)
 
-**Null.** At 2-month delay and K = 2% of the H2 test window, the policy's
+**Null.** On the earlier H2 split (nominal 2-month delay, not identified) and
+K = 2% of the H2 test window, the policy's
 relative cost advantage over the capacity-aware fair two-threshold baseline is
 **< 5%**, or the 95% CI includes zero.
 
@@ -165,7 +168,9 @@ K = ceil(fraction × n_window)
 | 5% | 11,375 | 12,351 |
 | 10% | 22,750 | 24,702 |
 
-Only **2%** is confirmatory. The other levels are descriptive and are reported
+Only **2%** was pre-registered as confirmatory. A1 was adopted after a null
+design check, so the final result is post-design-check exploratory. The other
+levels are descriptive and are reported
 in full. A failure at 2% is not rescued by a pass at 5%.
 
 ### 3.4 Capacity allocation rule (structure-preserving)
@@ -267,7 +272,7 @@ cost is **0.017798**. It is used only to reproduce H1's 44.25% at K = 2% and for
 continuity with V2. It is **not** a fair comparator and cannot be the basis of a
 G1 verdict.
 
-### 3.8 G1b — 2-month delay design
+### 3.8 G1b — Earlier-split design (historical label: 2-month delay)
 
 If H-G1a survives:
 
@@ -319,7 +324,8 @@ validation-resampling check is out of scope for G1 and is a candidate for G2.
 
 ### 3.10 Multiplicity and hierarchy
 
-- **H-G1a is the only confirmatory test.** It is tested at the 5% relative
+- **H-G1a was the only pre-registered confirmatory test.** After A1 it is
+  post-design-check exploratory. It is tested at the 5% relative
   effect threshold with a 95% CI.
 - The other capacity levels are descriptive. No multiplicity correction is
   applied because they are not used to claim survival.
@@ -446,7 +452,7 @@ the test.
 |---|---|---|
 | Policy beats the best fair baseline by 22.29% | Measured, unconstrained | Unchanged; G1 does not test the unconstrained claim |
 | Advantage survives 2% capacity vs the fair baseline | Measured, pre-registered re-analysis | Boundary condition; state the capacity at which it fails |
-| Advantage survives 2-month delay vs the fair baseline | Measured, secondary, different split | Not identified at the fair comparator; state the limitation |
+| Advantage survives 2-month delay vs the fair baseline | Not identified; G1b is an earlier-split sensitivity | State the limitation; do not claim a delay result |
 | The V2 H1/H2 verdicts are about the fair comparator | Corrected: they are about LGBM + 0.5 only | The charter's R6 caveat is confirmed or narrowed |
 
 **Rule.** Do not change the README headline until the report is written and the
@@ -474,9 +480,10 @@ used to frame it.
 7. **Temporal dependence.** The paired row bootstrap likely understates
    dependence; the month-stratified bootstrap is a partial check. G2 is the
    dedicated fix.
-8. **G1b is not like-for-like.** The 2-month delay uses a different split and a
-   retrained classifier. It is a re-development check, not a controlled delay
-   comparison.
+8. **G1b is not a delay test.** The H2 split is earlier and uses a retrained
+   classifier; the two-month delay is **not identified** because the same rows
+   and labels are used under one- and two-month delays. It is an earlier-split
+   sensitivity.
 
 ---
 
@@ -510,8 +517,10 @@ still applies.
 The design-check run is preserved at
 `reports/v3/intermediate/discarded_g1a_capacity_design_check_1.json` and
 `reports/v3/discarded_g1_fair_baseline_stress_design_check_1.md`. Its numbers
-are **not** a G1 result. The amendment was made before the final confirmatory
-run and does not change the hypothesis, endpoint, grid, or verdict threshold.
+are **not** a G1 result. The amendment was made before the final run and does
+not change the hypothesis, endpoint, grid, or verdict threshold. Because it was
+adopted after the null design check, the final result is post-design-check
+exploratory, not confirmatory.
 
 Any amendment must be dated, justified, and committed **before** the affected
 analysis runs. If test results were seen before an amendment, the affected

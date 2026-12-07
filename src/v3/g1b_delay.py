@@ -1,13 +1,14 @@
-"""G1b — 2-month delay fair-baseline stress test.
+"""G1b — Earlier-split fair-baseline sensitivity (historical label: 2-month delay).
 
 Pre-registration:
     docs/specialization/G1_fair_baseline_preregistration.md §3.8
 
-The H2 pipeline selected LogisticRegression on the 2-month split
-(train 0-1, validation 2-3, test 4-5). This module reuses the H2-selected
-configs from reports/v2/intermediate/h2_delay_2m.json, verifies the H2
-reproduction, and then runs the capacity-aware fair comparison at 2%
-capacity.
+The H2 pipeline selected LogisticRegression on the H2 split (train 0-1,
+validation 2-3, test 4-5). The two-month delay is not identified: the split
+uses the same rows and labels under one- and two-month delays. This module
+reuses the H2-selected configs from reports/v2/intermediate/h2_delay_2m.json,
+verifies the H2 reproduction, and then runs the capacity-aware fair comparison
+at 2% capacity.
 
 Run:
     python -m src.v3.g1b_delay --checks
@@ -375,8 +376,9 @@ def run_g1b(
         verdict = "survived"
         reason = (
             "The policy's advantage over the capacity-aware fair baseline "
-            "is at least 5% at K = 2% on the 2-month split, and the 95% CI "
-            "excludes zero."
+            "is at least 5% at K = 2% on the earlier H2 split, and the 95% CI "
+            "excludes zero. This is a split sensitivity; the two-month delay "
+            "is not identified."
         )
     elif b_pass:
         verdict = "conditional"
@@ -390,7 +392,7 @@ def run_g1b(
         reason = (
             "The policy's advantage over the capacity-aware fair baseline "
             "is below 5% or its 95% CI includes zero at K = 2% on the "
-            "2-month split."
+            "earlier H2 split."
         )
 
     K_primary = primary["K"]
@@ -437,6 +439,16 @@ def run_g1b(
         "grid_size": int(N_GRID),
         "bootstrap": {"n_boot": int(N_BOOT), "seed": int(BOOT_SEED)},
         "selected_algorithm": selected,
+        "corrected_interpretation": "earlier_split_sensitivity",
+        "delay_identification": {
+            "identified": False,
+            "reason": (
+                "The H2 split uses months 0-5, which are observed under both "
+                "one- and two-month delays; the censored months 6-7 are never "
+                "used. The result is a split sensitivity, not a delay "
+                "manipulation."
+            ),
+        },
         "pre_run_checks": checks,
         "tuned_comparator_a": {str(f): tuned_a[f] for f in CAPACITY_FRACTIONS},
         "comparator_b_thresholds": {
@@ -479,13 +491,13 @@ def write_report(result: dict) -> None:
     reason = result["verdict_reason"]
 
     lines: list[str] = []
-    lines.append("# G1b — 2-Month Delay Fair-Baseline Stress Test")
+    lines.append("# G1b — Earlier-Split Fair-Baseline Re-Development Check")
     lines.append("")
     lines.append(
         "> **Status:** Executed pre-registered exploratory re-analysis on the "
         "H2 split (test window reused)"
     )
-    lines.append("> **Date:** 2026-12-04")
+    lines.append("> **Date:** 2026-12-04; corrected 2026-12-07")
     lines.append(
         "> **Pre-registration:** "
         "[`docs/specialization/G1_fair_baseline_preregistration.md`]"
@@ -495,6 +507,17 @@ def write_report(result: dict) -> None:
         "> **Caveat:** different split and retrained classifier; this is an "
         "exploratory re-development check, not a like-for-like delay "
         "comparison or an independent confirmation."
+    )
+    lines.append("")
+    lines.append(
+        "> **CORRECTION 2026-12-07.** The two-month delay is **not identified**: "
+        "the H2 split uses months 0–5, which are observed under both one- and "
+        "two-month delays; the censored months 6–7 are never used. This report "
+        "is an **earlier-split sensitivity**, not a delay manipulation. The "
+        "signed top 1% is 97.2% of the positive difference; the pre-registered "
+        "absolute top 1% is 25.6% fraud, higher-amount, and accounts for 127.8% "
+        "of the net difference; the other 99% are net worse by "
+        "0.000559/application. See [`correction_audit.md`](correction_audit.md)."
     )
     lines.append("")
     lines.append("---")
@@ -647,9 +670,9 @@ def write_report(result: dict) -> None:
     if verdict == "survived":
         lines.append(
             "The policy survives the capacity-aware fair-baseline test at "
-            "K = 2% on the 2-month split. The advantage is not a "
-            "1-month-only artifact, although the different split and "
-            "retrained classifier mean this is a re-development check."
+            "K = 2% on the earlier H2 split. The result is an earlier-split "
+            "sensitivity, not a delay manipulation: the two-month delay is "
+            "not identified."
         )
     elif verdict == "conditional":
         lines.append(
@@ -660,8 +683,7 @@ def write_report(result: dict) -> None:
     else:
         lines.append(
             "The policy does not survive the capacity-aware fair-baseline "
-            "test at K = 2% on the 2-month split. The 2-month advantage is "
-            "bounded by the capacity regime."
+            "test at K = 2% on the earlier H2 split."
         )
     lines.append("")
     conc = result["concentration"]
@@ -715,8 +737,9 @@ def write_report(result: dict) -> None:
     lines.append("## Limitations")
     lines.append("")
     lines.append(
-        "1. **Different split and retrained classifier.** This is a "
-        "re-development check, not a like-for-like delay comparison."
+        "1. **Delay not identified.** The H2 split uses the same rows and "
+        "labels under one- and two-month delays. This is an earlier-split "
+        "sensitivity, not a like-for-like delay comparison."
     )
     lines.append(
         "2. **Used test window.** The H2 test window (months 4–5) was "
@@ -753,14 +776,18 @@ def write_report(result: dict) -> None:
         f"; top 1% = {share:.1%} of positive difference" if share is not None else ""
     )
     lines.append(
-        "| Advantage at 2% capacity, 2-month delay, vs capacity-aware "
-        f"fair baseline | Exploratory, {verdict}; tail-driven | This report; "
+        "| Advantage at 2% capacity on the H2 earlier split | "
+        f"Earlier-split sensitivity; {verdict} | This report; "
         f"{_fmt_pct(primary['comparator_a_advantage'])} "
         f"{_fmt_ci(primary['comparator_a_ci_95'])}{tail_note} |"
     )
     lines.append(
-        "| 2-month result is a like-for-like delay comparison | **Not "
-        "claimed** | Different split and retrained classifier |"
+        "| Absolute top-1% tail | 25.6% fraud; higher-amount; 127.8% of net; "
+        "rest net worse by 0.000559/row | `reports/v3/correction_audit.md` |"
+    )
+    lines.append(
+        "| Two-month delay is identified | **Not claimed** | H2 uses the same "
+        "rows and labels under one- and two-month delays |"
     )
     lines.append("")
     lines.append("---")

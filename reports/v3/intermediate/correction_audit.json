@@ -1,7 +1,7 @@
 {
   "audit": "correction_audit",
-  "generated_at": "2026-12-07T14:31:30.557364+00:00",
-  "code_commit": "9c5a807555d921dfb016c1d8bc35eab6e0984257",
+  "generated_at": "2026-12-07T15:55:34.051741+00:00",
+  "code_commit": "a249f8f1fe213cc619128fc7c1e5b32d822aba61",
   "seed": 42,
   "unconstrained": {
     "n": 227491,
@@ -313,11 +313,11 @@
       "advantage_vs_oracle": 0.11274272020365327,
       "decompose": {
         "rows": 2275,
-        "tail_difference": -176.469935003,
-        "share_of_positive_difference": -0.6728160630904392,
+        "tail_difference": 176.469935003,
+        "share_of_positive_difference": 0.3213621649732697,
         "share_of_net_difference": 0.6152090724327427,
-        "out_of_tail_net": -110.37553414000007,
-        "out_of_tail_net_per_row": -0.00048518637721931885,
+        "out_of_tail_net": 110.37553414000007,
+        "out_of_tail_net_per_row": 0.00048518637721931885,
         "tail_fraud_rate": 0.22593406593406593,
         "tail_mean_amount": 382.2153846153846,
         "tail_share_of_all_fraud": 0.17965746242572528,

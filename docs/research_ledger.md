@@ -29,7 +29,7 @@ what decision it supports.
 | V2 H4 | Is feature drift measurable? | Month-pair PSI | None | Max PSI 3.94; 9/28 features | Diagnostic | **Survived** | Drift concentrated in low-importance features |
 | V2 H5 | Is block-rate disparity >5pp? | Protected-group strata | None | Max 2.26pp | Non-finding | **Killed** | Block rate only; review-rate disparity larger |
 | V2 H6 | Is direct cost materially confounded? | Action-stratum calibration | None | Block-stratum ECE 0.0600; bias ~2.1% | Bounded | **Killed** | Bias below 5% materiality |
-| V2.1 | Does the policy beat the best simple rule? | Frozen V1 test; validation-tuned fair baselines | Fair two-threshold | 22.29% [19.71%, 24.95%] | ADOPT (measured) | **Post-hoc** | Fair baseline added after V1; reused test window |
+| V2.1 | Does the policy beat the best simple rule? | Frozen V1 test; validation-tuned fair baselines | Fair two-threshold | 22.29% [19.71%, 24.95%] net mean; absolute top 1% = 103% of net | Net mean only; **not reliable under R1–R7** | **Post-hoc; tail effect** | Fair baseline added after V1; rest of population net worse by 0.000064/row |
 | G1a | Does the fair-baseline advantage survive 2% capacity? | Frozen V1 test; A1 comparator adopted after a null design check; capacity-aware baseline | Capacity-aware two-threshold | **16.55% [14.09%, 19.10%]** under A1; **0.00%** original comparator; **11.27%** capacity-filling diagnostic | **ADOPT within regime, exploratory** | **Post-design-check exploratory** | Used test window; comparator amended after null; absolute top 1% = 107% of net; rest net worse by 0.000141/row |
 | G1a-null | Is the G1a advantage a label-alignment artifact? | 500 within-month label permutations; fixed actions | G1a comparator A | 16.55% vs null mean 4.35%, max 6.84%; p = 0.002 | Not a label artifact | **Post-hoc diagnostic** | Not selective labels; G1b not tested |
 | G1b | Does it survive an earlier split? | H2 split; capacity-aware baseline | Capacity-aware two-threshold | **17.67% [15.10%, 20.14%]** | **ADOPT as split sensitivity** | **Earlier-split sensitivity; delay not identified** | Same rows/labels under 1- and 2-month delays; absolute top 1% = 128% of net |
@@ -64,8 +64,10 @@ unconstrained review; at 2% capacity the capacity-aware baseline erases it
 assumption, not a measured operational cost.
 
 **Identification.** Not a causal estimand. Identification is by a frozen
-temporal split, a pre-registered comparator, and no test-window tuning; it is
-not randomization.
+temporal split and no test-window tuning. The final A1 comparator was adopted
+after the original pre-registered comparator gave a null design check; the
+result is post-design-check exploratory, not confirmatory. It is not
+randomization.
 
 **Design.**
 - Frozen V1 test window: 227,491 applications, months 5–6.
@@ -79,7 +81,8 @@ not randomization.
 
 **Identification and validity.**
 - *Construct:* account-opening applications, not transactions. R1 corrected.
-- *Internal:* frozen split and scores; no test-window tuning; pre-registered.
+- *Internal:* frozen split and scores; no test-window tuning; A1 comparator
+  post-design-check, so exploratory.
 - *External:* one synthetic benchmark, one cost matrix; not production.
 - *Statistical conclusion:* paired bootstrap over rows and month-stratified;
   the row interval may understate temporal dependence.
@@ -104,9 +107,12 @@ selective-label bias, second dataset.
 
 **Result.** **Observed:** policy 0.009923; comparator A 0.011891; advantage
 **16.55%** [14.09%, 19.10%]; month-stratified CI [14.12%, 18.95%].
-**Derived:** 200-point sensitivity 16.65% [14.18%, 19.22%]; top 1% of rows by
-paired difference account for 99.0% of the positive difference. **Inferred:**
-the advantage is tail-driven, not broad-based.
+**Derived:** 200-point sensitivity 16.65% [14.18%, 19.22%]; the signed top 1%
+accounts for 99.0% of the positive difference; the pre-registered absolute top
+1% is 24.1% fraud, higher-amount, and accounts for 107.2% of the net
+difference; the other 99% are net worse by 0.000141/application. **Inferred:**
+the advantage is a tail effect, not broad-based; the claim is not reliable under
+R1–R7.
 
 **Post-hoc label-permutation null.** 500 within-month label shuffles with fixed
 policy and baseline actions: observed 16.55%; null mean **4.35%**, 95%
@@ -115,8 +121,9 @@ The null is not centered at zero, so the signal is the excess over the null
 (~12.2pp). This is a label-alignment diagnostic, not a selective-label
 correction; G1b is not tested.
 
-**Decision.** **ADOPT within the tested regime**, labeled exploratory because
-the V1 test window was already used. Do not claim independent confirmation,
+**Decision.** **ADOPT as a post-design-check exploratory capacity sensitivity**,
+because A1 was adopted after a null design check and the V1 test window was
+already used. Do not claim independent confirmation,
 production readiness, or broad-based improvement.
 
 **Limits.** Used test window; single synthetic dataset; one cost matrix;
@@ -128,31 +135,31 @@ that produced a degenerate baseline.
 
 ---
 
-## 3. G1b — 2-month delay fair-baseline stress test
+## 3. G1b - Earlier-split fair-baseline sensitivity (historical label: 2-month delay)
 
-**Question.** Does the fair-baseline advantage survive a 2-month label delay
+**Question.** Does the fair-baseline advantage survive an earlier H2 split
 when the comparator is capacity-aware?
 
 **Estimand.** The relative reduction in realized cost per application of the
 deployed argmin policy versus the capacity-aware two-threshold baseline, on the
 H2 test window at `K = 2%`.
 
-**Decision.** Whether the capacity-constrained result is specific to the
-1-month regime or persists under a longer delay.
+**Decision.** Whether the capacity-constrained result is specific to the V1
+split or persists on an earlier split. The two-month delay is not identified.
 
 **Smallest effect that changes the decision.** 5% relative advantage with a 95%
 CI excluding zero.
 
-**Competing hypothesis.** The capacity-constrained advantage is specific to the
-1-month regime; under a 2-month delay it falls below 5%.
+**Competing hypothesis.** The capacity-constrained advantage is specific to
+the V1 split; on the earlier H2 split it falls below 5%.
 
 **Cost of errors (Assumed).** Same frozen cost matrix as G1a: false positive
 0.1; missed fraud = `amount × 0.0019187869`; review 0.02 + 0.3 × p residual.
 The matrix is an assumption.
 
 **Identification.** Not a causal estimand. Identification is by the H2
-temporal split and a pre-registered comparator; it is not randomization, and
-the split/classifier differ from V1.
+temporal split and the A1 capacity-aware comparator; it is not randomization,
+and the split/classifier differ from V1. The two-month delay is not identified.
 
 **Design.**
 - H2 split: train 0–1, validation 2–3, test 4–5; censored 6–7.
@@ -163,8 +170,9 @@ the split/classifier differ from V1.
 - Comparator B: H2 unconstrained fair two-threshold baseline, capacity-capped.
 
 **Identification and validity.**
-- *Construct:* same account-opening unit; 2-month delay changes the observed
-  training window.
+- *Construct:* same account-opening unit. The H2 split uses months 0?5,
+  which are observed under both one- and two-month delays; the censored
+  months 6?7 are never used, so the delay is not identified.
 - *Internal:* H2 reproduction exact across 19 checks; no test-window tuning.
 - *External:* different split and retrained classifier; this is a
   re-development check, not a like-for-like delay comparison.
@@ -192,13 +200,15 @@ selective-label bias, second dataset, a like-for-like delay split.
 
 **Result.** **Observed:** policy 0.009367; comparator A 0.011377; advantage
 **17.67%** [15.10%, 20.14%]; month-stratified CI [15.09%, 20.18%].
-**Derived:** top 1% of rows by paired difference account for 97.2% of the
-positive difference. **Inferred:** the capacity result is not a 1-month-only
-artifact, under a re-development check.
+**Derived:** the signed top 1% accounts for 97.2% of the positive difference;
+the pre-registered absolute top 1% is 25.6% fraud, higher-amount, and accounts
+for 127.8% of the net difference; the other 99% are net worse by
+0.000559/application. **Inferred:** the capacity result is not specific to the
+V1 split under this earlier-split check; it is not a delay result.
 
-**Decision.** **ADOPT secondary**, labeled exploratory because the H2 test
-window was already used and the split/classifier differ. Do not claim a
-like-for-like delay comparison or independent confirmation.
+**Decision.** **ADOPT as an earlier-split sensitivity**, labeled exploratory
+because the H2 test window was already used and the split/classifier differ.
+Do not claim a delay comparison or independent confirmation.
 
 **Limits.** Different split; retrained classifier; used test window; single
 synthetic dataset and cost matrix; tuning uncertainty; temporal dependence.
@@ -386,15 +396,17 @@ real queue, estimated propensities, unmeasured confounding.
 
 **Result.** **Observed:** naive estimates are **18.51–23.13%**, optimistic by
 **1.96–6.58pp** (relative 12–40%). IPW is **16.58–16.71%**; AIPW is
-**16.55–16.74%**. Maximum best-corrected relative bias is **0.98%**; the naive
-bias in the review-heavy scenario falls by **97.4%**. **Derived:** under the
-pre-registered mechanisms, known-propensity correction recovers the full-label
-truth. **Inferred:** ignoring selective observation overstates the advantage;
-a real queue still needs logged decisions and overlap diagnostics.
+**16.55–16.74%**. Maximum best-corrected relative bias is **0.98%**; the worst
+corrected relative bias is **1.15%**; the naive bias in the review-heavy
+scenario falls by **97.4%**. **Derived:** with known propensities and positivity,
+IPW is design-unbiased and AIPW is consistent, so recovery is an **identity**,
+not an empirical correction. **Inferred:** ignoring selective observation
+overstates the advantage; a real queue needs estimated propensities, overlap
+diagnostics, and misspecification analysis.
 
-**Decision.** **Selection-correctable under known propensities**, not
-operational validity. G1a remains a full-label benchmark estimate until a real
-observation mechanism is measured.
+**Decision.** **Known-propensity identity**, not operational validity. G1a
+remains a full-label benchmark estimate until a real observation mechanism is
+measured.
 
 **Amendment.** A1 (before execution): the verdict uses the best corrected
 estimator, not the naive estimate, because the naive estimate is the bias being
@@ -481,11 +493,13 @@ disposition: [`red_team_audit.md`](red_team_audit.md).
 | Policy cost 0.009923 at K = 2% (G1a) | **Observed** | `g1a_capacity.json` |
 | 16.55% relative advantage (G1a) | **Derived** | `(C_A − C_policy) / C_A` |
 | 200-point sensitivity 16.65% (G1a) | **Observed** | `g1a_grid_sensitivity.json` |
-| Top 1% = 99.0% of positive difference (G1a) | **Observed** | `g1a_capacity.json` |
-| The advantage is tail-driven (G1a) | **Inferred** | Concentration and composition; not a causal decomposition |
+| Signed top 1% = 99.0% of positive difference (G1a) | **Observed; not the pre-registered definition** | `g1a_capacity.json` |
+| Absolute top 1% = 107.2% of net; 24.1% fraud; rest net worse by 0.000141/row (G1a) | **Observed** | `correction_audit.json` |
+| The advantage is a tail effect (G1a) | **Inferred** | Concentration and composition; not a causal decomposition |
 | Policy cost 0.009367 at K = 2% (G1b) | **Observed** | `g1b_delay.json` |
-| 17.67% relative advantage (G1b) | **Derived** | `(C_A − C_policy) / C_A` |
-| The result generalizes to a like-for-like delay regime | **Not claimed** | Different split and retrained classifier |
+| 17.67% relative advantage on the earlier H2 split (G1b) | **Derived** | `(C_A − C_policy) / C_A` |
+| Absolute top 1% = 127.8% of net; 25.6% fraud; rest net worse by 0.000559/row (G1b) | **Observed** | `correction_audit.json` |
+| Two-month delay is identified | **Not identified** | H2 rows/labels identical under one- and two-month delays |
 | G2 widest block CI [14.13%, 19.03%] | **Observed** | `g2_temporal.json` |
 | G2 minimum permutation p = 0.1908 | **Observed** | `g2_temporal.json` |
 | No material within-month dependence | **Inferred** | Permutation null, block widths, autocorrelation |
@@ -497,9 +511,10 @@ disposition: [`red_team_audit.md`](red_team_audit.md).
 | The cost grid is a probability distribution | **Not claimed** | Uncertainty set only |
 | The cost matrix reflects production costs | **Assumed** | `configs/costs.yaml`; 2× sweep only |
 | G4 naive estimates 18.51–23.13% | **Observed** | `g4_selective_labels.json` |
-| G4 max best-corrected relative bias 0.98% | **Observed** | `g4_selective_labels.json` |
-| Selection is correctable under known propensities | **Derived** | Pre-registered 5% verdict rule |
+| G4 worst corrected relative bias 1.15% | **Observed** | `g4_selective_labels.json` |
+| Known-propensity IPW/AIPW recovery is an identity | **Derived** | Design-unbiased IPW; consistent AIPW under known propensities |
 | A real review queue has correctable selection | **Not claimed** | Simulated propensities; no real logs |
+| G3 A2 oracle is pre-registered | **Not claimed** | A2 committed with the final result; post-hoc |
 | G4 outcome model is correctly specified | **Assumed** | Logistic model on observed rows |
 | Unconstrained absolute top 1% = 103% of net | **Observed** | `correction_audit.json` |
 | G1a absolute top 1% = 107% of net | **Observed** | `correction_audit.json` |
@@ -521,8 +536,8 @@ disposition: [`red_team_audit.md`](red_team_audit.md).
 | Competing hypothesis stated | Yes | Yes |
 | Data provenance and split | Frozen V1 test | H2 split; reproduction exact |
 | Leakage / construct audit | R1 corrected; temporal split | H2 split; temporal |
-| Pre-registration before execution | Yes (with A1 amendment) | Yes (§3.8) |
-| Baseline is the strongest fair simple rule | Capacity-aware two-threshold | Capacity-aware two-threshold |
+| Pre-registration before execution | G1a: A1 adopted **after** a null design check; final result post-design-check exploratory | G1b: earlier-split sensitivity; delay not identified |
+| Baseline | Capacity-aware two-threshold; a validation-tuned capacity-filling baseline was not run | Capacity-aware two-threshold |
 | Primary metric and counter-metrics | Cost, CI, concentration, actions | Cost, CI, concentration, actions |
 | Interval reported | Row and month-stratified | Row and month-stratified |
 | Negative / non-findings reported | Yes | Yes |
@@ -534,7 +549,8 @@ disposition: [`red_team_audit.md`](red_team_audit.md).
 
 The missing rows are limitations, not claims. G2 addresses **within-month**
 dependence; between-month dependence is not identified from two clusters. A
-target-shuffle null and a selective-label study remain candidates.
+target-shuffle null and a **real-queue** selective-label study remain
+candidates; G4 is a known-propensity scoping simulation, not a real queue.
 
 **G2 compliance.**
 

@@ -1,27 +1,17 @@
 # G1b — Earlier-Split Fair-Baseline Re-Development Check
 
-
-> **Historical body.** The body retains the original "2-month split" wording for audit continuity. The identification correction above supersedes it; the result is an earlier-split sensitivity.
-
-> **CORRECTED 2026-12-07.** The "2-month delay" is **not identified**: the H2
-> split (train 0–1, validation 2–3, test 4–5) uses the same rows and labels
-> under one- and two-month delays; the censored months 6–7 are never used. This
-> report is an **earlier-split re-development check**, not a delay
-> manipulation. See [`correction_audit.md`](correction_audit.md). The headline
-> concentration used the signed top 1%; the pre-registered absolute top 1% is
-> 25.6% fraud, higher-amount, and accounts for 127.8% of the net difference;
-> the other 99% are net worse by 0.000559/application.
->
 > **Status:** Executed pre-registered exploratory re-analysis on the H2 split (test window reused)
-> **Date:** 2026-12-04
+> **Date:** 2026-12-04; corrected 2026-12-07
 > **Pre-registration:** [`docs/specialization/G1_fair_baseline_preregistration.md`](../../docs/specialization/G1_fair_baseline_preregistration.md)
 > **Caveat:** different split and retrained classifier; this is an exploratory re-development check, not a like-for-like delay comparison or an independent confirmation.
+
+> **CORRECTION 2026-12-07.** The two-month delay is **not identified**: the H2 split uses months 0–5, which are observed under both one- and two-month delays; the censored months 6–7 are never used. This report is an **earlier-split sensitivity**, not a delay manipulation. The signed top 1% is 97.2% of the positive difference; the pre-registered absolute top 1% is 25.6% fraud, higher-amount, and accounts for 127.8% of the net difference; the other 99% are net worse by 0.000559/application. See [`correction_audit.md`](correction_audit.md).
 
 ---
 
 ## Verdict
 
-**SURVIVED.** The policy's advantage over the capacity-aware fair baseline is at least 5% at K = 2% on the 2-month split, and the 95% CI excludes zero.
+**SURVIVED.** The policy's advantage over the capacity-aware fair baseline is at least 5% at K = 2% on the earlier H2 split, and the 95% CI excludes zero. This is a split sensitivity; the two-month delay is not identified.
 
 | Primary endpoint (K = 2%) | Value |
 |---|---:|
@@ -104,7 +94,7 @@ The H2 unconstrained fair baseline thresholds are `t_lo = 0.023665` and `t_hi = 
 
 ## Interpretation
 
-The policy survives the capacity-aware fair-baseline test at K = 2% on the 2-month split. The advantage is not a 1-month-only artifact, although the different split and retrained classifier mean this is a re-development check.
+The policy survives the capacity-aware fair-baseline test at K = 2% on the earlier H2 split. The result is an earlier-split sensitivity, not a delay manipulation: the two-month delay is not identified.
 
 The advantage is **tail-driven**: the top 1% of rows by paired cost difference account for **97.2%** of the positive difference.
 
@@ -118,7 +108,7 @@ This is a **tail-risk claim** about a small number of applications with large re
 
 ## Limitations
 
-1. **Different split and retrained classifier.** This is a re-development check, not a like-for-like delay comparison.
+1. **Delay not identified.** The H2 split uses the same rows and labels under one- and two-month delays. This is an earlier-split sensitivity, not a like-for-like delay comparison.
 2. **Used test window.** The H2 test window (months 4–5) was already used; this is a pre-registered re-analysis.
 3. **Single dataset and cost matrix.** BAF is a public synthetic account-opening benchmark; the cost matrix is an assumption.
 4. **Grid resolution.** The capacity-aware baseline uses 100 quantile cut points.
@@ -132,11 +122,9 @@ This is a **tail-risk claim** about a small number of applications with large re
 
 | Claim | Status | Evidence |
 |---|---|---|
-| Advantage at 2% capacity on the H2 earlier split | **Earlier-split sensitivity**; 17.67% | This report; 17.67% [15.10%, 20.14%]; absolute top 1% = 127.8% of net; rest net worse by 0.000559/row |
-| Two-month delay is identified | **Not claimed** | H2 uses the same rows and labels under one- and two-month delays; censored months 6–7 are never used |
-| G1b is an independent confirmation | **Not claimed** | Reused H2 window; retrained classifier |
-
-**Correction status (2026-12-07).** The "2-month delay" result is not a delay manipulation. The corrected statement is an earlier-split re-development check. The net advantage is a tail effect, not a broad improvement. See [`correction_audit.md`](correction_audit.md).
+| Advantage at 2% capacity on the H2 earlier split | Earlier-split sensitivity; survived | This report; 17.67% [15.10%, 20.14%]; top 1% = 97.2% of positive difference |
+| Absolute top-1% tail | 25.6% fraud; higher-amount; 127.8% of net; rest net worse by 0.000559/row | `reports/v3/correction_audit.md` |
+| Two-month delay is identified | **Not claimed** | H2 uses the same rows and labels under one- and two-month delays |
 
 ---
 

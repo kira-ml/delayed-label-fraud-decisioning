@@ -1,5 +1,10 @@
 # V2 — Operational Reality Testing
 
+> **CORRECTED 2026-12-07.** This is a historical V2 surface. The H2 "two-month
+> delay" is not identified (same rows/labels as a one-month delay), and the
+> V2.1 22.29% is a concentrated tail effect, not a reliable claim. See
+> [`../reports/v3/correction_audit.md`](../reports/v3/correction_audit.md).
+
 > **Repository:** `delayed-label-fraud-decisioning`
 > **Branch:** `v2`
 > **Purpose:** Portfolio / resume — operational extension of the V1

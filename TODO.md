@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-07  
 **Branch:** `main`  
-**Status:** Correction audit complete; 111 tests pass; paper rebuilt at 15 pages.  
+**Status:** Correction audit complete; 114 tests pass; paper rebuilt at 15 pages.  
 **Verdict:** The 22.29% claim is **not reliable under the conjunctive R1–R7
 rule**. It is a documented boundary result.
 
@@ -35,7 +35,7 @@ rule**. It is a documented boundary result.
   Cost-Sensitive Account-Opening Fraud Decisions under Operational Stress*.
   PDF: `paper/paper.pdf`; HTML: `paper/paper.html`; Typst: `paper/paper.typ`.
 - **Verification:**
-  - `pytest -q` -> **111 passed**
+  - `pytest -q` -> **114 passed**
   - `ruff check src/v3 scripts tests` -> clean
   - `python scripts/check_paper_claims.py` -> **39 checks passed**
   - `python scripts/build_paper_typst.py` -> **15 pages**
@@ -77,7 +77,7 @@ ruff check src/v3 scripts tests
 .\.venv\Scripts\python.exe scripts/build_paper_typst.py
 ```
 
-Expected: **111 passed**, ruff clean, **39 checks passed**, **15 pages**.
+Expected: **114 passed**, ruff clean, **39 checks passed**, **15 pages**.
 
 ---
 

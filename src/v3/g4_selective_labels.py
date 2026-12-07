@@ -303,18 +303,34 @@ def run_g4(inputs: dict) -> dict:
     reduction = 1.0 - (best_abs / naive_abs) if naive_abs > 0 else 0.0
 
     if max_corrected_bias <= BIAS_THRESHOLD and reduction >= 0.5:
-        verdict = "selection_correctable"
-        reason = (
+        preregistered_verdict = "selection_correctable"
+        preregistered_reason = (
             "The best corrected estimator is within 5% relative bias in every "
             "scenario, and the naive bias is reduced by at least half in the "
             "review-heavy scenario."
         )
     else:
-        verdict = "not_identified"
-        reason = (
+        preregistered_verdict = "not_identified"
+        preregistered_reason = (
             "The best corrected estimator exceeds 5% relative bias in at least "
             "one scenario. The G1a estimate is a full-label benchmark result, "
             "not an operational estimate under selective labels."
+        )
+
+    if worst_corrected_bias <= BIAS_THRESHOLD:
+        verdict = "known_propensity_identity"
+        reason = (
+            "The worst corrected estimator is within 5% relative bias, but "
+            "with known propensities and positivity IPW is design-unbiased and "
+            "AIPW is consistent; recovery is an identity, not a real-queue "
+            "validation."
+        )
+    else:
+        verdict = "not_identified"
+        reason = (
+            "The worst corrected estimator exceeds 5% relative bias in at "
+            "least one scenario. The G1a estimate is a full-label benchmark "
+            "result, not an operational estimate under selective labels."
         )
 
     return {
@@ -335,6 +351,8 @@ def run_g4(inputs: dict) -> dict:
         "max_corrected_relative_bias": max_corrected_bias,
         "worst_corrected_relative_bias": worst_corrected_bias,
         "naive_bias_reduction_review_heavy": float(reduction),
+        "preregistered_verdict": preregistered_verdict,
+        "preregistered_verdict_reason": preregistered_reason,
         "verdict": verdict,
         "verdict_reason": reason,
         "corrected_interpretation": "known_propensity_identity",
@@ -382,9 +400,9 @@ def write_report(result: dict, checks: dict) -> None:
     lines.append("## Verdict")
     lines.append("")
     lines.append(
-        f"**Pre-registered verdict: "
-        f"{result['verdict'].upper().replace('_', ' ')}.** "
-        f"{result['verdict_reason']}"
+        f"**Pre-registered verdict (best-of-two rule): "
+        f"{result['preregistered_verdict'].upper().replace('_', ' ')}.** "
+        f"{result['preregistered_verdict_reason']}"
     )
     lines.append("")
     lines.append(
@@ -430,11 +448,11 @@ def write_report(result: dict, checks: dict) -> None:
         lines.append(
             f"| {scenario['label']} | {_fmt_pct(s['observed_share'])} | "
             f"{_fmt_pct(s['naive']['mean'])} | "
-            f"{_fmt_pct(s['naive']['bias'])} | "
+            f"{100 * s['naive']['bias']:.2f}pp | "
             f"{_fmt_pct(s['ipw']['mean'])} | "
-            f"{_fmt_pct(s['ipw']['bias'])} | "
+            f"{100 * s['ipw']['bias']:.2f}pp | "
             f"{_fmt_pct(s['aipw']['mean'])} | "
-            f"{_fmt_pct(s['aipw']['bias'])} |"
+            f"{100 * s['aipw']['bias']:.2f}pp |"
         )
     lines.append("")
     lines.append(
@@ -446,7 +464,7 @@ def write_report(result: dict, checks: dict) -> None:
     lines.append("")
     lines.append("## Interpretation")
     lines.append("")
-    if result["verdict"] == "selection_correctable":
+    if result["preregistered_verdict"] == "selection_correctable":
         lines.append(
             "Under the pre-registered observation mechanisms, inverse "
             "propensity weighting and AIPW reduce the selection bias below the "
@@ -509,9 +527,8 @@ def write_report(result: dict, checks: dict) -> None:
     lines.append("| Claim | Status | Evidence |")
     lines.append("|---|---|---|")
     lines.append(
-        f"| G1a 16.55% under selective labels | "
-        f"{'Correctable under known propensities' if result['verdict'] == 'selection_correctable' else 'Not identified; benchmark-only'} | "
-        "This report |"
+        "| G1a 16.55% under selective labels | Known-propensity identity; "
+        "naive bias only; real queue not established | This report |"
     )
     lines.append(
         "| Selective-label validity | Not established in a real queue | "

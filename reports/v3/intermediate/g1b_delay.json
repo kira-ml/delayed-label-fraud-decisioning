@@ -1,7 +1,7 @@
 {
   "experiment": "G1b",
   "status": "executed",
-  "generated_at": "2026-12-04T06:47:30.002757+00:00",
+  "generated_at": "2026-12-07T15:54:27.689229+00:00",
   "preregistration": "docs/specialization/G1_fair_baseline_preregistration.md",
   "delay_months": 2,
   "test_rows": 247014,
@@ -46,6 +46,11 @@
     "seed": 42
   },
   "selected_algorithm": "logistic_regression",
+  "corrected_interpretation": "earlier_split_sensitivity",
+  "delay_identification": {
+    "identified": false,
+    "reason": "The H2 split uses months 0-5, which are observed under both one- and two-month delays; the censored months 6-7 are never used. The result is a split sensitivity, not a delay manipulation."
+  },
   "pre_run_checks": {
     "val_cost_logistic_regression": {
       "expected": 0.006286748876477432,
@@ -498,7 +503,7 @@
     }
   ],
   "verdict": "survived",
-  "verdict_reason": "The policy's advantage over the capacity-aware fair baseline is at least 5% at K = 2% on the 2-month split, and the 95% CI excludes zero.",
+  "verdict_reason": "The policy's advantage over the capacity-aware fair baseline is at least 5% at K = 2% on the earlier H2 split, and the 95% CI excludes zero. This is a split sensitivity; the two-month delay is not identified.",
   "primary_endpoint": {
     "K": 4941,
     "K_frac": 0.02,
@@ -528,6 +533,6 @@
     "top1pct_share_of_all_fraud": 0.14984282221446035,
     "top1pct_share_of_total_amount": 0.009698061576725309
   },
-  "code_commit": "e9e4b699fc9485e6c2559a46fdf0b4c5cdadc070",
-  "code_dirty": false
+  "code_commit": "a249f8f1fe213cc619128fc7c1e5b32d822aba61",
+  "code_dirty": true
 }

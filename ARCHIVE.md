@@ -1,5 +1,11 @@
 # V1/V2 Origin — Preserved Course Record and Construct Correction
 
+> **CORRECTED 2026-12-07.** The 22.29% is a net mean, but under the
+> pre-registered absolute top 1% it is a concentrated tail effect: the top 1%
+> accounts for 103% of the net difference and the other 99% are net worse by
+> 0.000064/application. The claim is **not reliable under R1–R7**. See
+> [`reports/v3/correction_audit.md`](reports/v3/correction_audit.md).
+
 **Status:** The V1/V2 course artifact is preserved as `v2.1.0` on 2026-11-19.
 This repository is **not archived**; it is the flagship **Decision Reliability
 for Financial ML** project.  
@@ -20,10 +26,10 @@ continuation:
 - **V2:** six pre-registered falsification tests (review capacity, two-month
   delay, rolling retraining, feature drift, group disparity, stratified
   calibration).
-- **V2.1:** a fair-baseline ablation. The defensible result is **22.29% lower
+- **V2.1:** a fair-baseline ablation. The measured net result is **22.29% lower
   cost per application than the best cost-optimal threshold**, 95% CI
-  **[19.71%, 24.95%]**. The 57.91% figure versus a 0.5 cut-off is disclosed as
-  inflated.
+  **[19.71%, 24.95%]**. It is a concentrated tail effect, not a reliable or
+  broad claim. The 57.91% figure versus a 0.5 cut-off is disclosed as inflated.
 - **G1–G3:** the flagship continuation — capacity, delay, temporal-dependence,
   and cost-frontier audits. See the root [`README.md`](README.md) and
   [`docs/research_ledger.md`](docs/research_ledger.md).
@@ -38,8 +44,9 @@ BAF is **not transaction authorization data**. It is one million online
 fictional-identity fraud. The V1/V2 narrative describes the rows as
 transactions and uses `proposed_credit_limit` as a transaction-amount proxy.
 
-The 22.29% result remains a valid **account-opening cost-sensitive policy
-study** on BAF. It should be described that way. The transaction wording in the
+The 22.29% result remains a valid **account-opening measurement study** on BAF,
+but it is a concentrated tail effect and **not a reliable claim** under R1–R7.
+The transaction wording in the
 V1 README and paper is superseded by this note; the submitted course record is
 preserved at [`COURSE_RECORD.md`](COURSE_RECORD.md).
 
@@ -73,8 +80,8 @@ recommendation is historical.
 
 - The **temporal validation and leakage discipline**.
 - The **cost-sensitive decision framing**.
-- The **fair-baseline correction** and the 22.29% result, described as
-  account-opening.
+- The **fair-baseline correction** and the corrected tail decomposition; do not
+  reuse 22.29% as a reliable headline.
 - The **pre-registered falsification discipline**.
 - The **review-capacity analysis**, which becomes onboarding review capacity.
 - The **tests and reproducibility patterns**.

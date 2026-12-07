@@ -14,9 +14,10 @@ the frozen V1 test window. An independent red-team audit found that this is a
 **concentrated tail effect, not a broad improvement**. Under the
 pre-registered **absolute** top-1% definition, the top 1% of applications
 accounts for **103%** of the net benefit; the other 99% are approximately flat
-to slightly worse (net **-0.000064** per application). The original report's
+to slightly worse (net **-0.000064** per application). The unconstrained
+absolute tail is **37.1% fraud and higher-amount**. The original G1a report's
 **99.0%** figure used a **signed** top-1% denominator and described the tail as
-11.1% fraud and lower-amount; the pre-registered absolute tail is **37.1%
+11.1% fraud and lower-amount; the pre-registered absolute G1a tail is **24.1%
 fraud and higher-amount**. At **2% review capacity**, the A1 comparator gives
 **16.55%** [14.09%, 19.10%], but the **original pre-registered comparator gave
 0.00%** and A1 was adopted after that null design check; a capacity-filling
@@ -163,7 +164,7 @@ python -m src.v3.g2_temporal --run         # G2 dependence audit
 python -m src.v3.g3_cost_frontier --run    # G3 cost frontier
 python -m src.v3.g4_selective_labels        # G4 selective-label scoping
 python -m src.v3.correction_audit          # red-team correction audit
-pytest -q                                  # 111 passed
+pytest -q                                  # 114 passed
 python scripts/check_paper_claims.py       # paper-vs-JSON consistency
 python scripts/make_paper_figures.py       # paper figures
 python scripts/build_paper.py              # standalone HTML

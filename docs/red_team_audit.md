@@ -27,7 +27,7 @@ The response is the strongest evidence the project can offer for its thesis.
 | R4 | The A1 baseline reviews 3,135 of 4,550 rows (68.9%), so the comparison is not capacity-matched; a test-tuned capacity-matched oracle could reduce the advantage. | High | **Partially accepted.** The baseline under-utilizes capacity. A capacity-matched, test-tuned oracle gives **11.27%**, not the review's implied collapse; report it as a stronger-comparator diagnostic. The review compared an **unconstrained** oracle (0.009129) to a **capacity-constrained** policy, which is not a valid capacity-matched comparison. | Recomputed with `capacity_aware_two_threshold` on test at K=4,550: oracle 0.011184 vs policy 0.009923 |
 | R5 | G3's A2 capacity-matched oracle was committed with the final result, so it is post-hoc; Part B's policy is the oracle by construction. | High | **Accepted.** Label A2 post-hoc; report both oracles; clarify that Part B's non-tautological result is the win rate vs the re-tuned baseline, not zero regret. | `00615d8` commit; G3 code |
 | R6 | G4's IPW/AIPW recovery is an identity under known propensities; the best-of-two verdict can rescue a broken estimator. | High | **Accepted.** Use the worst corrected estimator for the verdict; relabel "selection-correctable" as a known-propensity identity; add post-hoc estimated-propensity and misspecification scenarios if feasible. | `src/v3/g4_selective_labels.py:281–296` |
-| R7 | The "22.29% reduces cost" claim needs a positive/negative decomposition; the unconstrained result may share the tail reversal. | High | **Accepted.** Compute the decomposition for the unconstrained comparison; report it in the paper. | Recomputed: signed top 1% = 126.5% of net; absolute top 1% = 103.1% of net |
+| R7 | The "22.29% reduces cost" claim needs a positive/negative decomposition; the unconstrained result may share the tail reversal. | High | **Accepted.** Compute the decomposition for the unconstrained comparison; report it in the paper. | Recomputed: signed top 1% = 126.5% of net; absolute top 1% = 103.0% of net |
 | R8 | "Partially reliable" is inconsistent with a conjunctive R1–R7 rule. | Medium | **Accepted.** State that the claim is **not reliable under the conjunctive rule**; report the gate profile. | Charter §4, §6 |
 | R9 | External validity is not tested. | High | **Deferred, not rejected.** A second dataset (PaySim) was acquired and audited, but the core claims required correction first. The charter's kill rule says to consolidate a boundary result before adding G5. | PaySim feasibility audit; charter §7 |
 
@@ -38,12 +38,13 @@ The response is the strongest evidence the project can offer for its thesis.
 1. **The signed-tail denominator is a real defect.** The pre-registration
    specifies the top 1% by absolute paired difference. The code used the signed
    difference. The signed tail is 11.1% fraud and lower-amount; the absolute
-   tail is 24.1% fraud and higher-amount. The paper reports the signed figure.
+   tail is 24.1% fraud and higher-amount. The original paper reported only the
+   signed figure; the corrected paper reports both.
 2. **The net advantage reverses outside the tail.** For G1a, the signed top 1%
    accounts for 144.6% of the net difference; the other 99% are net worse by
    0.000879 per application. Under the pre-registered absolute definition, the
-   top 1% accounts for 107.3% of net and the other 99% are net worse by
-   0.000144 per application. Either way, the claim is a concentrated net-cost
+   top 1% accounts for 107.2% of net and the other 99% are net worse by
+   0.000141 per application. Either way, the claim is a concentrated net-cost
    reduction, not a broad improvement.
 3. **G1b is not a delay test.** The row sets and labels are identical under
    one- and two-month delays for the H2 split. The result is a split
@@ -79,8 +80,8 @@ The response is the strongest evidence the project can offer for its thesis.
 
 ## 5. Changes made in response
 
-- `reports/v3/tail_decomposition.md` and
-  `reports/v3/intermediate/tail_decomposition.json`: signed and absolute
+- `reports/v3/correction_audit.md` and
+  `reports/v3/intermediate/correction_audit.json`: signed and absolute
   top-1% decompositions for the unconstrained, G1a, and G1b comparisons.
 - G1 report: original comparator result, A1 disclosure, absolute-tail
   correction, capacity-filling diagnostic.

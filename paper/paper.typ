@@ -304,7 +304,7 @@ The paper uses three comparators:
 + *Capacity-aware fair baseline.* A two-threshold rule tuned on validation under the same capacity fraction, with the highest-risk rows reviewed first and overflow approved. This is the primary G1a/G1b comparator.
 + *LGBM + 0.5.* The naive operating point from V1; it is reported for continuity and reproduction, not as a fair comparator.
 
-The baseline family is deliberately simple. The paper asks whether the policy beats the best simple rule a competent team could deploy, not whether it beats the weakest threshold.
+The baseline family is deliberately simple. The paper asks whether the policy beats the best *pre-registered* threshold rule, not whether it beats the weakest threshold. This is a narrower comparator than "the best simple rule a competent team could deploy": the A1 baseline reviews 3,135 of 4,550 slots, and a validation-tuned capacity-filling baseline was not run. The capacity-filling diagnostic in §6.B is test-tuned and not deployable; it bounds the stronger-comparator gap at 11.27%, not a deployable baseline.
 
 = V. Methods
 
@@ -706,7 +706,7 @@ The naive observed-only estimate is optimistic in every scenario, by *1.96–6.5
   ],
 )
 
-The claims are deliberately narrow. The paper reports what the design identifies, not what a more favorable framing would suggest. Table VI restates the unconstrained result; Tables 7–10 report the capacity, earlier-split, dependence, and cost audits; Table XI reports the selective-label scoping; Table XII summarizes what survives. The 2026-12-07 correction audit is reported in §6.H and #link("../reports/v3/correction_audit.md")[#raw("reports/v3/correction_audit.md")].
+The claims are deliberately narrow. The paper reports what the design identifies, not what a more favorable framing would suggest. Table VI restates the unconstrained result; the capacity, earlier-split, dependence, and cost audits are reported in their respective tables; Table XI reports the selective-label scoping; Table XII summarizes what survives. The 2026-12-07 correction audit is reported in §6.H and #link("../reports/v3/correction_audit.md")[#raw("reports/v3/correction_audit.md")].
 
 == H. The Correction Audit
 
@@ -747,6 +747,8 @@ The correction does not change the frozen arithmetic. It changes what the number
     )
   ],
 )
+
+Figure 3 shows the reversal directly: the cumulative net difference peaks above 1.0 around the top 1% and then declines toward 1.0 as the remaining rows add slightly negative differences. The curve is not a cumulative gain that keeps growing; it is a tail that carries the average.
 
 #figure(
   image("figures/fig_tail_decomposition.png", width: 100%),

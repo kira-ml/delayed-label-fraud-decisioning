@@ -37,7 +37,7 @@
 >
 > **The 22.29% claim is not reliable under the conjunctive R1–R7 rule.**
 
-> **CORRECTION 2026-12-07 (v1.0).** An independent red-team audit found four
+> **CORRECTION 2026-12-07 (v1.0).** An independent red-team audit found five
 > material interpretation defects, all verified against the artifacts:
 >
 > 1. The 99.0% G1a tail used the **signed** top 1%, not the pre-registered
@@ -53,8 +53,9 @@
 >    and labels under one- and two-month delays. The 17.67% is an earlier-split
 >    sensitivity.
 > 4. G3's A2 oracle was committed with the final result; it is **post-hoc**.
->    G4's known-propensity IPW/AIPW recovery is an **identity**, not a real-queue
->    validation.
+>    The unconstrained-oracle worst regret is 110.56%.
+> 5. G4's known-propensity IPW/AIPW recovery is an **identity**, not a
+>    real-queue validation.
 >
 > **Updated verdict:** the 22.29% claim is **not reliable under the
 > conjunctive R1–R7 rule**. It is a documented boundary result. The correction
@@ -136,8 +137,9 @@ decision because:
 - the comparator was weak, so the measured advantage was mostly a threshold
   artifact.
 
-The project has studied delay, asymmetric costs, capacity, and drift. It did
-not model selective labels or feedback. The V2.1 correction exposed the weak
+The project has studied delay, asymmetric costs, capacity, and drift. It scopes
+selective labels in G4 (a known-propensity simulation) but does not model
+feedback. The V2.1 correction exposed the weak
 comparator. The specialization starts from the comparator because it is the one
 the project can prove with its own record.
 
@@ -356,17 +358,24 @@ against the weak comparator; a non-finding reported as a success.
 | Group disparity | Killed | Max block-rate disparity 2.26pp < 5pp | Diagnostic; no baseline |
 | Stratified calibration | Killed | Block-stratum ECE 0.0600; bias ~2.1% | Diagnostic; no baseline |
 
+**Historical note (2026-12-07).** These are V2 results against LGBM + 0.5, not
+the fair baseline. The H2 "two-month delay" uses the same rows and labels as a
+one-month delay with the same split; the delay is not identified. G1b is an
+earlier-split check, not a delay test.
+
 The **comparator column is the problem.** The baseline-relative tests — H1
 capacity and H2 delay — were run against the naive 0.5 cut-off, not against the
 fair cost-optimal baseline that V2.1 later showed to be the real competitor.
 Those verdicts are evidence about the *policy vs a naive rule*, not about the
 *policy vs the best simple rule*. H3–H6 are classifier, drift, fairness, and
 calibration diagnostics; they do not substitute for a fair-baseline comparison.
-This was the first open question in §7 (G1). **G1a and G1b answered both
-halves:** at 2% capacity the policy beats the capacity-aware fair baseline by
-**16.55%** [14.09%, 19.10%] on the V1 window, and by **17.67%**
-[15.10%, 20.14%] on the 2-month H2 split. Both are tail-driven and both are
-exploratory re-analyses.
+This was the first open question in §7 (G1). **G1a answered the capacity
+half** at **16.55%** [14.09%, 19.10%] on the V1 window under A1, but the original
+pre-registered comparator gave 0.00% and A1 was adopted after that null. **G1b
+answered an earlier-split question**, not a delay question: **17.67%**
+[15.10%, 20.14%] on the H2 split, where the two-month delay is not identified.
+Both are exploratory; both absolute tails account for more than 100% of their
+net differences.
 
 ### R7 — Evidence validity
 
@@ -512,11 +521,11 @@ Full report:
 [`reports/v3/g3_cost_frontier.md`](../reports/v3/g3_cost_frontier.md).
 
 **G4 (selective labels).** In a pre-registered simulation, the naive
-observed-only estimate is optimistic by **1.96–6.58pp**; IPW and AIPW recover
-the full-label truth when propensities are known (maximum best-corrected
-relative bias **0.98%**). The verdict is **selection-correctable under known
-propensities**, not operational validity. A real queue requires logged review
-decisions, estimated propensities, and overlap diagnostics. Full report:
+observed-only estimate is optimistic by **1.96–6.58pp**. IPW and AIPW recover
+the full-label truth when propensities are known (worst corrected relative bias
+**1.15%**), but this is a **known-propensity identity**, not an empirical
+real-queue result. A real queue requires logged review decisions, estimated
+propensities, overlap diagnostics, and misspecification analysis. Full report:
 [`reports/v3/g4_selective_labels.md`](../reports/v3/g4_selective_labels.md).
 
 ---
@@ -541,7 +550,7 @@ Status vocabulary: **Measured**, **Pre-registered**, **Post-hoc**,
 | Naive selective-label estimate | **Optimistic by 1.96–6.58pp** | `reports/v3/g4_selective_labels.md` | A real queue with estimated propensities |
 | Selection-correctable under known propensities | **Known-propensity identity; not empirical** | G4; worst corrected relative bias 1.15% | Estimated propensities, misspecification, overlap failure |
 | Selective-label validity in a real review queue | **Not established** | G4 is simulated | Logged real review decisions |
-| Advantage vs LGBM + 0.5 survives two-month delay | Pre-registered, different split | `h2_delay_2m.json`; 58.08% vs LGBM + 0.5 | A like-for-like delay test; fair-baseline comparison |
+| Advantage vs LGBM + 0.5 on the H2 earlier split | Historical; **delay not identified** | `h2_delay_2m.json`; 58.08% vs LGBM + 0.5 | A like-for-like delay test; fair-baseline comparison |
 | Drift exists but is concentrated in low-importance features | Pre-registered | `h4_drift.json`; max PSI 3.94, 9/28 features | Drift in a top-importance feature that changes decisions |
 | Block-rate disparity is a non-finding; review-rate disparity is larger | Pre-registered + post-hoc note | `h5_fairness.json`; 2.26pp | A different fairness metric, threshold, or decision rule |
 | Block-stratum calibration fails, but the bias is bounded | Pre-registered | `h6_stratified_calibration.json`; ~2.1% | A materiality check above 5% |
@@ -576,8 +585,8 @@ general, production, or external-validity claim.
 ## 7. Gaps and the V3 agenda
 
 The agenda is ordered by **credibility gained per unit of work**, not by
-novelty. G1–G4 are complete; G5 is the next authorized experiment. The others
-are scoped but gated.
+novelty. G1–G4 are complete but corrected; G5 is **deferred** until the
+boundary result is consolidated. The others are scoped but gated.
 
 ### G1 — Does the fair-baseline advantage survive the stress tests? (Priority 1)
 
@@ -847,7 +856,7 @@ For a reviewer with ten minutes:
 2. [`research_ledger.md`](research_ledger.md) — the protocol audit trail.
 3. [`specialization/G1_fair_baseline_preregistration.md`](specialization/G1_fair_baseline_preregistration.md) — the frozen G1 design and Amendment A1.
 4. [`../reports/v3/g1_fair_baseline_stress.md`](../reports/v3/g1_fair_baseline_stress.md) — G1a capacity result.
-5. [`../reports/v3/g1b_delay.md`](../reports/v3/g1b_delay.md) — G1b 2-month delay result.
+5. [`../reports/v3/g1b_delay.md`](../reports/v3/g1b_delay.md) — G1b earlier-split sensitivity; delay not identified.
 6. [`../ARCHIVE.md`](../ARCHIVE.md) — the construct correction.
 7. [`../reports/ablation.md`](../reports/ablation.md) — the fair-baseline correction.
 8. [`../reports/v2_falsification.md`](../reports/v2_falsification.md) — the stress-test audit trail.
@@ -867,16 +876,19 @@ For a reviewer who wants the code:
 
 1. **R1–R7 — adopted 2026-12-04.** The gate names and verdict vocabulary are
    the canonical language for the specialization.
-2. **G1–G4 — complete.** G1a and G1b survived, both tail-driven and
-   exploratory; G2 found the row interval adequate within month; G3 is
-   conditional, with the rule class robust; G4 is selection-correctable under
-   known propensities. G5 (second financial decision) is next.
+2. **G1–G4 — complete; corrected 2026-12-07.** G1a is post-design-check
+   exploratory (16.55% A1; 0.00% original; 11.27% capacity-filling); G1b is an
+   earlier-split sensitivity and the delay is not identified; G2 is the one
+   clean diagnostic; G3's A2 oracle is post-hoc; G4's known-propensity
+   correction is an identity. The 22.29% claim is not reliable under R1–R7. G5
+   is deferred until the boundary result is consolidated.
 3. **Public naming.** "Decision Reliability for Financial Machine Learning
    (Financial ML)" is the working name; "Financial ML" is the shorthand.
    Alternatives: "Decision Reliability Lab," "Reliable Financial Decisions."
    The name should not imply a product or a certification.
-4. **Second dataset.** Defer until G1–G3 are complete. If deferred, state it as
-   a limitation in the research note.
+4. **Second dataset.** **Deferred** until the boundary result is consolidated
+   (D7). State it as a limitation in the paper; a later G5 is a new,
+   pre-registered experiment, not a rescue.
 5. **Paper strategy — D2 accepted.** Preserve the submitted course paper. Write
    a new specialization note rather than rewriting history. The note can cite the
    course paper as the V1/V2 record.

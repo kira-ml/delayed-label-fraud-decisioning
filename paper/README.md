@@ -1,10 +1,9 @@
 # Flagship Paper
 
 **Source:** [`paper_imrad.md`](paper_imrad.md)  
-**Title:** *Auditing Cost-Sensitive Account-Opening Fraud Decisions under
-Operational Stress: Capacity, Delayed and Selective Labels, Temporal Dependence,
-and Cost Misspecification*  
-**Version:** 3.1.0 — 2026-12-05
+**Title:** *When Robustness Is Not Reliability: A Correction Audit of
+Cost-Sensitive Account-Opening Fraud Decisions under Operational Stress*  
+**Version:** 3.2.0 — 2026-12-07
 
 ## Build
 
@@ -51,6 +50,8 @@ Generates:
   — G1a/G1b advantage curves with 95% CIs.
 - [`figures/fig_cost_frontier.png`](figures/fig_cost_frontier.png)
   — G3 fixed-rule relative regret over the cost grid.
+- [`figures/fig_tail_decomposition.png`](figures/fig_tail_decomposition.png)
+  — cumulative net difference versus the pre-registered absolute tail.
 
 ## Consistency check
 

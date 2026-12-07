@@ -215,7 +215,7 @@ def g1a_analysis(costs: dict) -> dict:
         "advantage_vs_oracle": float(
             (diag_cost.mean() - policy_cost.mean()) / diag_cost.mean()
         ),
-        "decompose": decompose(diag_cost, policy_cost, y, amounts)["tails"]["absolute"][
+        "decompose": decompose(policy_cost, diag_cost, y, amounts)["tails"]["absolute"][
             "0.010"
         ],
     }
@@ -415,7 +415,7 @@ def write_report(result: dict) -> None:
         "higher-amount; the signed tail is 15.2% fraud and lower-amount. The "
         "G1a absolute tail is 24.1% fraud and higher-amount; the signed tail is "
         "11.1% fraud and lower-amount. The original report quoted the signed "
-        "figures (11.1% / 423.64) and called the tail 'not higher-amount'; that "
+        "figures (11.1% / 421.81) and called the tail 'not higher-amount'; that "
         "statement is an artifact of the signed definition. The correct "
         "pre-registered statement is the absolute one."
     )
