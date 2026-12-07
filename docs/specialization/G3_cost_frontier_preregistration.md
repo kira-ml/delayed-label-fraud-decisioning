@@ -274,3 +274,11 @@ the fixed-rule regret isolates cost misspecification. The win rate (100%) is
 unchanged; the amendment does not change the hypothesis, the grid, or the
 baseline. The design-check artifacts are preserved under `reports/v3/` and are
 **not** a result.
+
+**Disclosure added 2026-12-07.** A2 was committed in the same commit as the
+final result (`00615d8`), so it is **post-hoc**, not demonstrably pre-result.
+The report and paper therefore present both oracles: the unconstrained worst
+regret **110.56%** and the capacity-matched worst regret **22.51%**. Part B's
+re-optimized policy is the capacity-matched oracle by construction; its zero
+regret is definitional. The non-tautological Part B result is the win rate
+against the re-tuned baseline.
