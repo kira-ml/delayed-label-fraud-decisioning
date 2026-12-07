@@ -1,7 +1,7 @@
 {
   "experiment": "G4 selective-label scoping",
   "status": "executed pre-registered simulation",
-  "generated_at": "2026-12-07T15:59:24.580063+00:00",
+  "generated_at": "2026-12-07T16:22:09.324895+00:00",
   "preregistration": "docs/specialization/G4_selective_labels_preregistration.md",
   "test_rows": 227491,
   "K": 4550,
@@ -161,7 +161,7 @@
   "verdict_reason": "The worst corrected estimator is within 5% relative bias, but with known propensities and positivity IPW is design-unbiased and AIPW is consistent; recovery is an identity, not a real-queue validation.",
   "corrected_interpretation": "known_propensity_identity",
   "correction_note": "Under known propensities and positivity, IPW is design-unbiased and AIPW is consistent; the recovery is an identity, not a real-queue validation. The worst corrected relative bias is 1.15%.",
-  "code_commit": "a249f8f1fe213cc619128fc7c1e5b32d822aba61",
+  "code_commit": "023869b9f8b1f53a06f3c4771714e2f5ebae8ea9",
   "pre_run_checks": {
     "policy_cost": {
       "expected": 0.009923,
