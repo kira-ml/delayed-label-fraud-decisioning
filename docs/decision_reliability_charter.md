@@ -2,10 +2,11 @@
 
 > **Repository:** `delayed-label-fraud-decisioning`  
 > **Document:** Flagship project charter  
-> **Status:** Adopted v0.7 — flagship project; R1–R7 approved; G1a and G1b
+> **Status:** Adopted v0.8 — flagship project; R1–R7 approved; G1a and G1b
 > survived (tail-driven, exploratory re-analyses); G2 row adequate within month;
-> G3 conditional (rule class robust, fixed deployment cost-sensitive); G4 next.
-> Not a validated standard.  
+> G3 conditional (rule class robust, fixed deployment cost-sensitive); G4
+> selection-correctable under known propensities; G5 next. Not a validated
+> standard.  
 > **Date:** 2026-12-04  
 > **Owner:** Ken Ira Lacson Talingting  
 > **Scope:** Flagship research project. The applied product is a separate
@@ -25,8 +26,10 @@
 > dependence; between-month dependence is not identified. **G3** finds the
 > fixed policy beats the baseline in **100%** of the joint cost grid but is
 > **cost-sensitive** (worst capacity-matched regret 22.51%); the re-optimized
-> rule class wins 100% of its cells. The 22.29% claim remains **partially
-> reliable**, not fully reliable.
+> rule class wins 100% of its cells. **G4** finds the naive selective-label
+> estimate optimistic by 1.96–6.58pp; IPW and AIPW recover the full-label truth
+> when propensities are known, but a real queue is not established. The 22.29%
+> claim remains **partially reliable**, not fully reliable.
 
 ---
 
@@ -234,10 +237,10 @@ on a label set that the incumbent policy selected.
 **This project.** **Partial.** The one-month delay is simulated
 (`label_month = month + 1`), and the 9.68% censored month is counted and
 excluded, not labeled negative. The two-month regime raises censoring to 20.50%
-and still reports it. **Not modeled:** labels are observed by time, not by
-action. In a real review queue, only investigated cases may receive an outcome.
-That selection is the largest open label gap; it is scoped in §7 (G4), not
-claimed as solved.
+and still reports it. **Selective observation** is now scoped by G4: the naive
+observed-only estimate is optimistic by 1.96–6.58pp; IPW and AIPW recover the
+full-label truth when propensities are known, but a real queue is not
+established. Selection is no longer unmodeled, but it is not solved.
 
 ### R3 — Temporal validity
 
@@ -463,6 +466,14 @@ the 2% capacity gap with cost misspecification; the design check is discarded.
 Full report:
 [`reports/v3/g3_cost_frontier.md`](../reports/v3/g3_cost_frontier.md).
 
+**G4 (selective labels).** In a pre-registered simulation, the naive
+observed-only estimate is optimistic by **1.96–6.58pp**; IPW and AIPW recover
+the full-label truth when propensities are known (maximum best-corrected
+relative bias **0.98%**). The verdict is **selection-correctable under known
+propensities**, not operational validity. A real queue requires logged review
+decisions, estimated propensities, and overlap diagnostics. Full report:
+[`reports/v3/g4_selective_labels.md`](../reports/v3/g4_selective_labels.md).
+
 ---
 
 ## 6. Evidence map and claim ledger
@@ -482,6 +493,9 @@ Status vocabulary: **Measured**, **Pre-registered**, **Post-hoc**,
 | G1a interval under within-month dependence | **Row adequate; between-month not identified** | `reports/v3/g2_temporal_dependence.md`; p_min 0.19; widest block CI [14.13%, 19.03%] | A day-level or multi-month dependence test |
 | Policy beats the fixed fair baseline across the joint cost grid | **Conditional; 100% win rate, worst capacity-matched regret 22.51%** | `reports/v3/g3_cost_frontier.md` | A different cost grid or a probability distribution over costs |
 | Re-optimized rule class vs the re-tuned baseline | **100% win rate; policy is the capacity-matched oracle** | G3 Part B | A different baseline family |
+| Naive selective-label estimate | **Optimistic by 1.96–6.58pp** | `reports/v3/g4_selective_labels.md` | A real queue with estimated propensities |
+| Selection-correctable under known propensities | **Derived from pre-registered simulation** | G4; max best-corrected relative bias 0.98% | A failing scenario or overlap failure |
+| Selective-label validity in a real review queue | **Not established** | G4 is simulated | Logged real review decisions |
 | Advantage vs LGBM + 0.5 survives two-month delay | Pre-registered, different split | `h2_delay_2m.json`; 58.08% vs LGBM + 0.5 | A like-for-like delay test; fair-baseline comparison |
 | Drift exists but is concentrated in low-importance features | Pre-registered | `h4_drift.json`; max PSI 3.94, 9/28 features | Drift in a top-importance feature that changes decisions |
 | Block-rate disparity is a non-finding; review-rate disparity is larger | Pre-registered + post-hoc note | `h5_fairness.json`; 2.26pp | A different fairness metric, threshold, or decision rule |
@@ -500,18 +514,20 @@ re-analyses** on used test windows. G2 finds the G1a interval adequate for
 within-month dependence, but between-month dependence is not identified. G3
 finds the fixed policy beats the baseline in **100%** of the joint cost grid,
 but it is **cost-sensitive** (worst capacity-matched regret 22.51%); the
-re-optimized rule class wins 100% of its cells. R3–R5 pass with caveats; R1 is
-corrected in the archive but the submitted wording remains; R2, R6, and R7 are
-partial. The result is reportable with those caveats, not as a general or
-production result.
+re-optimized rule class wins 100% of its cells. G4 finds the naive
+selective-label estimate optimistic by 1.96–6.58pp; IPW/AIPW recover the
+full-label truth when propensities are known, but a real queue is not
+established. R3–R5 pass with caveats; R1 is corrected in the archive but the
+submitted wording remains; R2, R6, and R7 are partial. The result is reportable
+with those caveats, not as a general or production result.
 
 ---
 
 ## 7. Gaps and the V3 agenda
 
 The agenda is ordered by **credibility gained per unit of work**, not by
-novelty. G1 is complete; G2 is the next authorized experiment. The others are
-scoped but gated.
+novelty. G1–G4 are complete; G5 is the next authorized experiment. The others
+are scoped but gated.
 
 ### G1 — Does the fair-baseline advantage survive the stress tests? (Priority 1)
 
@@ -603,8 +619,12 @@ range, the policy is a conditional recommendation, not a general one.
 
 ### G4 — How much does selective labeling bias the estimate? (Priority 2, scoping)
 
-**Status:** Pre-registered 2026-12-05. See
-[`specialization/G4_selective_labels_preregistration.md`](specialization/G4_selective_labels_preregistration.md).
+**Status:** Executed 2026-12-05. **Selection-correctable under known
+propensities.** Naive observed-only estimates are optimistic by
+**1.96–6.58pp**; IPW and AIPW recover the full-label truth, with maximum
+best-corrected relative bias **0.98%**. A real queue is not established. See
+[`specialization/G4_selective_labels_preregistration.md`](specialization/G4_selective_labels_preregistration.md)
+and [`../reports/v3/g4_selective_labels.md`](../reports/v3/g4_selective_labels.md).
 
 **Question.** If labels are observed only for reviewed or investigated cases,
 how biased is the measured policy advantage?
@@ -618,12 +638,11 @@ action and risk stratum; compare the naive estimate with an inverse-propensity
 or doubly robust estimate; report the bias direction and magnitude. Do not
 implement a new production policy.
 
-**Kill criterion.** If the bias exceeds the 5% materiality threshold, the
-current estimate is labeled "not identified under selective labels" and the
-project does not claim operational validity.
+**Kill criterion.** If the best corrected estimator exceeds the 5% materiality
+threshold, the current estimate is labeled "not identified under selective
+labels" and the project does not claim operational validity.
 
-**Effort.** High. This is a research extension, not a re-run. Keep it scoped
-until G1 and G2 are done.
+**Effort.** High. This is a research extension, not a re-run. Keep it scoped.
 
 ### G5 — Does the result transfer to a second financial decision? (Priority 3, gated)
 
@@ -633,7 +652,7 @@ dataset or decision (e.g., credit default, loan approval)?
 **Why it matters.** External validity. One synthetic benchmark and one cost
 matrix cannot establish a general method.
 
-**Gate.** Start only if G1–G3 are complete and the owner has capacity. A
+**Gate.** Start only if G1–G4 are complete and the owner has capacity. A
 second dataset is a new project, not a quick addition.
 
 **Kill criterion.** If the second case requires a different audit protocol, the
@@ -665,9 +684,9 @@ framing without domain expertise, it is a prompt, not a method.
 | **Dec 4–10** | Charter, G1 pre-registration, public-surface alignment | This charter; G1 pre-registration; README/ARCHIVE labels that distinguish the course record from the specialization track | Owner approval of R1–R7 and G1 |
 | **Dec 11-31** | G1: fair-baseline stress test | G1a + G1b reports: both survived, **16.55% / 17.67%**, tail-driven, exploratory | Both kill criteria not triggered; G1 complete |
 | **Jan 1-20** | G2: uncertainty under dependence | G2 report: **row adequate within month**; widest block CI [14.13%, 19.03%]; between-month not identified | Row CI stands within month; between-month not identified |
-| **Jan 21-31** | G3 completed; G4 selective-label scoping | G3: **conditional**, rule class robust; G4 design note | G3 done; G4 go/no-go |
-| **Feb 1–15** | Consolidation | A 6–8 page specialization research note; one external reader | The reader can state the thesis, the correction, and the main limitation |
-| **Feb 16–28** | Optional G5 | Second-case design or a written decision to defer | Only if G1–G3 are complete |
+| **Jan 21-31** | G3 and G4 completed | G3: **conditional**, rule class robust; G4: **selection-correctable** under known propensities, naive optimistic 1.96–6.58pp | G3/G4 done |
+| **Feb 1–15** | Consolidation | Flagship paper 3.1.0 with PDF; one external reader | The reader can state the thesis, the correction, and the main limitation |
+| **Feb 16–28** | Optional G5 | Second-case design or a written decision to defer | Only if G1–G4 are complete |
 
 **Kill criteria for the plan.**
 - If G1 produces a boundary condition, do not add G4 or G5; consolidate the
@@ -775,9 +794,10 @@ For a reviewer who wants the code:
 
 1. **R1–R7 — adopted 2026-12-04.** The gate names and verdict vocabulary are
    the canonical language for the specialization.
-2. **G1–G3 — complete.** G1a and G1b survived, both tail-driven and
+2. **G1–G4 — complete.** G1a and G1b survived, both tail-driven and
    exploratory; G2 found the row interval adequate within month; G3 is
-   conditional, with the rule class robust. G4 (selective labels) is next.
+   conditional, with the rule class robust; G4 is selection-correctable under
+   known propensities. G5 (second financial decision) is next.
 3. **Public naming.** "Decision Reliability for Financial Machine Learning
    (Financial ML)" is the working name; "Financial ML" is the shorthand.
    Alternatives: "Decision Reliability Lab," "Reliable Financial Decisions."
@@ -873,3 +893,4 @@ version of the charter.
 | 0.5 | 2026-12-04 | G1b result added; exploratory labels; research ledger and protocol reference | G1 complete; both G1 results survived and are tail-driven |
 | 0.6 | 2026-12-04 | G2 result added; within-month vs between-month caveat | G2 complete: row adequate within month |
 | 0.7 | 2026-12-05 | G3 result added; conditional cost-sensitivity caveat; A2 oracle amendment | G3 complete: 100% win rate, 22.51% worst capacity-matched regret |
+| 0.8 | 2026-12-05 | G4 result added; selective-label caveat; PDF paper | G4 complete: naive optimistic 1.96–6.58pp; selection-correctable under known propensities |

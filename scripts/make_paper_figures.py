@@ -28,6 +28,20 @@ A_COLOR = "#1F55D6"
 B_COLOR = "#A8660F"
 ACCENT = "#B42318"
 
+plt.rcParams.update(
+    {
+        "font.family": "serif",
+        "font.serif": ["Times New Roman", "DejaVu Serif"],
+        "mathtext.fontset": "stix",
+        "font.size": 8,
+        "axes.titlesize": 9,
+        "axes.labelsize": 8,
+        "xtick.labelsize": 7.5,
+        "ytick.labelsize": 7.5,
+        "legend.fontsize": 7.5,
+    }
+)
+
 
 def _ci_errors(values: list[float], ci: list[list[float]]):
     y = np.asarray(values, dtype=float)
@@ -72,46 +86,40 @@ def _advantage_panel(ax, rows: list[dict], title: str) -> None:
         markersize=5.5,
         label="Frozen fair baseline",
     )
-    ax.axhline(5, color=ACCENT, linestyle=":", linewidth=1.4)
-    ax.text(
-        0.02,
-        0.10,
-        "5% survival rule",
-        transform=ax.transAxes,
-        color=ACCENT,
-        fontsize=9,
-        ha="left",
-    )
+    ax.axhline(5, color=ACCENT, linestyle=":", linewidth=1.2, label="5% survival rule")
     ax.set_xticks(x, labels)
     ax.set_xlabel("Review capacity (share of test window)", color=MUTED)
     ax.set_ylabel("Advantage vs baseline (%)", color=MUTED)
-    ax.set_title(title, loc="left", color=INK, fontsize=13, fontweight="bold")
-    ax.grid(axis="y", color=GRID, linewidth=0.8, alpha=0.8)
+    ax.set_title(title, loc="left", color=INK, fontsize=9, fontweight="bold")
+    ax.grid(axis="y", color=GRID, linewidth=0.6, alpha=0.8)
     ax.set_axisbelow(True)
     for spine in ("top", "right"):
         ax.spines[spine].set_visible(False)
-    ax.tick_params(colors=MUTED)
-    ax.legend(frameon=False, fontsize=8.5, loc="lower right")
+    ax.tick_params(colors=MUTED, width=0.6)
 
 
 def capacity_delay_figure() -> Path:
     g1a = json.loads(G1A.read_text(encoding="utf-8"))
     g1b = json.loads(G1B.read_text(encoding="utf-8"))
-    fig, axes = plt.subplots(1, 2, figsize=(12.4, 4.4))
-    _advantage_panel(axes[0], g1a["results"], "G1a — 1-month delay, V1 test window")
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.0))
+    _advantage_panel(axes[0], g1a["results"], "G1a — 1-month delay, V1 test")
     _advantage_panel(axes[1], g1b["results"], "G1b — 2-month delay, H2 split")
-    fig.suptitle(
-        "Capacity-constrained fair-baseline advantage (exploratory re-analyses)",
-        x=0.01,
-        ha="left",
-        fontsize=14,
-        color=INK,
-        fontweight="bold",
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(
+        handles,
+        labels,
+        loc="lower center",
+        ncol=3,
+        frameon=False,
+        fontsize=7,
+        bbox_to_anchor=(0.5, -0.01),
+        handlelength=2.4,
+        columnspacing=1.6,
     )
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.tight_layout(rect=(0, 0.07, 1, 1), w_pad=2.2)
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / "fig_capacity_delay_advantages.png"
-    fig.savefig(path, dpi=200, bbox_inches="tight", facecolor="white")
+    fig.savefig(path, dpi=300, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     return path
 
@@ -129,7 +137,7 @@ def cost_frontier_figure() -> Path:
             j = rfl_vals.index(c["residual_fraud_loss"])
             matrix[i, j] = 100 * c["relative_regret_policy"]
 
-    fig, ax = plt.subplots(figsize=(8.4, 4.8))
+    fig, ax = plt.subplots(figsize=(6.4, 3.5))
     vmax = max(23.0, float(np.nanmax(matrix)))
     norm = TwoSlopeNorm(vmin=-1.0, vcenter=0.0, vmax=vmax)
     im = ax.imshow(matrix, aspect="auto", cmap="RdBu_r", norm=norm)
@@ -142,28 +150,21 @@ def cost_frontier_figure() -> Path:
                 f"{value:.1f}",
                 ha="center",
                 va="center",
-                fontsize=9,
+                fontsize=7.5,
                 color=INK if abs(value) < 12 else "white",
             )
     ax.set_xticks(range(len(rfl_vals)), [f"{v:.3f}" for v in rfl_vals])
     ax.set_yticks(range(len(fp_vals)), [f"{v:.3f}" for v in fp_vals])
     ax.set_xlabel("Residual fraud loss", color=MUTED)
     ax.set_ylabel("False-positive cost", color=MUTED)
-    ax.set_title(
-        "G3 — fixed-policy relative regret vs capacity-matched oracle\n"
-        "(review cost = 0.02; cells are percentages)",
-        loc="left",
-        color=INK,
-        fontsize=12,
-        fontweight="bold",
-    )
     cbar = fig.colorbar(im, ax=ax, pad=0.02)
     cbar.set_label("Relative regret (%)", color=MUTED)
-    ax.tick_params(colors=MUTED)
+    cbar.ax.tick_params(labelsize=7, colors=MUTED, width=0.6)
+    ax.tick_params(colors=MUTED, width=0.6)
     fig.tight_layout()
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / "fig_cost_frontier.png"
-    fig.savefig(path, dpi=200, bbox_inches="tight", facecolor="white")
+    fig.savefig(path, dpi=300, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     return path
 

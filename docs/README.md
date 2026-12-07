@@ -24,11 +24,13 @@ Reviewer/Instructor and Paper Team orders are the preserved course record.
 8. [`../reports/v3/g1b_delay.md`](../reports/v3/g1b_delay.md) — G1b 2-month delay result
 9. [`../reports/v3/g2_temporal_dependence.md`](../reports/v3/g2_temporal_dependence.md) — G2 dependence audit
 10. [`../reports/v3/g3_cost_frontier.md`](../reports/v3/g3_cost_frontier.md) — G3 cost frontier
-11. [`../ARCHIVE.md`](../ARCHIVE.md) — the account-opening construct correction
-12. [`../reports/ablation.md`](../reports/ablation.md) — the fair-baseline correction
-13. [`../reports/v2_falsification.md`](../reports/v2_falsification.md) — the stress-test audit trail
-14. [`../COURSE_RECORD.md`](../COURSE_RECORD.md) — the submitted course record, preserved
-15. [`../paper/paper_imrad.md`](../paper/paper_imrad.md) — the flagship research paper
+11. [`../reports/v3/g4_selective_labels.md`](../reports/v3/g4_selective_labels.md) — G4 selective-label scoping
+12. [`../ARCHIVE.md`](../ARCHIVE.md) — the account-opening construct correction
+13. [`../reports/ablation.md`](../reports/ablation.md) — the fair-baseline correction
+14. [`../reports/v2_falsification.md`](../reports/v2_falsification.md) — the stress-test audit trail
+15. [`../COURSE_RECORD.md`](../COURSE_RECORD.md) — the submitted course record, preserved
+16. [`../paper/paper_imrad.md`](../paper/paper_imrad.md) — the flagship research paper
+17. [`../paper/paper.pdf`](../paper/paper.pdf) — the ready-to-read paper PDF
 
 ---
 
@@ -112,6 +114,7 @@ Understand the built system before the plan.
 | Document | Purpose |
 |---|---|
 | [`../paper/paper_imrad.md`](../paper/paper_imrad.md) | Full flagship research paper |
+| [`../paper/paper.pdf`](../paper/paper.pdf) | Typeset PDF (Typst, Times New Roman) |
 | [`../paper/paper.html`](../paper/paper.html) | Standalone HTML rendering |
 | [`../paper/README.md`](../paper/README.md) | Build, figures, and paper-claims checks |
 | [`../paper/course/paper_imrad.md`](../paper/course/paper_imrad.md) | Submitted course paper, preserved historical version |

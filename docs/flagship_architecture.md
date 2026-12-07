@@ -82,6 +82,7 @@ reports are the evidence; the paper must match them.
 | `src/v3/g1b_delay.py` | G1b 2-month delay audit | H2 split; reproduction checks before comparison |
 | `src/v3/g2_temporal.py` | Temporal-dependence audit | Circular block bootstrap; permutation null |
 | `src/v3/g3_cost_frontier.py` | Cost-misspecification frontier | Fixed-rule and re-optimized grids; capacity-matched oracle |
+| `src/v3/g4_selective_labels.py` | Selective-label scoping | Known propensities; naive/IPW/AIPW against full-label truth |
 | `reports/v3/` | Evidence artifacts | JSON is machine-readable; Markdown is interpretable |
 | `docs/specialization/` | Frozen pre-registrations | Committed before execution; amendments dated |
 | `docs/research_ledger.md` | One row per study | Design, baseline, validity, result, decision, limits |
@@ -89,6 +90,7 @@ reports are the evidence; the paper must match them.
 | `scripts/check_paper_claims.py` | Paper-vs-JSON guard | Fails on drift |
 | `scripts/make_paper_figures.py` | Paper figures | Reads JSON, no hand-typed data |
 | `scripts/build_paper.py` | HTML rendering | Standalone, print-friendly |
+| `scripts/build_paper_typst.py` | Typeset PDF | Typst template; Times New Roman; A4 |
 
 ---
 
@@ -138,15 +140,17 @@ exploratory and states what is not identified.
 ## 6. Verification
 
 ```bash
-pytest -q                              # 105 tests
-ruff check src scripts tests
-python scripts/check_paper_claims.py   # 28 paper-claim checks
+pytest -q                              # 108 tests
+ruff check src/v3 scripts tests
+python scripts/check_paper_claims.py   # 33 paper-claim checks
 python scripts/make_paper_figures.py
 python scripts/build_paper.py
+python scripts/build_paper_typst.py
 ```
 
-The paper-assets tests run the claims checker and verify the HTML contains the
-tables and figures. A paper that drifts from the JSON fails the suite.
+The paper-assets tests run the claims checker and verify the HTML and typeset
+PDF contain the expected tables, figures, and metadata. A paper that drifts
+from the JSON fails the suite.
 
 ---
 

@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.1.0] — 2026-12-05
+
+### Added
+- G4 selective-label bias scoping (`src/v3/g4_selective_labels.py`;
+  `reports/v3/g4_selective_labels.md`): naive observed-only estimates are
+  optimistic by 1.96–6.58pp; IPW/AIPW recover the full-label truth under known
+  propensities; maximum best-corrected relative bias 0.98%.
+- PDF build (`paper/paper.pdf`) and Typst source (`paper/paper.typ`,
+  `scripts/build_paper_typst.py`).
+
+### Changed
+- Paper and citation updated to version 3.1.0 with the G4 result and
+  selective-label caveat.
+- Paper retitled and rebuilt as a typeset Typst PDF: Times New Roman, A4,
+  two-level section hierarchy, booktabs tables, numbered equations, figures,
+  and a structured reference list. The Markdown and HTML remain available.
+
 ## [3.0.0] — 2026-12-05
 
 ### Added

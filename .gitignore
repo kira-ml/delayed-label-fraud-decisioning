@@ -261,5 +261,6 @@ scratch/
 # Tooling output (graphify code graph, impeccable review captures)
 graphify-out/
 .impeccable/review/
+.serena/
 # Office lock files (e.g. ~$presentation.pptx while the deck is open)
 ~$*

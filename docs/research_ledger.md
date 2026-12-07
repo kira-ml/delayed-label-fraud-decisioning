@@ -28,6 +28,7 @@ what decision it supports.
 | G1b | Does it survive 2-month delay? | H2 split; pre-registered; capacity-aware baseline | Capacity-aware two-threshold | **17.67% [15.10%, 20.14%]** | **ADOPT secondary** | **Exploratory re-analysis** | Different split; retrained classifier; not like-for-like |
 | G2 | Does the G1a interval understate temporal dependence? | Within-month block bootstrap; permutation null | G1a comparator A | Row CI stands within month; widest block CI [14.13%, 19.03%]; p_min 0.19 | **Row adequate (within month)** | **Exploratory** | Between-month dependence not identified; two months |
 | G3 | Does the policy survive joint cost misspecification? | 5x5x5 fixed-rule grid; 3x3x3 re-optimized; capacity-matched oracle | G1a comparator A | 100% win rate; worst capacity-matched regret 22.51% | **Conditional; rule class robust** | **Exploratory** | Fixed actions; A2 oracle amendment; grid not a distribution |
+| G4 | How biased is the advantage if labels are selectively observed? | 4 pre-registered observation scenarios; 100 replicates; known propensities; naive vs IPW/AIPW | Full-label truth 16.55% | Naive optimistic 1.96–6.58pp; best corrected relative bias 0.98% | **Selection-correctable under known propensities** | **Exploratory simulation** | Simulated queue; one incumbent; no unobserved confounding |
 
 ---
 
@@ -330,6 +331,74 @@ amendment.
 
 ---
 
+## 3d. G4 — Selective-label bias scoping
+
+**Question.** If labels are observed only for cases the incumbent policy
+investigated, how biased is the measured candidate-versus-baseline advantage,
+and can inverse-propensity weighting or AIPW recover the full-label truth?
+
+**Estimand.** The relative cost advantage of the G1a candidate over the
+capacity-aware fair baseline, estimated from a selectively observed label set,
+compared with the full-label truth (16.55%) on the frozen G1a test window.
+
+**Decision.** Whether the G1a estimate is operational under selective
+observation or must be reported as a full-label benchmark estimate.
+
+**Smallest effect that changes the decision.** Absolute relative bias above 5%
+in the **best corrected** estimator.
+
+**Competing hypotheses.**
+- **H0:** observation is ignorable; the naive observed-only estimate is
+  approximately unbiased.
+- **H1:** observation depends on incumbent action and risk; the naive estimate
+  is biased, and IPW/AIPW reduce but may not eliminate the bias.
+
+**Design.**
+- Four pre-registered scenarios: action-mixed, risk-mixed, review-heavy,
+  compound. Known Bernoulli propensities in `[0.01, 0.95]`.
+- Incumbent: unconstrained V1 argmin policy; candidate: G1a policy at
+  `K = 4,550`; baseline: capacity-aware two-threshold rule.
+- 100 replicates per scenario; seed 42; outcome model
+  `P(fraud | p_fraud, log1p(amount))` fitted on observed rows only.
+
+**Identification.** Simulation with known propensities. Not a causal estimate
+of a real review queue; no unobserved confounding.
+
+**Data version.** Frozen G1a test window; validation months 3–4; G1a
+thresholds; no retraining or cost change.
+
+**Baseline.** Full-label truth, and the naive observed-only estimate as the
+uncorrected comparator.
+
+**Metrics.** Mean estimate, bias, relative bias, RMSE, observed share.
+
+**Tests.** Pre-run checks all pass: policy cost 0.009923; baseline cost
+0.011891; truth 16.55%; null observation returns the truth. **Not tested:** a
+real queue, estimated propensities, unmeasured confounding.
+
+**Result.** **Observed:** naive estimates are **18.51–23.13%**, optimistic by
+**1.96–6.58pp** (relative 12–40%). IPW is **16.58–16.71%**; AIPW is
+**16.55–16.74%**. Maximum best-corrected relative bias is **0.98%**; the naive
+bias in the review-heavy scenario falls by **97.4%**. **Derived:** under the
+pre-registered mechanisms, known-propensity correction recovers the full-label
+truth. **Inferred:** ignoring selective observation overstates the advantage;
+a real queue still needs logged decisions and overlap diagnostics.
+
+**Decision.** **Selection-correctable under known propensities**, not
+operational validity. G1a remains a full-label benchmark estimate until a real
+observation mechanism is measured.
+
+**Amendment.** A1 (before execution): the verdict uses the best corrected
+estimator, not the naive estimate, because the naive estimate is the bias being
+corrected.
+
+**Limits.** Simulation, not a real review queue; one incumbent; simple outcome
+model; no unobserved confounding; one used test window; no production claim.
+
+**Report.** [`../reports/v3/g4_selective_labels.md`](../reports/v3/g4_selective_labels.md)
+
+---
+
 ## 4. V2 and V2.1 — what the earlier studies support
 
 - **V2 H1/H2** are about the policy versus **LGBM + 0.5**, not the fair
@@ -370,6 +439,11 @@ amendment.
 | The fixed deployment is cost-sensitive | **Inferred** | 100% win rate but 22.51% worst regret; Part B rule class wins 100% |
 | The cost grid is a probability distribution | **Not claimed** | Uncertainty set only |
 | The cost matrix reflects production costs | **Assumed** | `configs/costs.yaml`; 2× sweep only |
+| G4 naive estimates 18.51–23.13% | **Observed** | `g4_selective_labels.json` |
+| G4 max best-corrected relative bias 0.98% | **Observed** | `g4_selective_labels.json` |
+| Selection is correctable under known propensities | **Derived** | Pre-registered 5% verdict rule |
+| A real review queue has correctable selection | **Not claimed** | Simulated propensities; no real logs |
+| G4 outcome model is correctly specified | **Assumed** | Logistic model on observed rows |
 
 ---
 
@@ -389,7 +463,7 @@ amendment.
 | Reproducibility record | Code commit, seed, command | Code commit, seed, command |
 | Test-set reuse labeled | **Exploratory** | **Exploratory** |
 | Null / adversarial falsification | G1a label-permutation null (post-hoc); adversarial not run | Not run |
-| Selective-label bias | **Not modeled** | **Not modeled** |
+| Selective-label bias | **Not modeled** in G1a/G1b; scoped by G4 | **Not modeled** in G1b; scoped by G4 |
 | External validity | **Not tested** | **Not tested** |
 
 The missing rows are limitations, not claims. G2 addresses **within-month**
@@ -425,6 +499,22 @@ target-shuffle null and a selective-label study remain candidates.
 | Test-set reuse labeled | **Exploratory** |
 | External validity | **Not tested** |
 
+**G4 compliance.**
+
+| Requirement | Status |
+|---|---|
+| Decision and estimand | Yes |
+| Competing hypotheses | H0/H1 |
+| Pre-registration before execution | Yes (`95a1ea6`, amendment `ca11bdc`) |
+| Observation mechanisms | 4 pre-registered scenarios |
+| Estimators | Naive, IPW, AIPW |
+| Full-label truth reproduced | 16.55% exact |
+| Pre-run checks | All pass |
+| Verdict rule | Best corrected estimator; 5% threshold |
+| Post-hoc amendment disclosed | A1, recorded before execution |
+| Test-set reuse labeled | **Exploratory** |
+| Real-queue validity | **Not established** |
+
 ---
 
 ## 7. What would change the decisions
@@ -432,7 +522,8 @@ target-shuffle null and a selective-label study remain candidates.
 | Trigger | Consequence |
 |---|---|
 | A fresh, unused test window shows <5% or CI includes zero | The G1a/G1b claims are rejected outside the tested regime |
-| Selective-label bias exceeds 5% | The current estimate is not identified under realistic review |
+| A real selective-label study shows corrected bias >5% | The current estimate is not identified under realistic review |
+| G4 with estimated propensities fails overlap or shows >5% corrected bias | The simulation result does not transfer; the benchmark caveat stands |
 | A different cost matrix reverses the ranking | The policy is a conditional recommendation |
 | A block bootstrap interval includes zero | The claim is downgraded to a point estimate |
 | A second dataset shows no advantage | External validity is a limitation, not a result |

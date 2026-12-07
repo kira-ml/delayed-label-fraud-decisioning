@@ -20,7 +20,10 @@ G1a interval adequate for **within-month** dependence; between-month dependence
 is not identified from two months. **G3** finds the fixed policy beats the
 baseline in **100%** of the joint cost grid, but it is **cost-sensitive** (worst
 capacity-matched regret 22.51%); the re-optimized rule class wins 100% of its
-cells. They are concentrated net-cost reductions, not broad-based improvements.
+cells. **G4** finds the naive selective-label estimate optimistic by
+**1.96–6.58pp**; IPW and AIPW recover the full-label truth when propensities are
+known, but a real review queue is not established. They are concentrated
+net-cost reductions, not broad-based improvements.
 
 **Current status (2026-12-05).**
 - The R1–R7 audit protocol and the research ledger are adopted.
@@ -28,13 +31,17 @@ cells. They are concentrated net-cost reductions, not broad-based improvements.
   both exploratory re-analyses.
 - **G2 completed:** row adequate within month; between-month not identified.
 - **G3 completed:** conditional; 100% win rate, 22.51% worst capacity-matched
-  regret; re-optimized rule class robust. **G4** (selective labels) is next.
+  regret; re-optimized rule class robust.
+- **G4 completed:** selection-correctable under known propensities; naive
+  estimates optimistic by 1.96–6.58pp; real-queue validity not established.
+  **G5** (second financial decision) is next.
 - The current 22.29% claim is **partially reliable**: R3–R5 pass with caveats;
   R1 is corrected in `ARCHIVE.md`; R2, R6, and R7 are partial.
 
 **Flagship paper:** [`paper/paper_imrad.md`](paper/paper_imrad.md) — the full
-research paper. A standalone HTML is at [`paper/paper.html`](paper/paper.html);
-build instructions for DOCX/PDF are in [`paper/README.md`](paper/README.md).
+research paper. A ready-to-read PDF is at [`paper/paper.pdf`](paper/paper.pdf);
+the standalone HTML is at [`paper/paper.html`](paper/paper.html). Build
+instructions are in [`paper/README.md`](paper/README.md).
 
 **Architecture:** [`docs/flagship_architecture.md`](docs/flagship_architecture.md)
 — data flow, module contracts, audit lifecycle, and verification.
@@ -45,14 +52,16 @@ build instructions for DOCX/PDF are in [`paper/README.md`](paper/README.md).
 3. [`docs/specialization/G1_fair_baseline_preregistration.md`](docs/specialization/G1_fair_baseline_preregistration.md) — the frozen G1 design and Amendment A1.
 4. [`docs/specialization/G2_temporal_dependence_preregistration.md`](docs/specialization/G2_temporal_dependence_preregistration.md) — the frozen G2 dependence audit.
 5. [`docs/specialization/G3_cost_frontier_preregistration.md`](docs/specialization/G3_cost_frontier_preregistration.md) — the frozen G3 cost frontier.
-6. [`reports/v3/g1_fair_baseline_stress.md`](reports/v3/g1_fair_baseline_stress.md) — G1a: 16.55% at 2% capacity, tail-driven.
-7. [`reports/v3/g1b_delay.md`](reports/v3/g1b_delay.md) — G1b: 17.67% at 2-month delay, tail-driven.
-8. [`reports/v3/g2_temporal_dependence.md`](reports/v3/g2_temporal_dependence.md) — G2: row adequate within month.
-9. [`reports/v3/g3_cost_frontier.md`](reports/v3/g3_cost_frontier.md) — G3: conditional; rule class robust.
-10. [`reports/ablation.md`](reports/ablation.md) — the fair-baseline correction.
-11. [`reports/v2_falsification.md`](reports/v2_falsification.md) — the stress-test audit trail.
-12. [`ARCHIVE.md`](ARCHIVE.md) — the account-opening construct correction.
-13. [`COURSE_RECORD.md`](COURSE_RECORD.md) — the submitted course record, preserved.
+6. [`docs/specialization/G4_selective_labels_preregistration.md`](docs/specialization/G4_selective_labels_preregistration.md) — the frozen G4 selective-label scoping.
+7. [`reports/v3/g1_fair_baseline_stress.md`](reports/v3/g1_fair_baseline_stress.md) — G1a: 16.55% at 2% capacity, tail-driven.
+8. [`reports/v3/g1b_delay.md`](reports/v3/g1b_delay.md) — G1b: 17.67% at 2-month delay, tail-driven.
+9. [`reports/v3/g2_temporal_dependence.md`](reports/v3/g2_temporal_dependence.md) — G2: row adequate within month.
+10. [`reports/v3/g3_cost_frontier.md`](reports/v3/g3_cost_frontier.md) — G3: conditional; rule class robust.
+11. [`reports/v3/g4_selective_labels.md`](reports/v3/g4_selective_labels.md) — G4: selective-label scoping; correctable under known propensities.
+12. [`reports/ablation.md`](reports/ablation.md) — the fair-baseline correction.
+13. [`reports/v2_falsification.md`](reports/v2_falsification.md) — the stress-test audit trail.
+14. [`ARCHIVE.md`](ARCHIVE.md) — the account-opening construct correction.
+15. [`COURSE_RECORD.md`](COURSE_RECORD.md) — the submitted course record, preserved.
 
 **What this is not.** Not a production fraud system, not a claim about GCash or
 any bank's data, and not a validated benchmark. BAF is a public synthetic
@@ -89,8 +98,9 @@ result by more than half because the baseline was weak.
 | G1b delay | 2-month split; capacity-aware fair baseline | **17.67%** [15.10%, 20.14%] | Survived; tail-driven (97.2%); different split; exploratory |
 | G2 dependence | Within-month circular block bootstrap; permutation null | Row CI stands within month; widest block CI [14.13%, 19.03%] | Row adequate within month; between-month not identified |
 | G3 cost frontier | 125-cell fixed-rule grid; 27-cell re-optimized grid | 100% win vs baseline; worst capacity-matched regret **22.51%** | Conditional; rule class robust; fixed deployment cost-sensitive |
+| G4 selective labels | 4 observation scenarios × 100 replicates; known propensities; naive vs IPW/AIPW | Naive optimistic **1.96–6.58pp**; best corrected bias **0.98%** | Correctable under known propensities; real-queue validity not established |
 
-All G1–G3 results are **exploratory re-analyses** on used test windows. They are
+All G1–G4 results are **exploratory re-analyses** on used test windows. They are
 not independent out-of-sample confirmations.
 
 ## What is reliable — and what is not
@@ -103,13 +113,17 @@ not independent out-of-sample confirmations.
   in a small share of high-cost applications.
 - G3 shows the **rule class** beats the simple baseline across the joint cost
   grid when both are re-optimized.
+- G4 shows the **direction and size** of selective-label bias: ignoring
+  observation overstates the advantage, and known propensities recover it in
+  simulation.
 
 **Not claimed.**
 
 - Independent confirmation, production readiness, or external validity.
 - A broad-based average-case improvement; the result is tail-driven.
 - Between-month dependence control; only within-month dependence is audited.
-- Selective-label validity; observation bias is not modeled.
+- Selective-label validity in a **real** review queue; G4 is a simulation with
+  known propensities.
 - A cost-robust fixed deployment; the frozen policy is cost-sensitive, and the
   worst capacity-matched regret is 22.51%.
 - Any claim about GCash, a specific bank, or proprietary data.
@@ -123,10 +137,12 @@ python -m src.v3.g1a_null                 # post-hoc label-permutation null
 python -m src.v3.g1b_delay --run           # G1b 2-month delay audit
 python -m src.v3.g2_temporal --run         # G2 dependence audit
 python -m src.v3.g3_cost_frontier --run    # G3 cost frontier
-pytest -q                                  # 105 passed
+python -m src.v3.g4_selective_labels        # G4 selective-label scoping
+pytest -q                                  # 108 passed
 python scripts/check_paper_claims.py       # paper-vs-JSON consistency
 python scripts/make_paper_figures.py       # paper figures
 python scripts/build_paper.py              # standalone HTML
+python scripts/build_paper_typst.py        # typeset PDF (Typst, Times New Roman)
 ```
 
 **Python 3.11 is required.** The pipeline uses a fixed seed (`42`), a frozen
@@ -137,7 +153,7 @@ pipeline. G1b re-runs the H2 pipeline and can take several minutes.
 ## Repository map
 
 ```text
-src/v3/                     G1a, G1b, G2, G3 analyses
+src/v3/                     G1a, G1b, G2, G3, G4 analyses
 reports/v3/                 flagship reports and result JSON
 docs/specialization/        frozen pre-registrations
 docs/research_ledger.md     protocol audit trail for every study
@@ -155,7 +171,7 @@ https://delayed-label-fraud-decisioning-gefp9s9mbkfdyzhhvescdm.streamlit.app
 
 It loads the saved classifier and preprocessing pipeline and shows `p_fraud` and
 the routed action. The app is course-origin tooling; the flagship contribution
-is the audit protocol, the fair-baseline correction, and G1–G3.
+is the audit protocol, the fair-baseline correction, and G1–G4.
 
 ## Course origin
 

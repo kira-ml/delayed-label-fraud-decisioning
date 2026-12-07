@@ -1,10 +1,10 @@
 # Flagship Paper
 
 **Source:** [`paper_imrad.md`](paper_imrad.md)  
-**Title:** *Decision Reliability for Financial Machine Learning (Financial ML):
-Capacity, Delay, Dependence, and Cost-Misspecification Audits of an
-Account-Opening Fraud Policy*  
-**Version:** 3.0.0 — 2026-12-05
+**Title:** *Auditing Cost-Sensitive Account-Opening Fraud Decisions under
+Operational Stress: Capacity, Delayed and Selective Labels, Temporal Dependence,
+and Cost Misspecification*  
+**Version:** 3.1.0 — 2026-12-05
 
 ## Build
 
@@ -15,12 +15,28 @@ with:
 python scripts/build_paper.py
 ```
 
-This writes [`paper.html`](paper.html). DOCX/PDF generation requires Pandoc and
-a LaTeX engine, which are not bundled:
+This writes [`paper.html`](paper.html). The typeset PDF is
+[`paper.pdf`](paper.pdf), generated with Typst from the Markdown source:
+
+```bash
+python scripts/build_paper_typst.py
+```
+
+The builder writes [`paper.typ`](paper.typ) and compiles the PDF. It uses Times
+New Roman on US Letter pages with the IEEE conference two-column layout: a
+full-width title block, 10pt body text, Roman-numeral section headings, 8pt
+captions, and full-width floats for wide tables and figures. It requires the
+`typst` Python package and the Times New Roman font. A Typst CLI can compile the
+generated source directly:
+
+```bash
+typst compile paper.typ paper.pdf
+```
+
+Pandoc remains an alternative for DOCX:
 
 ```bash
 pandoc paper_imrad.md -o paper.docx
-pandoc paper_imrad.md --pdf-engine=xelatex -o paper.pdf
 ```
 
 ## Figures

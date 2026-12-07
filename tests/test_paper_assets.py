@@ -28,8 +28,21 @@ def test_paper_claims_check_passes():
 def test_paper_assets_exist():
     assert (ROOT / "paper" / "paper_imrad.md").exists()
     assert (ROOT / "paper" / "paper.html").exists()
+    assert (ROOT / "paper" / "paper.typ").exists()
+    assert (ROOT / "paper" / "paper.pdf").exists()
     assert (ROOT / "paper" / "figures" / "fig_capacity_delay_advantages.png").exists()
     assert (ROOT / "paper" / "figures" / "fig_cost_frontier.png").exists()
+
+
+def test_paper_pdf_is_typeset():
+    pdf = ROOT / "paper" / "paper.pdf"
+    assert pdf.stat().st_size > 100_000
+    assert pdf.read_bytes()[:4] == b"%PDF"
+    source = (ROOT / "paper" / "paper.typ").read_text(encoding="utf-8")
+    assert "Times New Roman" in source
+    assert 'paper: "us-letter"' in source
+    assert "columns: 2" in source
+    assert "Auditing Cost-Sensitive Account-Opening Fraud Decisions" in source
 
 
 def test_paper_html_contains_tables_and_figures():

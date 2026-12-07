@@ -20,6 +20,7 @@ G1B = ROOT / "reports" / "v3" / "intermediate" / "g1b_delay.json"
 G2 = ROOT / "reports" / "v3" / "intermediate" / "g2_temporal.json"
 G3 = ROOT / "reports" / "v3" / "intermediate" / "g3_cost_frontier.json"
 G1A_NULL = ROOT / "reports" / "v3" / "intermediate" / "g1a_null.json"
+G4 = ROOT / "reports" / "v3" / "intermediate" / "g4_selective_labels.json"
 ABLATION = ROOT / "reports" / "ablation.json"
 FIG1 = ROOT / "paper" / "figures" / "fig_capacity_delay_advantages.png"
 FIG2 = ROOT / "paper" / "figures" / "fig_cost_frontier.png"
@@ -40,6 +41,7 @@ def main() -> int:
     g2 = json.loads(G2.read_text(encoding="utf-8"))
     g3 = json.loads(G3.read_text(encoding="utf-8"))
     g1a_null = json.loads(G1A_NULL.read_text(encoding="utf-8"))
+    g4 = json.loads(G4.read_text(encoding="utf-8"))
     abi = json.loads(ABLATION.read_text(encoding="utf-8"))
 
     a = g1a["primary_endpoint"]
@@ -112,6 +114,31 @@ def main() -> int:
             "G1a null p-value",
             f"{g1a_null['p_value']:.3f}",
             "0.002",
+        ),
+        (
+            "G4 max corrected relative bias",
+            f"{100 * g4['max_corrected_relative_bias']:.2f}%",
+            "0.98%",
+        ),
+        (
+            "G4 max naive bias",
+            f"{100 * max(s['summary']['naive']['bias'] for s in g4['scenarios'].values()):.2f}pp",
+            "6.58pp",
+        ),
+        (
+            "G4 min naive bias",
+            f"{100 * min(s['summary']['naive']['bias'] for s in g4['scenarios'].values()):.2f}pp",
+            "1.96pp",
+        ),
+        (
+            "G4 action-mixed naive",
+            f"{100 * g4['scenarios']['S1_action_mixed']['summary']['naive']['mean']:.2f}%",
+            "21.22%",
+        ),
+        (
+            "G4 compound naive",
+            f"{100 * g4['scenarios']['S4_compound']['summary']['naive']['mean']:.2f}%",
+            "23.13%",
         ),
     ]
 
